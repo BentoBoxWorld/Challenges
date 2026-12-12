@@ -301,9 +301,9 @@ challenges:
         name: "<white><bold>Éléments requis"
         description: |-
           <gray>Permet la modification requise
-          <gray>articles pour cela
+          <gray>objets pour cela
           <gray>défi à réaliser.
-        title: "<gray>Items:"
+        title: "<gray>Items :"
         list: " <dark_gray>- [number] x [item]"
         none: "<gray>Items ne sont pas ajoutés."
       add_ignored_meta:
@@ -313,7 +313,7 @@ challenges:
           <gray>éléments doivent être ignorés
           <gray>toutes les métadonnées qui
           <gray>leur est affecté.
-        title: "<gray>Items: "
+        title: "<gray>Items : "
         list: " <dark_gray>- [number] x [item]"
         none: "<gray>Les éléments ne sont pas ajoutés."
       remove_ignored_meta:
@@ -394,7 +394,7 @@ challenges:
           <gray>bloc cible statistique.
         value: "<gray>Bloc actuel : <yellow>[block]"
       statistic_items:
-        name: "<white><bold>Article cible"
+        name: "<white><bold>Objet cible"
         description: |-
           <gray>Permet de modifier le
           <gray>poste cible statistique.
@@ -423,8 +423,8 @@ challenges:
         name: "<white><bold>Objets de récompense"
         description: |-
           <gray>Permet de modifier la récompense
-          <gray>articles.
-        title: "<gray>articles :"
+          <gray>objets.
+        title: "<gray>objets :"
         list: " <dark_gray>- [number] x [item]"
         none: "<gray>Les postes ne sont pas ajoutés."
       repeat_reward_items:
@@ -433,7 +433,7 @@ challenges:
           <gray>Permet de modifier la répétition
           <gray>objets de récompense pour cela
           <gray>défi.
-        title: "<gray>articles :"
+        title: "<gray>objets :"
         list: " <dark_gray>- [number] x [item]"
         none: "<gray>Les postes ne sont pas ajoutés."
       reward_experience:
@@ -718,7 +718,7 @@ challenges:
         material: "<dark_gray>- [material]"
       material:
         name: "<white><bold>[material]"
-        description: "<gray>Material ID: [id]"
+        description: "<gray>Material ID : [id]"
         selected: "<dark_green>sélectionnés"
       add_entity:
         name: "<white><bold>Ajouter une entité"
@@ -740,7 +740,7 @@ challenges:
         entity: "<dark_gray>- [entity]"
       entity:
         name: "<white><bold>[entity]"
-        description: "<gray>Entity ID: [id]"
+        description: "<gray>Entity ID : [id]"
         selected: "<dark_green>sélectionnés"
       inventory_type:
         name: "<white><bold>Type d'inventaire"
@@ -803,7 +803,7 @@ challenges:
           <gray>Permet de rechercher un
           <gray>élément avec une valeur
           <gray>de texte d'entrée.
-        search: "<aqua>valeur: [value]"
+        search: "<aqua>valeur : [value]"
       hide_reward_items:
         name: <white><bold>Masquer les Objets de Récompense
         description: "<gray>Activer/désactiver l'affichage\n<gray>des objets de récompense dans l'interface."
@@ -994,8 +994,8 @@ challenges:
       click-to-save: "<yellow>Cliquez <gray>pour enregistrer."
       click-to-deselect: "<yellow>Cliquez <gray>pour désélectionner."
       click-on-item: |-
-        <yellow>Cliquez <gray>sur l'élément dans
-        <gray>votre inventaire.
+        <yellow>Clique <gray>sur l'élément dans
+        <gray>ton inventaire.
       left-click-to-edit: "<yellow>Clic gauche <gray>pour éditer."
       right-click-to-clear: "<yellow>Clic droit <gray>pour effacer."
       click-to-previous: "<yellow>Cliquez <gray>pour afficher la page précédente."
@@ -1018,7 +1018,7 @@ challenges:
           lore: |-
             [timeout]
             [wait-time]
-          timeout: "<gray><bold>Temps d'attente: <reset><gray>[time]"
+          timeout: "<gray><bold>Temps d'attente : <reset><gray>[time]"
           wait-time: "<red><bold>Disponible après : <reset><red>[time]"
           in-days: "[number] d "
           in-hours: "[number] h "
@@ -1083,16 +1083,16 @@ challenges:
             warning: "<yellow>Les données statistiques seront <red>réduites"
         rewards:
           lore: |-
-            <gray><bold>Récompenses:
+            <gray><bold>Récompenses :
             [text]
             [items]
             [experience]
             [money]
             [commands]
-          item-title: "<gray>Items:"
+          item-title: "<gray>Items :"
           item-value: "  <gray>- <yellow>[item]"
           items-value: "  <gray>- <yellow>[number] x [item]"
-          experience: "<gray>Experience: <reset><yellow>[number]"
+          experience: "<gray>Experience : <reset><yellow>[number]"
           money: "<gray>Argent : <reset><yellow>[number]"
           commands-title: "<gray>Commandes :"
           command: "  <gray>- <yellow>[command]"
@@ -1118,16 +1118,16 @@ challenges:
           <gray>ignoré pour débloquer le niveau suivant.
         rewards:
           lore: |-
-            <gray><bold>Récompenses:
+            <gray><bold>Récompenses :
             [text]
             [items]
             [experience]
             [money]
             [commands]
-          item-title: "<gray>Items:"
+          item-title: "<gray>Items :"
           item-value: "  <gray>- <yellow>[item]"
           items-value: "  <gray>- <yellow>[number] x [item]"
-          experience: "<gray>Experience: <reset><yellow>[number]"
+          experience: "<gray>Experience : <reset><yellow>[number]"
           money: "<gray>Argent : <reset><yellow>[number]"
           commands-title: "<gray>Commandes :"
           command: "  <gray>- <yellow>[command]"
@@ -1148,11 +1148,11 @@ challenges:
     numeric-only: "<red>La [value] donnée n'est pas un nombre !"
     not-valid-value: "<red>Le nombre donné [value] n'est pas valide. Il doit être compris entre [min] et [max] inclus."
     user-data-removed: "<green>Toutes les données utilisateur pour [gamemode] sont effacées de la base de données."
-    confirm-user-data-deletion: "<yellow>Veuillez confirmer que vous souhaitez effacer la base de données utilisateur pour [gamemode]."
+    confirm-user-data-deletion: "<yellow>Confirme que tu souhaites effacer la base de données utilisateur pour [gamemode]."
     challenge-data-removed: "<green>Toutes les données des défis pour [gamemode] sont effacées de la base de données."
-    confirm-challenge-data-deletion: "<yellow>Veuillez confirmer que vous souhaitez effacer la base de données des défis pour [gamemode]."
+    confirm-challenge-data-deletion: "<yellow>Confirme que tu souhaites effacer la base de données des défis pour [gamemode]."
     all-data-removed: "<green>Toutes les données du module complémentaire pour [gamemode] sont effacées de la base de données."
-    confirm-all-data-deletion: "<yellow>Veuillez confirmer que vous souhaitez effacer les données du module complémentaire pour [gamemode]."
+    confirm-all-data-deletion: "<yellow>Confirme que tu souhaites effacer les données du module complémentaire pour [gamemode]."
     write-name: "<yellow>Veuillez écrire un nom dans le chat."
     new-object-created: "<green>Un nouvel objet pour [gamemode] est créé."
     object-already-exists: "<red>L'objet <gray>[id] <red>existe déjà. Choisissez un nom différent."
@@ -1171,12 +1171,12 @@ challenges:
     write-repeat-reward-commands: "<yellow>Veuillez saisir une nouvelle commande de récompense répétée par ligne dans le chat et « quitter » sur une ligne distincte pour terminer."
     repeat-reward-commands-changed: "<green>Succès, les commandes de récompense répétées ont été mises à jour."
     challenge-removed: "<green>Les défis [challenge] pour [gamemode] sont supprimés de la base de données."
-    confirm-challenge-deletion: "<yellow>Veuillez confirmer que vous souhaitez supprimer [challenge] pour [gamemode] de la base de données."
+    confirm-challenge-deletion: "<yellow>Confirme que tu souhaites supprimer [challenge] pour [gamemode] de la base de données."
     level-removed: "<green>Le niveau [level] pour [gamemode] est supprimé de la base de données."
-    confirm-level-deletion: "<yellow>Veuillez confirmer que vous souhaitez supprimer [level] pour [gamemode] de la base de données."
+    confirm-level-deletion: "<yellow>Confirme que tu souhaites supprimer [level] pour [gamemode] de la base de données."
     start-downloading: "<green>Début du téléchargement et de l'importation de la bibliothèque de défis."
     written-text: "<green>Saisir du texte :"
-    confirm-data-replacement: "<yellow>Veuillez confirmer que vous souhaitez remplacer vos défis actuels par de nouveaux."
+    confirm-data-replacement: "<yellow>Confirme que tu souhaites remplacer tes défis actuels par de nouveaux."
     new-challenges-imported: "<green>Succès, de nouveaux défis pour [gamemode] ont été importés."
     exported-file-name: "<yellow>Veuillez entrer un nom de fichier pour le fichier de base de données exporté. (écrivez « annuler » pour quitter)"
     database-export-completed: "<green>Succès, l'exportation de la base de données pour [world] est terminée. Fichier [file] généré."
@@ -1192,25 +1192,25 @@ challenges:
     level-title: Complété avec succès
     level-subtitle: "[friendlyName]"
   messages:
-    completed: "<dark_green>Vous avez terminé le défi [name] pour [player] !"
+    completed: "<dark_green>Tu as terminé le défi [name] pour [player] !"
     already-completed: "<dark_green>Ce défi a déjà été relevé !"
-    reset: "<dark_green>Vous réinitialisez le défi [name] pour [player] !"
+    reset: "<dark_green>Tu réinitialises le défi [name] pour [player] !"
     reset-all: "<dark_green>Tous les défis de [player] ont été réinitialisés !"
     not-completed: "<dark_green>Ce défi n'est pas encore terminé !"
     migrate-start: "<dark_green>Commencer à migrer les données supplémentaires des défis."
     migrate-end: "<dark_green>données d'addon Challenges mises à jour dans un nouveau format."
     migrate-not: "<dark_green>Toutes les données sont valides."
     start-downloading: "<dark_purple>Début du téléchargement et de l'importation de la bibliothèque de défis."
-    you-completed-challenge: "<dark_green>Vous avez complété le challenge: [value] !"
-    you-repeated-challenge: "<dark_green>Vous avez répété le challenge: [value] !"
-    you-repeated-challenge-multiple: "<dark_green>Vous avez répété le challenge: [value] <reset><dark_green> [count] fois !"
-    no-reward-this-time: "<gray>La chance n'était pas de votre côté — pas de récompense cette fois !"
-    you-completed-level: "<dark_green>Vous avez complété le niveau: [value] !"
-    name-has-completed-challenge: "<dark_purple>[name] a complété le challenge: [value] !"
-    name-has-completed-level: "<dark_purple>[name] a complété le niveau: [value] !"
+    you-completed-challenge: "<dark_green>Tu as complété le challenge : [value] !"
+    you-repeated-challenge: "<dark_green>Tu as répété le challenge : [value] !"
+    you-repeated-challenge-multiple: "<dark_green>Tu as répété le challenge : [value] <reset><dark_green> [count] fois !"
+    no-reward-this-time: "<gray>La chance n'était pas de ton côté — pas de récompense cette fois !"
+    you-completed-level: "<dark_green>Tu as complété le niveau : [value] !"
+    name-has-completed-challenge: "<dark_purple>[name] a complété le challenge : [value] !"
+    name-has-completed-level: "<dark_purple>[name] a complété le niveau : [value] !"
     load-skipping: '"[value]" existe déjà - ignoré'
     load-overwriting: Écrasement "[value]"
-    load-add: 'Ajout d''un nouveau objet: [value]'
+    load-add: 'Ajout d''un nouveau objet : [value]'
   errors:
     no-name: "<red>Nom du Challenge manquant"
     unknown-challenge: "<red>Challenge inconnu"
@@ -1218,39 +1218,39 @@ challenges:
       <red>L'entier donné "[value]" n'est pas valide !
       La valeur doit être comprise entre [min] et [max].
     not-deployed: "<red>Le Challenge ne peut pas être réalisé !"
-    not-on-island: "<red>Vous devez être sur votre île pour faire le Challenge !"
-    challenge-level-not-available: "<red>Vous n'avez pas débloqué le niveau requis pour relever ce défi."
+    not-on-island: "<red>Tu dois être sur ton île pour faire le Challenge !"
+    challenge-level-not-available: "<red>Tu n'as pas débloqué le niveau requis pour relever ce défi."
     not-repeatable: "<red>Ce Challenge n'est pas répétable !"
-    wrong-environment: "<red>Vous êtes dans le mauvais environnement !"
-    not-enough-items: "<red>Vous n'avez pas assez [items] pour relever ce Challenge !"
-    not-close-enough: "<red>Vous devez vous tenir dans un rayon de [number] blocs autour de tous les éléments requis."
+    wrong-environment: "<red>Tu es dans le mauvais environnement !"
+    not-enough-items: "<red>Tu n'as pas assez [items] pour relever ce Challenge !"
+    not-close-enough: "<red>Tu dois te tenir dans un rayon de [number] blocs autour de tous les éléments requis."
     you-still-need: "<red>Tu as encore besoin [amount] [item]"
     missing-addon: "<red>Impossible de terminer le Challenge. L'addon ou le plugin requis est manquant."
     incorrect: "<red>Impossible de terminer le défi : les exigences sont incorrectes."
-    not-enough-money: "<red>Il est nécéssaire d'avoir [value] sur votre compte pour compléter le challenge."
+    not-enough-money: "<red>Il est nécéssaire d'avoir [value] sur ton compte pour compléter le challenge."
     not-enough-experience: "<red>Il est nécessaire d'avoir [value] EXP pour relever ce défi."
-    island-level: "<red>Votre île doit être de niveau [number] ou plus pour relever ce défi !"
-    no-load: "<red>Erreur: Impossible de charger le fichier challenges.yml. [message]"
-    load-error: "<red>Erreur: Impossible de charger [value]."
-    no-rank: "<red>Vous n'avez pas un rang assez élevé pour faire cela."
-    cannot-remove-items: "<red>Certains objets ne peuvent pas être supprimés de votre inventaire !"
+    island-level: "<red>Ton île doit être de niveau [number] ou plus pour relever ce défi !"
+    no-load: "<red>Erreur : Impossible de charger le fichier challenges.yml. [message]"
+    load-error: "<red>Erreur : Impossible de charger [value]."
+    no-rank: "<red>Tu n'as pas un rang assez élevé pour faire cela."
+    cannot-remove-items: "<red>Certains objets ne peuvent pas être supprimés de ton inventaire !"
     no-challenges: "<red>Les challenges ne sont pas actifs dans le monde actuel !"
-    no-challenges-admin: "<red>Les Challenges ne sont pas actifs dans le monde actuel ! Vous devez utiliser <dark_purple>/[command] <red>pour ajouter cela !"
+    no-challenges-admin: "<red>Les Challenges ne sont pas actifs dans le monde actuel ! Tu dois utiliser <dark_purple>/[command] <red>pour ajouter cela !"
     missing-arguments: "<red>La commande n'a pas d'arguments."
-    no-multiple-permission: "<red>Vous n'avez pas la permission d'accomplir ce challenge plusieurs fois à la fois."
+    no-multiple-permission: "<red>Tu n'as pas la permission d'accomplir ce challenge plusieurs fois à la fois."
     invalid-level: "<red>Le niveau [level] contient des données non valides. Il ne sera pas chargé à partir de la base de données !"
     invalid-challenge: "<red>Challenge [challenge] contient des données non valides. Il ne sera pas chargé à partir de la base de données !"
     no-library-entries: "<red>Impossible de trouver des entrées de bibliothèque. Rien à montrer."
     not-hooked: "<red>Challenges Addon n'a trouvé aucun GameMode."
-    timeout: "<red>Ce défi nécessite d'attendre [timeout] entre les achèvements. Vous devez attendre [wait-time] pour le terminer à nouveau."
-    requirement-not-met: "<red>Ce défi nécessite que [statistic] ait [number]. Vous n'avez que [value]."
-    requirement-not-met-entity: "<red>Ce défi nécessite que [statistic] [entity] ait [number]. Vous n'avez que [value]."
-    requirement-not-met-material: "<red>Ce défi nécessite que [statistic] [material] ait [number]. Vous n'avez que [value]."
+    timeout: "<red>Ce défi nécessite d'attendre [timeout] entre les achèvements. Tu dois attendre [wait-time] pour le terminer à nouveau."
+    requirement-not-met: "<red>Ce défi nécessite que [statistic] ait [number]. Tu n'as que [value]."
+    requirement-not-met-entity: "<red>Ce défi nécessite que [statistic] [entity] ait [number]. Tu n'as que [value]."
+    requirement-not-met-material: "<red>Ce défi nécessite que [statistic] [material] ait [number]. Tu n'as que [value]."
     import-failed: "<red>Impossible d'importer les défis : [message]. Vérifiez la console du serveur pour plus de détails."
-    no-team: <red>C'est un défi d'équipe. Vous devez avoir une équipe pour le compléter!
+    no-team: <red>C'est un défi d'équipe. Tu dois avoir une équipe pour le compléter !
     insufficient-team: <red>Ce défi d'équipe nécessite [number] membres de l'équipe en ligne. Seul [online] est en ligne.
     member-missing-share: <red>[name] n'a pas sa part ([amount] x [item]) pour ce défi d'équipe.
-    wrong-biome: "<red>Vous devez vous trouver dans le biome [biome] pour terminer ce défi !"
+    wrong-biome: "<red>Tu dois te trouver dans le biome [biome] pour terminer ce défi !"
   materials:
     any: 'Quelconque '
     all_hanging_signs:
