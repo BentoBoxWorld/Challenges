@@ -6,793 +6,738 @@ challenges:
   commands:
     admin:
       main:
-        description: Commande principale Admin. Ouverture du menu.
+        description: "Commande admin principale. Ouvre le menu."
         parameters: ''
       reload:
-        description: Recharger les défis de la base de données
+        description: "Recharge les défis depuis la base de données"
         parameters: ''
       show:
-        description: Afficher dans le chat tous les défis qui existent dans ce monde.
+        description: "Affiche dans le chat tous les défis de ce monde."
         parameters: ''
       complete:
-        description: Terminer un challenge pour un joueur.
-        parameters: "<joueur> <id_du_challenge>"
+        description: "Termine un défi pour un joueur."
+        parameters: "<joueur> <id_du_défi>"
       reset:
-        description: Réinitialiser un  challenge pour un joueur. Si "challenge_id" est réglé sur "all", alors il réinitialisera tous les challenges.
-        parameters: "<joueur> <id_du_challenge>"
+        description: "Réinitialise un défi pour un joueur. Si « challenge_id » vaut « all », tous les défis sont réinitialisés."
+        parameters: "<joueur> <id_du_défi>"
       migrate:
-        description: Migrez les données des challenges du monde du jeu actuel au format de stockage 0.8.0.
+        description: "Migre les données des défis du monde actuel vers le format de stockage 0.8.0."
         parameters: ''
     user:
       main:
-        description: Cette méthode ouvre le menu des Challenges.
+        description: "Ouvre le menu des défis."
         parameters: ''
       complete:
-        description: Cette méthode permet de compléter un challenger sans menu.
-        parameters: "<challenge_id> [count]"
+        description: "Termine un défi."
+        parameters: "<id_du_défi> [count]"
   gui:
     titles:
-      player-gui: "<black><bold>Menu Challenges"
-      gamemode-gui: "<black><bold>Sélectionner le mode de jeu"
+      player-gui: "<black><bold>Menu des défis"
+      gamemode-gui: "<black><bold>Choisis le mode de jeu"
       multiple-gui: "<black><bold>Combien de fois ?"
-      admin-gui: "<black><bold>Menu d'administration des Challenges"
-      edit-challenge: "<black><bold>Editer [challenge]"
-      edit-level: "<black><bold>Editer [level]"
+      admin-gui: "<black><bold>Menu admin des défis"
+      edit-challenge: "<black><bold>Modifier [challenge]"
+      edit-level: "<black><bold>Modifier [level]"
       settings: "<black><bold>Paramètres"
-      choose-challenge: "<black><bold>Choisir le Challenge"
-      choose-level: "<black><bold>Choisir le niveau"
+      choose-challenge: "<black><bold>Choisir un défi"
+      choose-level: "<black><bold>Choisir un niveau"
       choose-player: "<black><bold>Choisir un joueur"
       library: "<black><bold>Bibliothèque"
       manage-blocks: "<black><bold>Gérer les blocs"
       manage-entities: "<black><bold>Gérer les entités"
-      type-selector: "<black><bold>Sélecteur de type de Challenge"
-      item-selector: "<black><bold>Sélecteur d'item"
-      block-selector: "<black><bold>Sélecteur de bloc"
-      entity-selector: "<black><bold>Sélecteur d'entité"
-      challenge-selector: "<black><bold>Sélecteur de Challenge"
-      statistic-selector: "<black><bold>Sélecteur de statistiques"
-      environment-selector: "<black><bold>Sélecteur d'environnement"
-      manage-block-groups: <black><bold>Gérer les Groupes de Blocs
-      manage-entity-groups: <black><bold>Gérer les Groupes d'Entités
-      manage-statistics: <black><bold>Gérer les Statistiques
-      manage-advancements: <black><bold>Gérer les Avancées
-      advancement-selector: <black><bold>Sélecteur d'Avancées
-      biome-selector: "<black><bold>Sélecteur de biome"
+      type-selector: "<black><bold>Choix du type de défi"
+      item-selector: "<black><bold>Choix de l'objet"
+      block-selector: "<black><bold>Choix du bloc"
+      entity-selector: "<black><bold>Choix de l'entité"
+      challenge-selector: "<black><bold>Choix du défi"
+      statistic-selector: "<black><bold>Choix de la statistique"
+      environment-selector: "<black><bold>Choix de la dimension"
+      manage-block-groups: "<black><bold>Gérer les groupes de blocs"
+      manage-entity-groups: "<black><bold>Gérer les groupes d'entités"
+      manage-statistics: "<black><bold>Gérer les statistiques"
+      manage-advancements: "<black><bold>Gérer les progrès"
+      advancement-selector: "<black><bold>Choix du progrès"
+      biome-selector: "<black><bold>Choix du biome"
     buttons:
       free-challenges:
-        name: "<white><bold>Challenges gratuits"
+        name: "<white><bold>Défis libres"
         description: |-
-          <gray>Affiche une liste de
-          <gray>Challenges gratuits
+          <gray>Affiche la liste
+          <gray>des défis libres
       return:
         name: "<white><bold>Retour"
         description: |-
           <gray>Revenir au menu précédent
-          <gray>ou quitter l'interface graphique
+          <gray>ou quitter le menu
       previous:
         name: "<white><bold>Page précédente"
-        description: "<gray>Passer à <yellow>[number] <gray>page"
+        description: "<gray>Aller à la page <yellow>[number]"
       next:
         name: "<white><bold>Page suivante"
-        description: "<gray>Passer à <yellow>[number] <gray>page"
+        description: "<gray>Aller à la page <yellow>[number]"
       reduce:
         name: "<white><bold>Réduire"
-        description: "<gray>Réduire de <yellow>[number]"
+        description: "<gray>Diminuer de <yellow>[number]"
       increase:
         name: "<white><bold>Augmenter"
         description: "<gray>Augmenter de <yellow>[number]"
       accept:
-        name: "<white><bold>terminé"
+        name: "<white><bold>Terminer"
         description: |-
-          <gray>Compléter le Challenge <yellow>[number]
-          <gray>fois(-s)
+          <gray>Terminer le défi <yellow>[number]
+          <gray>fois
       quit:
         name: "<white><bold>Quitter"
-        description: "<gray>Quitter l'interface graphique."
+        description: "<gray>Quitter le menu."
       complete_user_challenges:
-        name: "<white><bold>Challenge(s) utilisateur terminé(s)"
-        description: "<gray>Permet de choisir l'utilisateur et de lui compléter le ou les challenges"
+        name: "<white><bold>Terminer des défis pour un joueur"
+        description: |-
+          <gray>Choisis un joueur et
+          <gray>termine des défis pour lui.
       reset_user_challenges:
-        name: "<white><bold>Réinitialiser les Challenges de l'utilisateur"
+        name: "<white><bold>Réinitialiser les défis d'un joueur"
         description: |-
-          <gray>Permet de choisir l'utilisateur et
-          <gray>réinitialiser ses Challenges
+          <gray>Choisis un joueur et
+          <gray>réinitialise ses défis.
       add_challenge:
-        name: "<white><bold>Créer un Challenge"
+        name: "<white><bold>Créer un défi"
         description: |-
-          <gray>Démarre un processus de
-          <gray>création d'un nouveau Challenge.
+          <gray>Lance la création
+          <gray>d'un nouveau défi.
       add_level:
         name: "<white><bold>Créer un niveau"
         description: |-
-          <gray>Démarre un processus de
-          <gray>création d'un nouveau niveau.
+          <gray>Lance la création
+          <gray>d'un nouveau niveau.
       edit_challenge:
-        name: "<white><bold>Modifier le Challenge"
+        name: "<white><bold>Modifier un défi"
         description: |-
-          <gray>Permet de choisir et de modifier
-          <gray>un Challenge.
+          <gray>Choisis un défi
+          <gray>à modifier.
       edit_level:
-        name: "<white><bold>Modifier le niveau"
-        description: "<gray>Permet de choisir et de modifier un niveau."
+        name: "<white><bold>Modifier un niveau"
+        description: |-
+          <gray>Choisis un niveau
+          <gray>à modifier.
       delete_challenge:
-        name: "<white><bold>Supprimer le Challenge"
+        name: "<white><bold>Supprimer un défi"
         description: |-
-          <gray>Permet de choisir et de supprimer
-          <gray>un Challenge.
+          <gray>Choisis un défi
+          <gray>à supprimer.
       delete_level:
-        name: "<white><bold>Supprimer le niveau"
+        name: "<white><bold>Supprimer un niveau"
         description: |-
-          <gray>Permet de choisir et de supprimer
-          <gray>un niveau.
+          <gray>Choisis un niveau
+          <gray>à supprimer.
       edit_settings:
         name: "<white><bold>Paramètres"
         description: |-
-          <gray>Permet de visualiser et de modifier
-          <gray>un paramètre de module complémentaire.
+          <gray>Affiche et modifie
+          <gray>les paramètres de l'addon.
       complete_wipe:
-        name: "<white><bold>Effacer complètement"
+        name: "<white><bold>Tout effacer"
         description: |-
-          <gray>Efface complètement les Challenges
-          <gray>base de données d'extensions, y compris
-          <gray>données utilisateur.
+          <gray>Efface complètement la base de
+          <gray>données de l'addon Challenges,
+          <gray>données des joueurs comprises.
       challenge_wipe:
-        name: "<white><bold>Effacer le challenge"
+        name: "<white><bold>Effacer les défis"
         description: |-
           <gray>Efface complètement les défis
           <gray>et les niveaux de la base de données.
       user_wipe:
-        name: "<white><bold>Suppression utilisateur"
+        name: "<white><bold>Effacer les joueurs"
         description: |-
-          <gray>Supprimer les données de l'utilisateur
-          <gray>e la base de données.
+          <gray>Efface complètement les données
+          <gray>des joueurs de la base de données.
       library:
         name: "<white><bold>Bibliothèque"
         description: |-
-          <gray>Ouvre une bibliothèque
+          <gray>Ouvre la bibliothèque
           <gray>publique de défis.
-        downloading: "<gray>Téléchargement\n<gray>de la bibliothèque\n<gray>demandé..."
+        downloading: |-
+          <gray>Téléchargement de la
+          <gray>bibliothèque demandé...
       import_database:
         name: "<white><bold>Importer la base de données"
         description: |-
-          <gray>Permet d'importer exporté
-          & 7 la base de données de défis.
+          <gray>Importe une base de données
+          <gray>de défis exportée.
       import_template:
         name: "<white><bold>Importer un modèle"
         description: |-
-          <gray>Permet d'importer un modèle
-          <gray>fichier avec défis.
+          <gray>Importe un fichier modèle
+          <gray>contenant des défis.
       export_challenges:
-        name: "<white><bold>Eporter les Challenges"
+        name: "<white><bold>Exporter les défis"
         description: |-
-          <gray>Permet d'exporter la base de données
+          <gray>Exporte la base de données
           <gray>dans un fichier local.
       properties:
         name: "<white><bold>Propriétés"
-        description: "<gray>Afficher toutes les propriétés principales."
+        description: "<gray>Affiche les propriétés principales."
       requirements:
-        name: "<white><bold>Exigences"
-        description: "<gray>Afficher les propriétés des exigences."
+        name: "<white><bold>Conditions"
+        description: "<gray>Affiche les conditions à remplir."
       rewards:
         name: "<white><bold>Récompenses"
-        description: "<gray>Afficher les propriétés des récompenses."
+        description: "<gray>Affiche les récompenses."
       deployed:
         name: "<white><bold>Déploiement"
         description: |-
-          <gray>Basculer si le défi est
-          <gray>déployé et les utilisateurs peuvent
-          <gray>terminez-le.
+          <gray>Choisis si le défi est
+          <gray>déployé et si les joueurs
+          <gray>peuvent le terminer.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       name:
         name: "<white><bold>Nom"
         description: |-
-          <gray>Permet de modifier
-          <gray>le nom d'affichage.
-        value: "<gray>Actuellement : <reset>[name]"
+          <gray>Change le nom
+          <gray>affiché.
+        value: "<gray>Actuel : <reset>[name]"
       remove_on_complete:
-        name: "<white><bold>Masquer après l'achèvement"
+        name: "<white><bold>Masquer une fois terminé"
         description: |-
-          <gray>Basculer si le défi doit
-          <gray>caché au joueur après
-          <gray>, il est terminé.
+          <gray>Choisis si le défi est
+          <gray>masqué pour le joueur
+          <gray>une fois terminé.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       description:
         name: "<white><bold>Description"
         description: |-
-          <gray>La description spécifique
-          <gray>pour le défi. La couleur
-          Les codes <gray>doivent lui être appliqués.
-        value: "<gray>Descriptif actuel :"
+          <gray>La description du défi.
+          <gray>Les codes couleur doivent y être appliqués.
+        value: "<gray>Description actuelle :"
       environment:
         name: "<white><bold>Dimension"
         description: |-
-          <gray>Permet de limiter dans quels
-          <gray>dimensionne le défi
-          <gray>peut être complété.
+          <gray>Limite le défi à
+          <gray>une dimension précise.
         enabled: "<dark_green>"
         disabled: "<red>"
       order:
-        name: "<white><bold>Commande"
+        name: "<white><bold>Ordre"
         description: |-
-          <gray>Permet de modifier l'ordre des
+          <gray>Change l'ordre des
           <gray>objets.
-          <gray>Objets avec des nombres égaux
-          <gray>sera ordonné par leur
-          <gray>noms d'identification uniques.
-        value: "<gray>Commande en cours : <yellow>[number]"
+          <gray>Les objets avec le même numéro
+          <gray>sont triés selon leur
+          <gray>identifiant unique.
+        value: "<gray>Ordre actuel : <yellow>[number]"
       icon:
         name: "<white><bold>Icône"
         description: |-
-          <gray>Permet de changer d'icône
-          <gray>pour ce défi.
+          <gray>Change l'icône
+          <gray>de ce défi.
       locked_icon:
         name: "<white><bold>Icône verrouillée"
         description: |-
-          <gray>Permet de changer l'icône
-          <gray> du niveau verrouillé.
+          <gray>Change l'icône du
+          <gray>niveau verrouillé.
       required_permissions:
-        name: "<white><bold>Autorisations requises"
+        name: "<white><bold>Permissions requises"
         description: |-
-          <gray>Permet de modifier les
-          <gray>autorisations requises pour
-          <gray>que ce défi soit réalisable.
-        title: "<gray>Autorisations :"
+          <gray>Change les permissions
+          <gray>requises pour terminer
+          <gray>ce défi.
+        title: "<gray>Permissions : "
         permission: " <dark_gray>- [permission]"
-        none: "<gray>Les autorisations ne sont pas définies."
+        none: "<gray>Aucune permission définie."
       remove_entities:
-        name: "<white><bold>Supprimer des entités"
+        name: "<white><bold>Retirer les entités"
         description: |-
-          <gray>Permet de basculer si
-          <gray>entités requises
-          <gray>être supprimé du monde
-          <gray>après avoir terminé le
-          <gray>défi.
+          <gray>Choisis si les entités requises
+          <gray>sont retirées du monde une fois
+          <gray>le défi terminé.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       required_entities:
-        name: "<white><bold>entités requises"
+        name: "<white><bold>Entités requises"
         description: |-
-          <gray>Permet la modification requise
-          <gray>entités pour cela
-          <gray>défi à réaliser.
-        title: "<gray>Entités :"
+          <gray>Change les entités
+          <gray>requises pour terminer
+          <gray>ce défi.
+        title: "<gray>Entités : "
         list: " <dark_gray>- [number] x [entity]"
-        none: "<gray>Les entités ne sont pas ajoutées."
+        none: "<gray>Aucune entité ajoutée."
       remove_blocks:
-        name: "<white><bold>Supprimer des blocs"
+        name: "<white><bold>Retirer les blocs"
         description: |-
-          <gray>Permet de basculer si
-          <gray>blocs requis seront
-          <gray>soit supprimé du monde
-          <gray>après avoir terminé le
-          <gray>défi.
+          <gray>Choisis si les blocs requis
+          <gray>sont retirés du monde une fois
+          <gray>le défi terminé.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       required_blocks:
         name: "<white><bold>Blocs requis"
         description: |-
-          <gray>Permet la modification requise
-          <gray>blocs pour cela
-          <gray>défi à réaliser.
-        title: "<gray>Blocs :"
+          <gray>Change les blocs
+          <gray>requis pour terminer
+          <gray>ce défi.
+        title: "<gray>Blocs : "
         list: " <dark_gray>- [number] x [block]"
-        none: "<gray>Les blocs ne sont pas ajoutés."
+        none: "<gray>Aucun bloc ajouté."
       search_radius:
         name: "<white><bold>Rayon de recherche"
         description: |-
-          <gray>Permet de modifier le rayon
-          <gray>autour du joueur dont
-          <gray>blocs et/ou entités sont
-          <gray>détecté.
+          <gray>Change le rayon autour
+          <gray>du joueur dans lequel les blocs
+          <gray>et/ou entités sont détectés.
         value: "<gray>Distance actuelle : <yellow>[number]"
       remove_items:
-        name: "<white><bold>Supprimer des éléments"
+        name: "<white><bold>Retirer les objets"
         description: |-
-          <gray>Permet de basculer si
-          <gray>éléments requis seront
-          <gray>doit être supprimé du stock
-          <gray>après avoir terminé le
-          <gray>défi.
+          <gray>Choisis si les objets requis
+          <gray>sont retirés de l'inventaire
+          <gray>une fois le défi terminé.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       required_items:
-        name: "<white><bold>Éléments requis"
+        name: "<white><bold>Objets requis"
         description: |-
-          <gray>Permet la modification requise
-          <gray>articles pour cela
-          <gray>défi à réaliser.
-        title: "<gray>Items:"
+          <gray>Change les objets requis
+          <gray>pour terminer ce défi.
+        title: "<gray>Objets : "
         list: " <dark_gray>- [number] x [item]"
-        none: "<gray>Items ne sont pas ajoutés."
+        none: "<gray>Aucun objet ajouté."
       add_ignored_meta:
-        name: "<white><bold>Ajouter Ignorer les métadonnées"
+        name: "<white><bold>Ignorer les métadonnées"
         description: |-
-          <gray>Permet d'ajouter quel
-          <gray>éléments doivent être ignorés
-          <gray>toutes les métadonnées qui
-          <gray>leur est affecté.
-        title: "<gray>Items: "
+          <gray>Choisis les objets dont
+          <gray>les métadonnées sont
+          <gray>ignorées.
+        title: "<gray>Objets : "
         list: " <dark_gray>- [number] x [item]"
-        none: "<gray>Les éléments ne sont pas ajoutés."
+        none: "<gray>Aucun objet ajouté."
       remove_ignored_meta:
-        name: "<white><bold>Supprimer Ignorer les métadonnées"
+        name: "<white><bold>Ne plus ignorer les métadonnées"
         description: |-
-          <gray>Permet de supprimer ce qui
-          <gray>éléments doivent être ignorés
-          <gray>toutes les métadonnées qui
-          <gray>leur est affecté.
+          <gray>Retire les objets dont les
+          <gray>métadonnées sont ignorées.
       remove_experience:
-        name: "<white><bold>Supprimer l'expérience"
+        name: "<white><bold>Retirer l'expérience"
         description: |-
-          <gray>Permet de basculer si
-          <gray>expérience requise
-          <gray>doit être supprimé du lecteur
-          <gray>après avoir terminé le
-          <gray>défi.
+          <gray>Choisis si l'expérience requise
+          <gray>est retirée au joueur une fois
+          <gray>le défi terminé.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       required_experience:
         name: "<white><bold>Expérience requise"
         description: |-
-          <gray>Permet de modifier le
-          <gray>expérience requise pour
-          <gray>le joueur.
-        value: "<gray>Expérience actuelle : <yellow>[number]"
+          <gray>Change l'expérience
+          <gray>requise pour le joueur.
+        value: "<gray>Expérience actuelle : <yellow>[number]"
       required_level:
         name: "<white><bold>Niveau d'île requis"
         description: |-
-          <gray>Permet de modifier le
-          <gray>niveau d'îlot requis
-          <gray>pour le défi.
+          <gray>Change le niveau d'île
+          <gray>requis pour ce défi.
         value: "<gray>Niveau actuel : <yellow>[number]"
       remove_money:
-        name: "<white><bold>Supprimer de l'argent"
+        name: "<white><bold>Retirer l'argent"
         description: |-
-          <gray>Permet de basculer si
-          <gray>l'argent requis sera
-          <gray>être supprimé du lecteur
-          <gray>compte après avoir terminé
-          <gray>le défi.
-        enabled: "<dark_green>activé"
+          <gray>Choisis si l'argent requis
+          <gray>est retiré du compte du joueur
+          <gray>une fois le défi terminé.
+        enabled: "<dark_green>Activé"
         disabled: "<red>Désactivé"
       required_money:
         name: "<white><bold>Argent requis"
         description: |-
-          <gray>Permet de modifier le
-          <gray>argent requis sur le joueur
-          <gray>représente le défi.
+          <gray>Change l'argent requis
+          <gray>sur le compte du joueur
+          <gray>pour ce défi.
         value: "<gray>Valeur actuelle : <yellow>[number]"
       statistic:
         name: "<white><bold>Statistique"
         description: |-
-          <gray>Permet de modifier le
-          <gray>type de statistique qui est
-          <gray>a vérifié ce défi.
+          <gray>Change le type de
+          <gray>statistique vérifié
+          <gray>pour ce défi.
         value: "<gray>Valeur actuelle : <yellow>[statistic]"
       statistic_amount:
         name: "<white><bold>Valeur cible"
         description: |-
-          <gray>Permet de modifier le
-          <gray>valeur cible statistique
-          <gray>qui doit être respecté.
+          <gray>Change la valeur
+          <gray>de statistique à
+          <gray>atteindre.
         value: "<gray>Valeur actuelle : <yellow>[number]"
       remove_statistic:
-        name: "<white><bold>Réduire la statistique"
+        name: "<white><bold>Retirer la statistique"
         description: |-
-          <gray>Permet de basculer si
-          La valeur statistique <gray>sera
-          <gray>soit réduit une fois terminé
-          <gray>le défi.
+          <gray>Retire de la liste
+          <gray>les statistiques
+          <gray>sélectionnées.
         enabled: "<dark_green>Activé"
         disabled: "<red>Désactivé"
       statistic_blocks:
         name: "<white><bold>Bloc cible"
         description: |-
-          <gray>Permet de modifier le
-          <gray>bloc cible statistique.
+          <gray>Change le bloc ciblé
+          <gray>par la statistique.
         value: "<gray>Bloc actuel : <yellow>[block]"
       statistic_items:
-        name: "<white><bold>Article cible"
+        name: "<white><bold>Objet cible"
         description: |-
-          <gray>Permet de modifier le
-          <gray>poste cible statistique.
-        value: "<gray>Poste actuel : <yellow>[item]"
+          <gray>Change l'objet ciblé
+          <gray>par la statistique.
+        value: "<gray>Objet actuel : <yellow>[item]"
       statistic_entities:
         name: "<white><bold>Entité cible"
         description: |-
-          <gray>Permet de modifier le
-          <gray>entité cible statistique.
+          <gray>Change l'entité ciblée
+          <gray>par la statistique.
         value: "<gray>Entité actuelle : <yellow>[entity]"
       reward_text:
         name: "<white><bold>Texte de récompense"
         description: |-
-          <gray>Le texte de récompense spécifique.
-          <gray>Les codes couleurs doivent être
-          <gray>lui est appliqué.
+          <gray>Le texte de récompense.
+          <gray>Les codes couleur doivent y être appliqués.
         value: "<gray>Texte actuel :"
       repeat_reward_text:
-        name: "<white><bold>Répéter le texte de récompense"
+        name: "<white><bold>Texte de récompense répétée"
         description: |-
-          <gray>Le texte de récompense de répétition spécifique
-          <gray>pour le défi. La couleur
-          Les codes <gray>doivent lui être appliqués.
+          <gray>Le texte de récompense quand
+          <gray>le défi est répété.
+          <gray>Les codes couleur doivent y être appliqués.
         value: "<gray>Texte actuel :"
       reward_items:
         name: "<white><bold>Objets de récompense"
-        description: |-
-          <gray>Permet de modifier la récompense
-          <gray>articles.
-        title: "<gray>articles :"
+        description: "<gray>Change les objets de récompense."
+        title: "<gray>Objets : "
         list: " <dark_gray>- [number] x [item]"
-        none: "<gray>Les postes ne sont pas ajoutés."
+        none: "<gray>Aucun objet ajouté."
       repeat_reward_items:
-        name: "<white><bold>Répéter les objets de récompense"
+        name: "<white><bold>Objets de récompense répétée"
         description: |-
-          <gray>Permet de modifier la répétition
-          <gray>objets de récompense pour cela
-          <gray>défi.
-        title: "<gray>articles :"
+          <gray>Change les objets de récompense
+          <gray>quand ce défi est répété.
+        title: "<gray>Objets : "
         list: " <dark_gray>- [number] x [item]"
-        none: "<gray>Les postes ne sont pas ajoutés."
+        none: "<gray>Aucun objet ajouté."
       reward_experience:
-        name: "<white><bold>Expérience de récompense"
+        name: "<white><bold>Expérience en récompense"
         description: |-
-          <gray>Permet de modifier le
-          <gray>expérience de récompense pour
-          <gray>le joueur.
-        value: "<gray>Expérience de récompense : <yellow>[number]"
+          <gray>Change l'expérience donnée
+          <gray>en récompense au joueur.
+        value: "<gray>Expérience en récompense : <yellow>[number]"
       repeat_reward_experience:
-        name: "<white><bold>Répéter l'expérience de récompense"
+        name: "<white><bold>Expérience de récompense répétée"
         description: |-
-          <gray>Permet de modifier le
-          <gray>répéter l'expérience de récompense
-          <gray>pour le joueur.
-        value: "<gray>Expérience de récompense : <yellow>[number]"
+          <gray>Change l'expérience donnée au
+          <gray>joueur quand le défi est répété.
+        value: "<gray>Expérience en récompense : <yellow>[number]"
       reward_money:
-        name: "<white><bold>Récompense en argent"
-        description: |-
-          <gray>Permet de modifier le
-          <gray>récompense en argent.
+        name: "<white><bold>Argent en récompense"
+        description: "<gray>Change l'argent donné en récompense."
         value: "<gray>Valeur actuelle : <yellow>[number]"
       repeat_reward_money:
-        name: "<white><bold>Répéter l'argent de la récompense"
+        name: "<white><bold>Argent de récompense répétée"
         description: |-
-          <gray>Permet de modifier le
-          <gray>répéter l'argent de la récompense
-          <gray>pour le défi.
+          <gray>Change l'argent donné quand
+          <gray>le défi est répété.
         value: "<gray>Valeur actuelle : <yellow>[number]"
       reward_chance:
         name: "<white><bold>Chance de récompense"
         description: |-
           <gray>Pourcentage de chance (1-100) que les récompenses
-          <gray>matérielles soient données à la fin du défi.
+          <gray>matérielles soient données quand le défi est terminé.
           <dark_gray>Objets, argent et expérience partagent un seul tirage.
           <dark_gray>Les commandes sont toujours exécutées.
         value: "<gray>Chance : <yellow>[number]%"
       reward_commands:
         name: "<white><bold>Commandes de récompense"
         description: |-
-          <gray>Les commandes de récompense spécifiques.
-          <dark_gray>Astuce :
-          <dark_gray>La commande ne nécessite pas
-          <dark_gray>écrivant d'abord `/` comme il le fera
-          <dark_gray>soit appliqué automatiquement.
-          <dark_gray>Par défaut, les commandes seront
-          <dark_gray>exécuté par le serveur. Cependant
-          <dark_gray>en ajoutant `[SELF]` au début
-          <dark_gray>permettra à la commande d'être
-          <dark_gray>exécuté par le joueur. Ça aussi
-          <dark_gray>prend en charge un espace réservé
-          <dark_gray>`[player]` qui sera
-          <dark_gray>remplacé par un nom de joueur
-          <dark_gray>qui ont terminé le défi.
-        value: "<gray>Commandes actuelles :"
+          <gray>Les commandes de récompense.
+          <dark_gray>Astuce :
+          <dark_gray>Pas besoin de mettre `/` devant la commande,
+          <dark_gray>il est ajouté automatiquement.
+          <dark_gray>Par défaut, les commandes sont exécutées par le serveur.
+          <dark_gray>Mais si tu ajoutes `[SELF]` au début,
+          <dark_gray>la commande est exécutée par le joueur.
+          <dark_gray>Le placeholder `[player]` est aussi pris en charge :
+          <dark_gray>il est remplacé par le nom du joueur qui a terminé le défi.
+        value: "<gray>Commandes actuelles :"
       repeat_reward_commands:
-        name: "<white><bold>Répéter les commandes de récompense"
+        name: "<white><bold>Commandes de récompense répétée"
         description: |-
-          <gray>La récompense de répétition spécifique
-          <gray>commandes pour le défi.
-          <dark_gray>Astuce :
-          <dark_gray>La commande ne nécessite pas
-          <dark_gray>écrivant d'abord `/` comme il le fera
-          <dark_gray>soit appliqué automatiquement.
-          <dark_gray>Par défaut, les commandes seront
-          <dark_gray>exécuté par le serveur. Cependant
-          <dark_gray>en ajoutant `[SELF]` au début
-          <dark_gray>permettra à la commande d'être
-          <dark_gray>exécuté par le joueur. Ça aussi
-          <dark_gray>prend en charge un espace réservé
-          <dark_gray>`[player]` qui sera
-          <dark_gray>remplacé par un nom de joueur
-          <dark_gray>qui ont terminé le défi.
-        value: "<gray>Commandes actuelles :"
+          <gray>Les commandes de récompense quand le défi est répété.
+          <dark_gray>Astuce :
+          <dark_gray>Pas besoin de mettre `/` devant la commande,
+          <dark_gray>il est ajouté automatiquement.
+          <dark_gray>Par défaut, les commandes sont exécutées par le serveur.
+          <dark_gray>Mais si tu ajoutes `[SELF]` au début,
+          <dark_gray>la commande est exécutée par le joueur.
+          <dark_gray>Le placeholder `[player]` est aussi pris en charge :
+          <dark_gray>il est remplacé par le nom du joueur qui a terminé le défi.
+        value: "<gray>Commandes actuelles :"
       repeatable:
         name: "<white><bold>Répétable"
-        description: |-
-          <gray>Permet de basculer si
-          <gray>le défi est
-          <gray>répétable.
+        description: "<gray>Choisis si le défi peut être répété."
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       repeat_count:
         name: "<white><bold>Nombre de répétitions"
         description: |-
-          <gray>Permet de modifier le
-          <gray>nombre de répétitions
-          <gray>pour le défi.
-          <gray>Mettez 0 pour des répétitions illimitées.
+          <gray>Change le nombre de répétitions
+          <gray>possibles pour ce défi.
+          <gray>Mets 0 pour des répétitions illimitées.
         value: "<gray>Valeur actuelle : <yellow>[number]"
         value-infinite: "<gray>Valeur actuelle : <yellow>[number] <gray>(illimité)"
       cool_down:
-        name: "<white><bold>Refroidissement"
+        name: "<white><bold>Temps d'attente"
         description: |-
-          <gray>Permet de modifier le
-          <gray>secondes de refroidissement qui
-          <gray>doit être attendu entre
-          <gray>défi répétable
-          <gray>achèvements.
+          <gray>Change le temps d'attente (en secondes)
+          <gray>entre deux réalisations
+          <gray>d'un défi répétable.
         value: "<gray>Valeur actuelle : <yellow>[time]"
       challenges:
         name: "<white><bold>Défis"
         description: |-
-          <gray>Afficher les défis assignés
-          <gray>au niveau.
+          <gray>Affiche les défis
+          <gray>de ce niveau.
       waiver_amount:
-        name: "<white><bold>Montant de la renonciation"
+        name: "<white><bold>Défis facultatifs"
         description: |-
-          <gray>Permet de définir un numéro
-          <gray>de défis qui peuvent
-          <gray>reste inachevé pendant
-          <gray>déverrouillant le niveau suivant.
+          <gray>Définit combien de défis peuvent
+          <gray>rester non terminés pour débloquer
+          <gray>le niveau suivant.
         value: "<gray>Valeur actuelle : <yellow>[number]"
       add_challenges:
         name: "<white><bold>Ajouter des défis"
         description: |-
-          <gray>Permet de sélectionner et
-          <gray>ajoute des défis au
-          Niveau <gray>.
+          <gray>Choisis des défis
+          <gray>à ajouter au niveau.
       remove_challenges:
-        name: "<white><bold>Supprimer le(s) défi(s)"
+        name: "<white><bold>Retirer des défis"
         description: |-
-          <gray>Permet de sélectionner et
-          <gray>supprime les défis du
-          Niveau <gray>.
+          <gray>Choisis des défis
+          <gray>à retirer du niveau.
       reset_on_new:
-        name: "<white><bold>Réinitialiser sur Nouveau"
+        name: "<white><bold>Réinitialiser sur nouvelle île"
         description: |-
-          <gray>Permet de basculer si
-          <gray>défis devraient être
-          <gray>réinitialisé lorsque l'utilisateur quitte
-          <gray>ou crée un nouvel îlot
-          <gray>île.
+          <gray>Choisis si les défis sont
+          <gray>réinitialisés quand un joueur quitte
+          <gray>son île ou en crée une nouvelle.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       broadcast:
-        name: "<white><bold>Diffuser"
+        name: "<white><bold>Annonce"
         description: |-
-          <gray>Défi diffusions et
-          Niveau <gray>terminé pour la première fois
-          <gray>à tout le monde.
+          <gray>Annonce à tout le monde la première
+          <gray>réussite d'un défi ou d'un niveau.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       remove_completed:
-        name: "<white><bold>Masquer Terminé"
+        name: "<white><bold>Masquer les défis terminés"
         description: |-
           <gray>Masque les défis terminés
           <gray>dans le menu.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       glow_completed:
-        name: "<white><bold>Glow Terminé"
+        name: "<white><bold>Faire briller les défis terminés"
         description: |-
-          <gray>Ajoute une lueur d'enchantement
+          <gray>Ajoute un effet d'enchantement
           <gray>aux défis terminés.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       store_history:
-        name: "<white><bold>Historique de la boutique"
+        name: "<white><bold>Garder l'historique"
         description: |-
-          <gray>Stocke l'historique interne
-          <gray>lorsque chaque défi est
-          <gray>terminé.
-          <gray>Actuellement visible uniquement
-          <gray>dans la base de données.
+          <gray>Enregistre un historique interne
+          <gray>à chaque défi terminé.
+          <gray>Pour l'instant, il n'est visible
+          <gray>que dans la base de données.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       data_per_island:
-        name: "<white><bold>Magasin par île"
+        name: "<white><bold>Progression par île"
         description: |-
-          <gray>Stocke le travail terminé
-          <gray>défis par île.
-          <gray>La progression sera partagée
-          <gray>avec tous les joueurs de l'équipe.
+          <gray>Enregistre les défis terminés
+          <gray>par île.
+          <gray>La progression est partagée
+          <gray>avec tous les membres de l'équipe.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       show_title:
         name: "<white><bold>Afficher le titre"
         description: |-
-          <gray>Affiche le titre lorsqu'un
-          <gray>défi ou niveau
-          <gray>est terminé.
+          <gray>Affiche un titre quand un défi
+          <gray>ou un niveau est terminé.
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       gamemode_gui:
-        name: "<white><bold>Interface graphique de sélection du mode de jeu"
+        name: "<white><bold>Menu de choix du mode de jeu"
         description: |-
-          <gray>Active une interface graphique
-          <gray>unique disponible via
-          <gray>la commande /challenges.
-          <red>Nécessite un redémarrage du serveur.
+          <gray>Active un menu unique accessible
+          <gray>avec la commande /challenges.
+          <gray>(Redémarrage du serveur nécessaire.)
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       locked_level_icon:
         name: "<white><bold>Icône de niveau verrouillé par défaut"
         description: |-
-          <gray>Icône par défaut pour tous les verrouillés
-          <gray>niveaux. Chaque niveau peut changer
-          <gray>cette icône.
+          <gray>Icône par défaut de tous les niveaux verrouillés.
+          <gray>Chaque niveau peut avoir sa propre icône.
       purge_history:
-        name: "<white><bold>Historique à vie"
+        name: "<white><bold>Durée de l'historique"
         description: |-
-          <gray>Nombre de jours combien de temps
-          <gray>données d'historique sont stockées
-          <gray>dans les données utilisateur.
-          <gray>0 signifie que les données seront
-          <gray>ne doit pas être supprimé.
+          <gray>Nombre de jours pendant lesquels
+          <gray>l'historique est gardé dans
+          <gray>les données des joueurs.
+          <gray>0 veut dire que les données
+          <gray>ne sont jamais supprimées.
         value: "<gray>Valeur actuelle : <yellow>[number]"
       title_showtime:
-        name: "<white><bold>Titre Showtime"
+        name: "<white><bold>Durée du titre"
         description: |-
-          <gray>Nombre de ticks pour ce titre
-          <gray>sera affiché au joueur.
+          <gray>Nombre de ticks pendant lesquels
+          <gray>le titre est affiché au joueur.
         value: "<gray>Valeur actuelle : <yellow>[number]"
       active_world_list:
         name: "<white><bold>Afficher uniquement le monde actif"
         description: |-
-          <gray>Si interface graphique de sélection du mode jeu
-          <gray>est activé, cela peut changer
-          <gray>si l'interface graphique affiche la sélection GameMode
-          <gray>ou défis pour le monde actuel.
-          <red>Nécessite le redémarrage du serveur.
+          <gray>Si le menu de choix du mode de jeu
+          <gray>est activé, ce paramètre décide
+          <gray>si le menu affiche le choix
+          <gray>du mode de jeu ou les défis
+          <gray>du monde actuel.
+          <gray>(Redémarrage du serveur nécessaire.)
         enabled: "<dark_green>Activé"
-        disabled: "<red>désactivé"
+        disabled: "<red>Désactivé"
       visibility_mode:
         name: "<white><bold>Mode de visibilité"
-        description: |-
-          <gray>Mode visibilité pour
-          <gray>défis qui sont
-          <gray>caché.
+        description: "<gray>Mode de visibilité des défis masqués."
         enabled: "<dark_green>"
         disabled: "<red>"
         visible: Afficher les défis visibles
         hidden: Afficher tous les défis
-        toggleable: Autoriser le basculement
+        toggleable: "Basculement autorisé"
       include_undeployed:
         name: "<white><bold>Inclure les défis non déployés"
         description: |-
-          <gray>Indique si non déployé
-          <gray>défis devraient être
-          <gray>comptabilisé pour le niveau
-          <gray>achèvement.
-        enabled: "<dark_green>activé"
+          <gray>Indique si les défis non déployés
+          <gray>comptent pour terminer le niveau.
+        enabled: "<dark_green>Activé"
         disabled: "<red>Désactivé"
       download:
         name: "<white><bold>Télécharger les bibliothèques"
         description: |-
-          <gray>Mise à jour manuelle disponible
-          <gray>défie les bibliothèques.
-        enabled: "<dark_green>Avec le cache vide"
-        disabled: "<red>Sans effacer le cache"
+          <gray>Met à jour manuellement les
+          <gray>bibliothèques de défis disponibles.
+        enabled: "<dark_green>En vidant le cache"
+        disabled: "<red>Sans vider le cache"
       player:
         name: "<white><bold>[name]"
-        description: "<gray>Propriétaire de l'île : [owner]"
-        members: "<gray>Membres de l'île :"
+        description: "<gray>Propriétaire de l'île : [owner]"
+        members: "<gray>Membres de l'île :"
         member: "<dark_gray>- [name]"
         no-island: |-
-          <red>Le joueur n'a pas
-          <red>d' île.
+          <red>Ce joueur n'a pas
+          <red>d'île.
       player_list:
-        name: "<white><bold>Choisir la liste des utilisateurs"
+        name: "<white><bold>Liste des joueurs"
         description: |-
-          <gray>Choisissez quelle liste d'utilisateurs
-          <gray>doit être affiché.
+          <gray>Choisis quelle liste de
+          <gray>joueurs afficher.
         enabled: "<dark_green>"
         disabled: "<red>"
         online: Joueurs en ligne
-        with_island: Joueurs avec îles
-        in_world: Joueurs dans le monde
+        with_island: "Joueurs avec une île"
+        in_world: "Joueurs dans ce monde"
       add_block:
         name: "<white><bold>Ajouter un bloc"
         description: |-
-          <gray>Permet d'ajouter un nouveau
+          <gray>Ajoute un nouveau
           <gray>bloc à la liste.
       remove_block:
-        name: "<white><bold>Supprimer le bloc"
+        name: "<white><bold>Retirer un bloc"
         description: |-
-          <gray>Permet de supprimer
-          <gray>les blocs sélectionnés
-          <gray>des listes.
-        title: "<gray>Matériaux sélectionnés :"
+          <gray>Retire de la liste
+          <gray>les blocs
+          <gray>sélectionnés.
+        title: "<gray>Matériaux sélectionnés :"
         material: "<dark_gray>- [material]"
       material:
         name: "<white><bold>[material]"
-        description: "<gray>Material ID: [id]"
-        selected: "<dark_green>sélectionnés"
+        description: "<gray>ID du matériau : [id]"
+        selected: "<dark_green>Sélectionné"
       add_entity:
         name: "<white><bold>Ajouter une entité"
         description: |-
-          <gray>Permet d'ajouter une nouvelle
+          <gray>Ajoute une nouvelle
           <gray>entité à la liste.
       switch_entity:
-        name: "<white><bold>Changer d'œufs"
+        name: "<white><bold>Changer d'affichage"
         description: |-
-          <gray>Permet de passer de
-          <gray>œufs aux chefs de la foule.
+          <gray>Passe des œufs d'apparition
+          <gray>aux têtes de créatures.
       remove_entity:
-        name: "<white><bold>Supprimer l'entité"
+        name: "<white><bold>Retirer une entité"
         description: |-
-          <gray>Permet de supprimer
-          <gray>entités sélectionnées
-          <gray>à partir des listes.
-        title: "<gray>Entités sélectionnées :"
+          <gray>Retire de la liste
+          <gray>les entités
+          <gray>sélectionnées.
+        title: "<gray>Entités sélectionnées :"
         entity: "<dark_gray>- [entity]"
       entity:
         name: "<white><bold>[entity]"
-        description: "<gray>Entity ID: [id]"
-        selected: "<dark_green>sélectionnés"
+        description: "<gray>ID de l'entité : [id]"
+        selected: "<dark_green>Sélectionnée"
       inventory_type:
         name: "<white><bold>Type d'inventaire"
         description: |-
-          <gray>Défi qui vérifie
-          <gray>objets dans l'inventaire du joueur
+          <gray>Défi qui vérifie les objets
+          <gray>dans l'inventaire du joueur.
       island_type:
         name: "<white><bold>Type d'île"
         description: |-
-          <gray>Défi qui vérifie
-          <gray>blocs ou entités autour
-          <gray>joueur.
+          <gray>Défi qui vérifie les blocs
+          <gray>ou les entités autour du joueur.
       other_type:
-        name: "<white><bold>Autre Type"
+        name: "<white><bold>Autre type"
         description: |-
-          <gray>Défi qui utilise
-          <gray>plugins ou addons choses,
+          <gray>Défi qui utilise des fonctions
+          <gray>de plugins ou d'addons,
           <gray>comme le niveau et l'argent.
       statistic_type:
         name: "<white><bold>Type de statistique"
         description: |-
-          <gray>Défi qui vérifie
-          <gray>données statistiques sur les joueurs.
+          <gray>Défi qui vérifie les
+          <gray>statistiques du joueur.
       save:
         name: "<white><bold>Enregistrer"
         description: |-
-          <gray>Enregistre les modifications et
-          <gray>revenir.
+          <gray>Enregistre les modifications
+          <gray>et revient en arrière.
       cancel:
         name: "<white><bold>Annuler"
         description: |-
-          <gray>Ignore les modifications et
-          <gray>revenir.
+          <gray>Annule les modifications
+          <gray>et revient en arrière.
       accept_selected:
         name: "<white><bold>Accepter la sélection"
         description: |-
-          <gray>Renvoie les éléments sélectionnés
-          <gray>et ouvre l'interface graphique précédente.
-        title: "<gray>sélectionné :"
+          <gray>Valide les éléments sélectionnés
+          <gray>et rouvre le menu précédent.
+        title: "<gray>Sélection : "
         element: "<dark_gray>- [element]"
       statistic_element:
         name: "<white><bold>[statistic]"
         description: "[description]"
-        amount: '<gray>Valeur Cible : <yellow>[number]'
+        amount: '<gray>Valeur cible : <yellow>[number]'
         remove:
-          name: '<gray>Réduire la Statistique : [value]'
+          name: '<gray>Réduire la statistique : [value]'
           value:
             enabled: <red>Activé
             disabled: <dark_green>Désactivé
-        block: '<gray>Bloc Cible : <yellow>[block]'
-        item: '<gray>Objet Cible : <yellow>[item]'
-        entity: '<gray>Entité Cible : <yellow>[entity]'
+        block: '<gray>Bloc ciblé : <yellow>[block]'
+        item: '<gray>Objet ciblé : <yellow>[item]'
+        entity: '<gray>Entité ciblée : <yellow>[entity]'
         selected: <dark_green>Sélectionné
       environment_element:
         name: "<white><bold>[environment]"
@@ -800,110 +745,162 @@ challenges:
       search:
         name: "<white><bold>Rechercher"
         description: |-
-          <gray>Permet de rechercher un
-          <gray>élément avec une valeur
-          <gray>de texte d'entrée.
-        search: "<aqua>valeur: [value]"
+          <gray>Cherche un élément
+          <gray>à partir d'un texte.
+        search: "<aqua>Valeur : [value]"
       hide_reward_items:
-        name: <white><bold>Masquer les Objets de Récompense
-        description: "<gray>Activer/désactiver l'affichage\n<gray>des objets de récompense dans l'interface."
+        name: "<white><bold>Masquer les objets de récompense"
+        description: |-
+          <gray>Choisis si les objets de récompense
+          <gray>sont affichés dans le menu.
         hide: <dark_green>Masquer
         show: <red>Afficher
       team_challenge:
-        name: <white><bold>Défi d'Équipe
-        description: "<gray>Activer/désactiver si c'est un défi d'équipe.\n<gray>Les défis d'équipe nécessitent une équipe et partagent\n<gray>l'achèvement et le temps d'attente sur l'île."
+        name: "<white><bold>Défi d'équipe"
+        description: |-
+          <gray>Choisis si c'est un défi d'équipe.
+          <gray>Un défi d'équipe demande une équipe, et sa réussite
+          <gray>et son temps d'attente sont partagés sur toute l'île.
         enabled: <dark_green>Activé
         disabled: <red>Désactivé
       team_presence:
-        name: <white><bold>Présence d'Équipe
-        description: "<gray>Pourcentage de l'équipe qui doit être\n<gray>en ligne pour compléter ce défi.\n<gray>0 désactive la vérification de présence."
+        name: "<white><bold>Présence de l'équipe"
+        description: |-
+          <gray>Pourcentage de l'équipe qui doit être
+          <gray>en ligne pour terminer ce défi.
+          <gray>0 désactive cette vérification.
         value: '<gray>Actuellement : <yellow>[number]%'
       aggregate_team:
-        name: <white><bold>Agréger sur l'Équipe
-        description: "<gray>Somme des objets / statistiques requis sur\n<gray>tous les membres en ligne (Tribut Commun,\n<gray>Effort Combiné)."
+        name: "<white><bold>Cumul sur l'équipe"
+        description: |-
+          <gray>Additionne les objets / statistiques requis
+          <gray>de tous les membres en ligne (Tribut commun,
+          <gray>Effort combiné).
         enabled: <dark_green>Activé
         disabled: <red>Désactivé
       per_member:
-        name: <white><bold>Chaque Membre Paie
-        description: "<gray>Chaque membre en ligne doit contribuer sa\n<gray>part (le montant requis est le TOTAL DE\n<gray>L'ÉQUIPE, divisé entre les membres présents)."
+        name: "<white><bold>Chaque membre paie"
+        description: |-
+          <gray>Chaque membre en ligne doit apporter sa
+          <gray>part (la quantité requise est le TOTAL DE
+          <gray>L'ÉQUIPE, divisé entre les membres présents).
         enabled: <dark_green>Activé
         disabled: <red>Désactivé
       hide_if_no_team:
-        name: <white><bold>Masquer si Pas d'Équipe
-        description: "<gray>Si activé, ce défi est complètement masqué\n<gray>aux joueurs sans équipe.\n<gray>Si désactivé, il est affiché mais désactivé."
+        name: "<white><bold>Masquer sans équipe"
+        description: |-
+          <gray>Si activé, ce défi est complètement masqué
+          <gray>pour les joueurs sans équipe.
+          <gray>Si désactivé, il est affiché mais inaccessible.
         enabled: <dark_green>Activé
         disabled: <red>Désactivé
       required_statistics:
-        name: <white><bold>Statistiques Requises
-        description: "<gray>Permet de modifier les\n<gray>statistiques requises pour que ce défi soit\n<gray>complété."
+        name: "<white><bold>Statistiques requises"
+        description: |-
+          <gray>Change les statistiques
+          <gray>requises pour terminer
+          <gray>ce défi.
         title: '<gray>Statistiques : '
         list: ' <dark_gray>- [name]'
-        none: <gray>Aucune statistique n'a été ajoutée.
+        none: "<gray>Aucune statistique ajoutée."
       required_advancements:
-        name: <white><bold>Avancées Requises
-        description: "<gray>Permet de modifier les\n<gray>avancées requises pour que ce défi soit\n<gray>complété."
-        title: '<gray>Avancées : '
+        name: "<white><bold>Progrès requis"
+        description: |-
+          <gray>Change les progrès
+          <gray>requis pour terminer
+          <gray>ce défi.
+        title: '<gray>Progrès : '
         list: ' <dark_gray>- [name]'
-        none: <gray>Aucune avancée n'a été ajoutée.
+        none: "<gray>Aucun progrès ajouté."
       required_materialtags:
-        name: <white><bold>Groupes de Blocs Requis
-        description: "<gray>Permet de modifier les\n<gray>groupes de blocs requis pour que ce défi soit\n<gray>complété."
+        name: "<white><bold>Groupes de blocs requis"
+        description: |-
+          <gray>Change les groupes de blocs
+          <gray>requis pour terminer
+          <gray>ce défi.
         title: '<gray>Groupe de blocs : '
         list: ' <dark_gray>- [number] x [tag]'
-        none: <gray>Aucun groupe de blocs n'a été ajouté.
+        none: "<gray>Aucun groupe de blocs ajouté."
       required_entitytags:
-        name: <white><bold>Groupes d'Entités Requis
-        description: "<gray>Permet de modifier les\n<gray>groupes d'entités requis pour que ce défi soit\n<gray>complété."
+        name: "<white><bold>Groupes d'entités requis"
+        description: |-
+          <gray>Change les groupes d'entités
+          <gray>requis pour terminer
+          <gray>ce défi.
         title: "<gray>Groupe d'entités : "
         list: ' <dark_gray>- [number] x [tag]'
-        none: <gray>Aucun groupe d'entités n'a été ajouté.
+        none: "<gray>Aucun groupe d'entités ajouté."
       required_papi:
-        name: <white><bold>PAPI Requis
-        description: "<gray>Vérifie une formule qui peut\n<gray>inclure des espaces réservés PAPI\n<gray>et des éléments mathématiques et logiques."
+        name: "<white><bold>PAPI requis"
+        description: |-
+          <gray>Vérifie une formule qui peut
+          <gray>contenir des placeholders PAPI
+          <gray>et des opérations mathématiques et logiques.
         value: '<gray>Formule : <yellow>[formula]'
       add_statistic:
-        name: <white><bold>Ajouter une Statistique
-        description: "<gray>Permet d'ajouter une nouvelle\n<gray>statistique à la liste."
+        name: "<white><bold>Ajouter une statistique"
+        description: |-
+          <gray>Ajoute une nouvelle
+          <gray>statistique à la liste.
       advancement:
         name: <white><bold>[name]
         description: '[description]'
       add_advancement:
-        name: <white><bold>Ajouter une Avancée
-        description: "<gray>Permet d'ajouter une nouvelle\n<gray>avancée à la liste."
+        name: "<white><bold>Ajouter un progrès"
+        description: |-
+          <gray>Ajoute un nouveau
+          <gray>progrès à la liste.
       remove_advancement:
-        name: <white><bold>Supprimer une Avancée
-        description: "<gray>Permet de supprimer\n<gray>les avancées sélectionnées\n<gray>de la liste."
+        name: "<white><bold>Retirer un progrès"
+        description: |-
+          <gray>Retire de la liste
+          <gray>les progrès
+          <gray>sélectionnés.
         enabled: <dark_green>Activé
         disabled: <red>Désactivé
       glow_completed_levels:
-        name: <white><bold>Briller pour les Niveaux Complétés
-        description: "<gray>Applique une lueur d'enchantement\n<gray>aux niveaux complétés."
+        name: "<white><bold>Faire briller les niveaux terminés"
+        description: |-
+          <gray>Ajoute un effet d'enchantement
+          <gray>aux niveaux terminés.
         enabled: <dark_green>Activé
         disabled: <red>Désactivé
       language:
         name: <white><bold>Langue
-        description: "<gray>Filtrer les bibliothèques de défis\n<gray>par langue."
+        description: |-
+          <gray>Filtre les bibliothèques
+          <gray>de défis par langue.
         current: '<gray>Affichage : <yellow>[lang]'
         all: Tous
       add_block_group:
-        name: <white><bold>Ajouter un Groupe de Blocs
-        description: "<gray>Permet d'ajouter un nouveau\n<gray>groupe de blocs à la liste."
+        name: "<white><bold>Ajouter un groupe de blocs"
+        description: |-
+          <gray>Ajoute un nouveau
+          <gray>groupe de blocs à la liste.
       remove_block_group:
-        name: <white><bold>Supprimer un Groupe de Blocs
-        description: "<gray>Permet de supprimer\n<gray>les groupes de blocs sélectionnés\n<gray>de la liste."
-        title: '<gray>Groupes de Blocs Sélectionnés :'
+        name: "<white><bold>Retirer un groupe de blocs"
+        description: |-
+          <gray>Retire de la liste
+          <gray>les groupes de blocs
+          <gray>sélectionnés.
+        title: '<gray>Groupes de blocs sélectionnés :'
         material: <dark_gray>- [material]
       block-group:
         name: <white><bold>[id]
         description: ''
         selected: <dark_green>Sélectionné
       add_entity_group:
-        name: <white><bold>Ajouter un Groupe d'Entités
-        description: "<gray>Permet d'ajouter un nouveau\n<gray>groupe d'entités à la liste."
+        name: "<white><bold>Ajouter un groupe d'entités"
+        description: |-
+          <gray>Ajoute un nouveau
+          <gray>groupe d'entités à la liste.
       remove_entity_group:
-        name: <white><bold>Supprimer un Groupe d'Entités
-        description: "<gray>Permet de supprimer\n<gray>les groupes d'entités sélectionnés\n<gray>de la liste."
-        title: "<gray>Groupes d'Entités Sélectionnés :"
+        name: "<white><bold>Retirer un groupe d'entités"
+        description: |-
+          <gray>Retire de la liste
+          <gray>les groupes d'entités
+          <gray>sélectionnés.
+        title: "<gray>Groupes d'entités sélectionnés :"
         entity: <dark_gray>- [tag]
       entity-group:
         name: <white><bold>[id]
@@ -933,74 +930,74 @@ challenges:
       reward_island_level:
           name: "<white><bold>Niveau d'île en récompense"
           description: |-
-              <gray>Permet de modifier le niveau d'île en récompense.
-              <gray>Nécessite l'addon Level.
+            <gray>Change le niveau d'île donné en récompense.
+            <gray>Nécessite l'addon Level.
           value: "<gray>Valeur actuelle : <yellow>[number]"
       repeat_reward_island_level:
-          name: "<white><bold>Niveau d'île en récompense répétée"
+          name: "<white><bold>Niveau d'île de récompense répétée"
           description: |-
-              <gray>Permet de modifier la récompense de niveau
-              <gray>d'île pour la répétition du défi.
-              <gray>Nécessite l'addon Level.
+            <gray>Change le niveau d'île donné
+            <gray>quand le défi est répété.
+            <gray>Nécessite l'addon Level.
           value: "<gray>Valeur actuelle : <yellow>[number]"
       open_anywhere:
-          name: "<white><bold>Ouvrir le GUI n'importe où"
+          name: "<white><bold>Ouvrir le menu partout"
           description: |-
-              <gray>Permet aux joueurs d'ouvrir le GUI des défis
-              <gray>depuis n'importe où. Terminer un défi nécessite
-              <gray>toujours d'être sur l'île si protégée.
+            <gray>Permet aux joueurs d'ouvrir le menu des défis
+            <gray>de n'importe où. Pour terminer un défi, il faut
+            <gray>quand même être sur l'île si elle est protégée.
           enabled: "<dark_green>Activé"
           disabled: "<red>Désactivé"
       biome:
           name: "<white><bold>[biome]"
           description: "<gray>ID du biome : [id]"
-          selected: "<dark_green>sélectionné"
+          selected: "<dark_green>Sélectionné"
     tips:
-      click-to-select: "<yellow>Cliquez <gray>pour sélectionner."
-      click-to-choose: "<yellow>Cliquez sur <gray>pour choisir."
-      click-to-complete: "<yellow>Cliquez <gray>pour terminer."
-      right-click-multiple-open: "<yellow>Cliquez avec le bouton droit <gray>pour choisir le nombre d'achèvements."
-      shift-left-click-to-complete-all: "<yellow>Maj Cliquez <gray>pour tout terminer."
+      click-to-select: "<yellow>Clique <gray>pour sélectionner."
+      click-to-choose: "<yellow>Clique <gray>pour choisir."
+      click-to-complete: "<yellow>Clique <gray>pour terminer."
+      right-click-multiple-open: "<yellow>Clic droit <gray>pour choisir le nombre de réalisations."
+      shift-left-click-to-complete-all: "<yellow>Maj + clic <gray>pour tout terminer."
       left-click-to-accept: "<yellow>Clic gauche <gray>pour terminer."
       right-click-to-write: "<yellow>Clic droit <gray>pour écrire."
-      click-to-reduce: "<yellow>Cliquez <gray>pour réduire."
-      click-to-increase: "<yellow>Cliquez <gray>pour augmenter."
-      click-to-return: "<yellow>Cliquez <gray>pour revenir."
-      click-to-quit: "<yellow>Cliquez  <gray>pour quitter."
-      click-to-wipe: "<yellow>Cliquez <gray>pour effacer."
+      click-to-reduce: "<yellow>Clique <gray>pour diminuer."
+      click-to-increase: "<yellow>Clique <gray>pour augmenter."
+      click-to-return: "<yellow>Clique <gray>pour revenir."
+      click-to-quit: "<yellow>Clique <gray>pour quitter."
+      click-to-wipe: "<yellow>Clique <gray>pour effacer."
       left-click-to-wipe: "<yellow>Clic gauche <gray>pour effacer."
-      right-click-to-switch: "<yellow>Cliquez avec le bouton droit <gray>pour basculer."
-      click-to-open: "<yellow>Cliquez <gray>pour ouvrir."
-      click-to-export: "<yellow>Cliquez <gray>pour exporter."
-      click-to-create: "<yellow>Cliquez <gray>pour créer."
+      right-click-to-switch: "<yellow>Clic droit <gray>pour changer."
+      click-to-open: "<yellow>Clique <gray>pour ouvrir."
+      click-to-export: "<yellow>Clique <gray>pour exporter."
+      click-to-create: "<yellow>Clique <gray>pour créer."
       left-click-to-open: "<yellow>Clic gauche <gray>pour ouvrir."
-      right-click-to-reset-all: "<yellow>Clic droit <gray>pour tout effacer."
-      click-to-toggle: "<yellow>Cliquez <gray>pour basculer."
-      click-to-change: "<yellow>Cliquez  <gray>pour modifier."
-      shift-click-to-reset: "<yellow>Maj Cliquer <gray>pour réinitialiser."
-      click-to-add: "<yellow>Cliquez <gray>pour ajouter."
-      click-to-remove: "<yellow>Cliquez <gray>pour supprimer."
-      left-click-to-cycle: "<yellow>Clic gauche <gray>pour faire défiler vers le bas."
-      right-click-to-cycle: "<yellow>Clic droit <gray>pour remonter."
-      click-to-edit: "<yellow>Cliquez <gray>pour modifier."
+      right-click-to-reset-all: "<yellow>Clic droit <gray>pour tout réinitialiser."
+      click-to-toggle: "<yellow>Clique <gray>pour basculer."
+      click-to-change: "<yellow>Clique <gray>pour modifier."
+      shift-click-to-reset: "<yellow>Maj + clic <gray>pour réinitialiser."
+      click-to-add: "<yellow>Clique <gray>pour ajouter."
+      click-to-remove: "<yellow>Clique <gray>pour retirer."
+      left-click-to-cycle: "<yellow>Clic gauche <gray>pour descendre."
+      right-click-to-cycle: "<yellow>Clic droit <gray>pour monter."
+      click-to-edit: "<yellow>Clique <gray>pour modifier."
       left-click-to-download: "<yellow>Clic gauche <gray>pour télécharger."
-      right-click-to-toggle: "<yellow>Cliquez avec le bouton droit <gray>pour basculer."
-      click-to-install: "<yellow>Cliquez <gray>pour installer."
-      click-to-reset-all: "<yellow>Cliquez <gray>pour tout réinitialiser."
-      right-click-to-select: "<yellow>Cliquez avec le bouton droit sur <gray>pour sélectionner."
+      right-click-to-toggle: "<yellow>Clic droit <gray>pour basculer."
+      click-to-install: "<yellow>Clique <gray>pour installer."
+      click-to-reset-all: "<yellow>Clique <gray>pour tout réinitialiser."
+      right-click-to-select: "<yellow>Clic droit <gray>pour sélectionner."
       right-click-to-deselect: "<yellow>Clic droit <gray>pour désélectionner."
       left-click-to-choose: "<yellow>Clic gauche <gray>pour choisir."
-      click-to-cancel: "<yellow>Cliquez <gray>pour annuler."
-      click-to-save: "<yellow>Cliquez <gray>pour enregistrer."
-      click-to-deselect: "<yellow>Cliquez <gray>pour désélectionner."
+      click-to-cancel: "<yellow>Clique <gray>pour annuler."
+      click-to-save: "<yellow>Clique <gray>pour enregistrer."
+      click-to-deselect: "<yellow>Clique <gray>pour désélectionner."
       click-on-item: |-
-        <yellow>Cliquez <gray>sur l'élément dans
-        <gray>votre inventaire.
-      left-click-to-edit: "<yellow>Clic gauche <gray>pour éditer."
-      right-click-to-clear: "<yellow>Clic droit <gray>pour effacer."
-      click-to-previous: "<yellow>Cliquez <gray>pour afficher la page précédente."
-      click-to-next: "<yellow>Cliquez <gray>pour afficher la page suivante."
-      right-click-to-reset: <yellow>Clic Droit <gray>pour réinitialiser.
+        <yellow>Clique <gray>sur un objet de
+        <gray>ton inventaire.
+      left-click-to-edit: "<yellow>Clic gauche <gray>pour modifier."
+      right-click-to-clear: "<yellow>Clic droit <gray>pour vider."
+      click-to-previous: "<yellow>Clique <gray>pour voir la page précédente."
+      click-to-next: "<yellow>Clique <gray>pour voir la page suivante."
+      right-click-to-reset: "<yellow>Clic droit <gray>pour réinitialiser."
     descriptions:
       challenge:
         lore: |-
@@ -1011,16 +1008,16 @@ challenges:
           [rewards]
         status:
           completed: "<dark_green><bold>Terminé"
-          completed-times: "<dark_green>Terminé <gray><bold>[number] <reset><dark_green>fois(-s)"
+          completed-times: "<dark_green>Terminé <gray><bold>[number] <reset><dark_green>fois"
           completed-times-of: "<dark_green>Terminé <gray><bold>[number] <reset><dark_green>sur <gray><bold>[max] <reset><dark_green>fois"
-          completed-times-reached: "<dark_green><bold>Terminé tout <gray>[max] <dark_green>fois"
+          completed-times-reached: "<dark_green><bold>Terminé <gray>[max] <dark_green>fois (maximum atteint)"
         cooldown:
           lore: |-
             [timeout]
             [wait-time]
-          timeout: "<gray><bold>Temps d'attente: <reset><gray>[time]"
-          wait-time: "<red><bold>Disponible après : <reset><red>[time]"
-          in-days: "[number] d "
+          timeout: "<gray><bold>Temps d'attente : <reset><gray>[time]"
+          wait-time: "<red><bold>Disponible dans : <reset><red>[time]"
+          in-days: "[number] j "
           in-hours: "[number] h "
           in-minutes: "[number] min "
           in-seconds: "[number] s"
@@ -1030,37 +1027,38 @@ challenges:
             [type-requirement]
             [permissions]
           environment-single: "<gray>Limité à [environment]"
-          environment-title: "<gray>Limité à :"
+          environment-title: "<gray>Limité à : "
           environment-list: "  <gray>- <yellow>[environment]"
-          permission-single: "<red>Nécessite l'autorisation [permission]"
-          permissions-title: "<red>Nécessite des autorisations :"
+          permission-single: "<red>Nécessite la permission [permission]."
+          permissions-title: "<red>Nécessite les permissions : "
           permissions-list: "  <red>- [permission]"
           island:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
-            blocks-title: "<gray><bold>Blocs requis :"
+            blocks-title: "<gray><bold>Blocs requis :"
             block-value: "  <gray>- <yellow>[material]"
             blocks-value: "  <gray>- <yellow>[number] x [material]"
-            entities-title: "<gray><bold>Entités requises :"
+            entities-title: "<gray><bold>Entités requises :"
             entity-value: "  <gray>- <yellow>[entity]"
             entities-value: "  <gray>- <yellow>[number] x [entity]"
-            search-radius: "<gray>Pas plus loin que <yellow>[number] <gray>mètres"
-            warning-block: "<yellow>Les blocs seront <red>supprimés"
-            warning-entity: "<yellow>Les entités seront <red>supprimées"
+            search-radius: "<gray>Pas plus loin que <yellow>[number] <gray>blocs"
+            warning-block: "<yellow>Les blocs seront <red>retirés"
+            warning-entity: "<yellow>Les entités seront <red>retirées"
             biomes-title: "<gray><bold>Biome(s) requis :"
             biome-value: "  <gray>- <yellow>[biome]"
           inventory:
             lore: |-
               [items]
               [warning]
-            item-title: "<gray><bold>Éléments requis :"
+            item-title: "<gray><bold>Objets requis :"
             item-value: "  <gray>- <yellow>[item]"
             items-value: "  <gray>- <yellow>[number] x [item]"
-            warning: "<yellow>Le ou les éléments seront <red>supprimés"
+            warning: "<yellow>Les objets seront <red>retirés"
           other:
             lore: |-
               [experience]
@@ -1068,36 +1066,36 @@ challenges:
               [money]
               [money-warning]
               [level]
-            experience: "<gray><bold>Expérience requise : <reset><yellow>[number]"
-            experience-warning: "<yellow>L'expérience sera <red>supprimée"
-            money: "<gray><bold>Argent requis : <reset><yellow>[number]"
-            money-warning: "<yellow>L'argent sera <red>supprimé"
-            level: "<gray><bold>Niveau d'îlot requis : <reset><yellow>[number]"
+            experience: "<gray><bold>Expérience requise : <reset><yellow>[number]"
+            experience-warning: "<yellow>L'expérience sera <red>retirée"
+            money: "<gray><bold>Argent requis : <reset><yellow>[number]"
+            money-warning: "<yellow>L'argent sera <red>retiré"
+            level: "<gray><bold>Niveau d'île requis : <reset><yellow>[number]"
           statistic:
             lore: |-
               [statistic]
               [warning]
-            multiple-target: "<gray><bold>[statistic]: <reset><yellow>[number] x [target]"
-            single-target: "<gray><bold>[statistic]: <reset><yellow>[target]"
+            multiple-target: "<gray><bold>[statistic] : <reset><yellow>[number] x [target]"
+            single-target: "<gray><bold>[statistic] : <reset><yellow>[target]"
             statistic: "<gray><bold>[statistic] <reset><yellow>[number]"
-            warning: "<yellow>Les données statistiques seront <red>réduites"
+            warning: "<yellow>Les statistiques seront <red>réduites"
         rewards:
           lore: |-
-            <gray><bold>Récompenses:
+            <gray><bold>Récompenses :
             [text]
             [items]
             [experience]
             [money]
             [commands]
-          item-title: "<gray>Items:"
+          item-title: "<gray>Objets :"
           item-value: "  <gray>- <yellow>[item]"
           items-value: "  <gray>- <yellow>[number] x [item]"
-          experience: "<gray>Experience: <reset><yellow>[number]"
-          money: "<gray>Argent : <reset><yellow>[number]"
-          commands-title: "<gray>Commandes :"
+          experience: "<gray>Expérience : <reset><yellow>[number]"
+          money: "<gray>Argent : <reset><yellow>[number]"
+          commands-title: "<gray>Commandes :"
           command: "  <gray>- <yellow>[command]"
         team-requirement: '<gold>Équipe : <yellow>[online] <gold>en ligne (<yellow>[number] <gold>requis)'
-        team-required: <red>Équipe requise pour compléter
+        team-required: "<red>Une équipe est nécessaire pour le terminer"
       level:
         lore: |-
           [text]
@@ -1106,170 +1104,170 @@ challenges:
           [rewards]
         status:
           completed: "<dark_green><bold>Terminé"
-          completed-challenges-of: |-
-            <dark_green>Terminé <gray><bold>[number] <reset><dark_green>sur
-            <gray><bold>[max] <reset><dark_green>défis.
+          completed-challenges-of: "<dark_green>Terminé <gray><bold>[number] <reset><dark_green>défis sur <gray><bold>[max]<reset><dark_green>."
           locked: "<red><bold>Verrouillé"
           missing-challenges: |-
-            <gray>[number] d'autres défis doivent être relevés
-            <gray>terminé pour débloquer ce niveau.
+            <gray>Encore [number] défis à terminer
+            <gray>pour débloquer ce niveau.
         waiver: |-
-          <gray><bold>[number] défi(s) <reset><gray>peut être
-          <gray>ignoré pour débloquer le niveau suivant.
+          <gray><bold>[number] défi(s) peuvent être
+          <gray>sautés pour débloquer le niveau suivant.
         rewards:
           lore: |-
-            <gray><bold>Récompenses:
+            <gray><bold>Récompenses :
             [text]
             [items]
             [experience]
             [money]
             [commands]
-          item-title: "<gray>Items:"
+          item-title: "<gray>Objets :"
           item-value: "  <gray>- <yellow>[item]"
           items-value: "  <gray>- <yellow>[number] x [item]"
-          experience: "<gray>Experience: <reset><yellow>[number]"
-          money: "<gray>Argent : <reset><yellow>[number]"
-          commands-title: "<gray>Commandes :"
+          experience: "<gray>Expérience : <reset><yellow>[number]"
+          money: "<gray>Argent : <reset><yellow>[number]"
+          commands-title: "<gray>Commandes :"
           command: "  <gray>- <yellow>[command]"
       library:
         author: "<gray>par <yellow>[author]"
-        version: "<gray>Fait avec des défis <yellow>[version]"
+        version: "<gray>Créé avec Challenges <yellow>[version]"
         lang: "<gray>Langue : <yellow>[lang]"
-        gamemode: "<gray>Primaire pour <yellow>[gamemode]"
+        gamemode: "<gray>Prévu pour <yellow>[gamemode]"
   conversations:
     prefix: "<bold><gold>[BentoBox]: <reset>"
-    confirm-string: vrai, activé, oui, confirmer, oui, valide, correct
+    confirm-string: "vrai, activé, oui, confirmer, o, valide, correct"
     deny-string: faux, désactivé, non, refuser, n, invalide, incorrect
     cancel-string: annuler
     exit-string: annuler, sortir, quitter
     cancelled: "<red>Conversation annulée !"
-    input-number: "<yellow>Veuillez saisir un numéro dans le chat."
-    input-seconds: "<yellow>Veuillez entrer une seconde dans le chat."
-    numeric-only: "<red>La [value] donnée n'est pas un nombre !"
-    not-valid-value: "<red>Le nombre donné [value] n'est pas valide. Il doit être compris entre [min] et [max] inclus."
-    user-data-removed: "<green>Toutes les données utilisateur pour [gamemode] sont effacées de la base de données."
-    confirm-user-data-deletion: "<yellow>Veuillez confirmer que vous souhaitez effacer la base de données utilisateur pour [gamemode]."
-    challenge-data-removed: "<green>Toutes les données des défis pour [gamemode] sont effacées de la base de données."
-    confirm-challenge-data-deletion: "<yellow>Veuillez confirmer que vous souhaitez effacer la base de données des défis pour [gamemode]."
-    all-data-removed: "<green>Toutes les données du module complémentaire pour [gamemode] sont effacées de la base de données."
-    confirm-all-data-deletion: "<yellow>Veuillez confirmer que vous souhaitez effacer les données du module complémentaire pour [gamemode]."
-    write-name: "<yellow>Veuillez écrire un nom dans le chat."
-    new-object-created: "<green>Un nouvel objet pour [gamemode] est créé."
-    object-already-exists: "<red>L'objet <gray>[id] <red>existe déjà. Choisissez un nom différent."
-    invalid-challenge: "<red>Challenge [challenge] contient des données non valides. Il ne peut pas être déployé !"
-    name-changed: "<green>Succès, le nom a été mis à jour."
-    write-description: "<yellow>Veuillez saisir une nouvelle description dans le chat et « quitter » sur une seule ligne pour terminer."
-    description-changed: "<green>Succès, la description a été mise à jour."
-    write-permissions: "<yellow>Veuillez saisir les autorisations requises, une par ligne dans le chat, et « quitter » sur une ligne distincte pour terminer."
-    permissions-changed: "<green>Succès, les autorisations de défi ont été mises à jour."
-    write-reward-text: "<yellow>Veuillez saisir un nouveau texte de récompense dans le chat et « quitter » sur une seule ligne pour terminer."
-    reward-text-changed: "<green>Succès, le texte de la récompense a été mis à jour."
-    write-repeat-reward-text: "<yellow>Veuillez saisir un nouveau texte de récompense répété dans le chat et « quitter » sur une ligne seule pour terminer."
-    repeat-reward-text-changed: "<green>Succès, le texte de la récompense répétée a été mis à jour."
-    write-reward-commands: "<yellow>Veuillez saisir une nouvelle commande de récompense par ligne dans le chat et « quitter » sur une ligne distincte pour terminer."
-    reward-commands-changed: "<green>Succès, les commandes de récompense ont été mises à jour."
-    write-repeat-reward-commands: "<yellow>Veuillez saisir une nouvelle commande de récompense répétée par ligne dans le chat et « quitter » sur une ligne distincte pour terminer."
-    repeat-reward-commands-changed: "<green>Succès, les commandes de récompense répétées ont été mises à jour."
-    challenge-removed: "<green>Les défis [challenge] pour [gamemode] sont supprimés de la base de données."
-    confirm-challenge-deletion: "<yellow>Veuillez confirmer que vous souhaitez supprimer [challenge] pour [gamemode] de la base de données."
-    level-removed: "<green>Le niveau [level] pour [gamemode] est supprimé de la base de données."
-    confirm-level-deletion: "<yellow>Veuillez confirmer que vous souhaitez supprimer [level] pour [gamemode] de la base de données."
-    start-downloading: "<green>Début du téléchargement et de l'importation de la bibliothèque de défis."
-    written-text: "<green>Saisir du texte :"
-    confirm-data-replacement: "<yellow>Veuillez confirmer que vous souhaitez remplacer vos défis actuels par de nouveaux."
-    new-challenges-imported: "<green>Succès, de nouveaux défis pour [gamemode] ont été importés."
-    exported-file-name: "<yellow>Veuillez entrer un nom de fichier pour le fichier de base de données exporté. (écrivez « annuler » pour quitter)"
-    database-export-completed: "<green>Succès, l'exportation de la base de données pour [world] est terminée. Fichier [file] généré."
-    file-name-exist: "<red>Le fichier portant le nom '[id]' existe. Ne peut pas écraser."
-    write-search: "<yellow>Veuillez saisir une valeur de recherche. (écrire 'cancel' pour quitter)"
+    input-number: "<yellow>Écris un nombre dans le chat."
+    input-seconds: "<yellow>Écris un nombre de secondes dans le chat."
+    numeric-only: "<red>[value] n'est pas un nombre !"
+    not-valid-value: "<red>Le nombre [value] n'est pas valide. Il doit être compris entre [min] et [max] inclus."
+    user-data-removed: "<green>Toutes les données des joueurs pour [gamemode] ont été effacées de la base de données."
+    confirm-user-data-deletion: "<yellow>Confirme que tu veux effacer la base de données des joueurs pour [gamemode]."
+    challenge-data-removed: "<green>Toutes les données des défis pour [gamemode] ont été effacées de la base de données."
+    confirm-challenge-data-deletion: "<yellow>Confirme que tu veux effacer la base de données des défis pour [gamemode]."
+    all-data-removed: "<green>Toutes les données de l'addon pour [gamemode] ont été effacées de la base de données."
+    confirm-all-data-deletion: "<yellow>Confirme que tu veux effacer les données de l'addon pour [gamemode]."
+    write-name: "<yellow>Écris un nom dans le chat."
+    new-object-created: "<green>Un nouvel objet a été créé pour [gamemode]."
+    object-already-exists: "<red>L'objet <gray>[id] <red>existe déjà. Choisis un autre nom."
+    invalid-challenge: "<red>Le défi [challenge] contient des données invalides et ne peut pas être déployé !"
+    name-changed: "<green>C'est fait : le nom a été mis à jour."
+    write-description: "<yellow>Écris la nouvelle description dans le chat. Écris « terminer » sur une nouvelle ligne pour finir."
+    description-changed: "<green>C'est fait : la description a été mise à jour."
+    write-permissions: "<yellow>Écris les permissions requises dans le chat, une par ligne. Écris « terminer » sur une nouvelle ligne pour finir."
+    permissions-changed: "<green>C'est fait : les permissions du défi ont été mises à jour."
+    write-reward-text: "<yellow>Écris le nouveau texte de récompense dans le chat. Écris « terminer » sur une nouvelle ligne pour finir."
+    reward-text-changed: "<green>C'est fait : le texte de récompense a été mis à jour."
+    write-repeat-reward-text: "<yellow>Écris le nouveau texte de récompense répétée dans le chat. Écris « terminer » sur une nouvelle ligne pour finir."
+    repeat-reward-text-changed: "<green>C'est fait : le texte de récompense répétée a été mis à jour."
+    write-reward-commands: "<yellow>Écris une commande de récompense par ligne dans le chat. Écris « terminer » sur une nouvelle ligne pour finir."
+    reward-commands-changed: "<green>C'est fait : les commandes de récompense ont été mises à jour."
+    write-repeat-reward-commands: "<yellow>Écris une commande de récompense répétée par ligne dans le chat. Écris « terminer » sur une nouvelle ligne pour finir."
+    repeat-reward-commands-changed: "<green>C'est fait : les commandes de récompense répétée ont été mises à jour."
+    challenge-removed: "<green>Le défi [challenge] de [gamemode] a été supprimé de la base de données."
+    confirm-challenge-deletion: "<yellow>Confirme que tu veux supprimer [challenge] de [gamemode] de la base de données."
+    level-removed: "<green>Le niveau [level] de [gamemode] a été supprimé de la base de données."
+    confirm-level-deletion: "<yellow>Confirme que tu veux supprimer [level] de [gamemode] de la base de données."
+    start-downloading: "<green>Téléchargement et import de la bibliothèque de défis en cours."
+    written-text: "<green>Texte saisi :"
+    confirm-data-replacement: "<yellow>Confirme que tu veux remplacer tes défis actuels par les nouveaux."
+    new-challenges-imported: "<green>C'est fait : les nouveaux défis de [gamemode] ont été importés."
+    exported-file-name: "<yellow>Écris un nom pour le fichier de base de données exporté. (Écris « annuler » pour quitter.)"
+    database-export-completed: "<green>C'est fait : l'export de la base de données de [world] est terminé. Fichier [file] créé."
+    file-name-exist: "<red>Un fichier nommé « [id] » existe déjà. Impossible de l'écraser."
+    write-search: "<yellow>Écris ce que tu cherches. (Écris « annuler » pour quitter.)"
     search-updated: "<green>Valeur de recherche mise à jour."
-    enter-formula: "<green>Entrez une formule qui utilise uniquement des espaces réservés PAPI et des symboles =,<>,<+,>=, ==, !=, AND, OR.\n<green>Exemple : <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100"
-    confirm-instruction: "<gray>Tapez '<green>confirm<gray>' dans le chat pour continuer, ou '<red>cancel<gray>' pour annuler."
-    input-repeat-count: "<yellow>Veuillez saisir le nombre de répétitions dans le chat. Saisissez 0 pour des répétitions illimitées."
+    enter-formula: |-
+      <green>Écris une formule qui utilise uniquement des placeholders PAPI et les symboles =,<>,<+,>=, ==, !=, AND, OR.
+      <green>Exemple : <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
+    confirm-instruction: "<gray>Écris « <green>confirmer<gray> » dans le chat pour continuer, ou « <red>annuler<gray> » pour abandonner."
+    input-repeat-count: "<yellow>Écris le nombre de répétitions dans le chat. Mets 0 pour des répétitions illimitées."
   titles:
-    challenge-title: Complété avec succès
+    challenge-title: "Réussi !"
     challenge-subtitle: "[friendlyName]"
-    level-title: Complété avec succès
+    level-title: "Réussi !"
     level-subtitle: "[friendlyName]"
   messages:
-    completed: "<dark_green>Vous avez terminé le défi [name] pour [player] !"
-    already-completed: "<dark_green>Ce défi a déjà été relevé !"
-    reset: "<dark_green>Vous réinitialisez le défi [name] pour [player] !"
-    reset-all: "<dark_green>Tous les défis de [player] ont été réinitialisés !"
-    not-completed: "<dark_green>Ce défi n'est pas encore terminé !"
-    migrate-start: "<dark_green>Commencer à migrer les données supplémentaires des défis."
-    migrate-end: "<dark_green>données d'addon Challenges mises à jour dans un nouveau format."
+    completed: "<dark_green>Tu as terminé le défi [name] pour [player] !"
+    already-completed: "<dark_green>Ce défi est déjà terminé !"
+    reset: "<dark_green>Tu as réinitialisé le défi [name] pour [player] !"
+    reset-all: "<dark_green>Tous les défis de [player] ont été réinitialisés !"
+    not-completed: "<dark_green>Ce défi n'est pas encore terminé !"
+    migrate-start: "<dark_green>Début de la migration des données de l'addon Challenges."
+    migrate-end: "<dark_green>Les données de l'addon Challenges ont été mises au nouveau format."
     migrate-not: "<dark_green>Toutes les données sont valides."
-    start-downloading: "<dark_purple>Début du téléchargement et de l'importation de la bibliothèque de défis."
-    you-completed-challenge: "<dark_green>Vous avez complété le challenge: [value] !"
-    you-repeated-challenge: "<dark_green>Vous avez répété le challenge: [value] !"
-    you-repeated-challenge-multiple: "<dark_green>Vous avez répété le challenge: [value] <reset><dark_green> [count] fois !"
-    no-reward-this-time: "<gray>La chance n'était pas de votre côté — pas de récompense cette fois !"
-    you-completed-level: "<dark_green>Vous avez complété le niveau: [value] !"
-    name-has-completed-challenge: "<dark_purple>[name] a complété le challenge: [value] !"
-    name-has-completed-level: "<dark_purple>[name] a complété le niveau: [value] !"
-    load-skipping: '"[value]" existe déjà - ignoré'
-    load-overwriting: Écrasement "[value]"
-    load-add: 'Ajout d''un nouveau objet: [value]'
+    start-downloading: "<dark_purple>Téléchargement et import de la bibliothèque de défis en cours."
+    you-completed-challenge: "<dark_green>Tu as terminé le défi [value] <reset><dark_green>!"
+    you-repeated-challenge: "<dark_green>Tu as répété le défi [value] <reset><dark_green>!"
+    you-repeated-challenge-multiple: "<dark_green>Tu as répété le défi [value] <reset><dark_green>[count] fois !"
+    no-reward-this-time: "<gray>La chance n'était pas de ton côté : pas de récompense cette fois !"
+    you-completed-level: "<dark_green>Tu as terminé le niveau [value] <reset><dark_green>!"
+    name-has-completed-challenge: "<dark_purple>[name] a terminé le défi [value] <reset><dark_purple>!"
+    name-has-completed-level: "<dark_purple>[name] a terminé le niveau [value] <reset><dark_purple>!"
+    load-skipping: '« [value] » existe déjà, ignoré'
+    load-overwriting: "Écrasement de « [value] »"
+    load-add: 'Ajout d''un nouvel objet : [value]'
   errors:
-    no-name: "<red>Nom du Challenge manquant"
-    unknown-challenge: "<red>Challenge inconnu"
+    no-name: "<red>Nom du défi manquant"
+    unknown-challenge: "<red>Défi inconnu"
     not-valid-integer: |-
-      <red>L'entier donné "[value]" n'est pas valide !
-      La valeur doit être comprise entre [min] et [max].
-    not-deployed: "<red>Le Challenge ne peut pas être réalisé !"
-    not-on-island: "<red>Vous devez être sur votre île pour faire le Challenge !"
-    challenge-level-not-available: "<red>Vous n'avez pas débloqué le niveau requis pour relever ce défi."
-    not-repeatable: "<red>Ce Challenge n'est pas répétable !"
-    wrong-environment: "<red>Vous êtes dans le mauvais environnement !"
-    not-enough-items: "<red>Vous n'avez pas assez [items] pour relever ce Challenge !"
-    not-close-enough: "<red>Vous devez vous tenir dans un rayon de [number] blocs autour de tous les éléments requis."
-    you-still-need: "<red>Tu as encore besoin [amount] [item]"
-    missing-addon: "<red>Impossible de terminer le Challenge. L'addon ou le plugin requis est manquant."
-    incorrect: "<red>Impossible de terminer le défi : les exigences sont incorrectes."
-    not-enough-money: "<red>Il est nécéssaire d'avoir [value] sur votre compte pour compléter le challenge."
-    not-enough-experience: "<red>Il est nécessaire d'avoir [value] EXP pour relever ce défi."
-    island-level: "<red>Votre île doit être de niveau [number] ou plus pour relever ce défi !"
-    no-load: "<red>Erreur: Impossible de charger le fichier challenges.yml. [message]"
-    load-error: "<red>Erreur: Impossible de charger [value]."
-    no-rank: "<red>Vous n'avez pas un rang assez élevé pour faire cela."
-    cannot-remove-items: "<red>Certains objets ne peuvent pas être supprimés de votre inventaire !"
-    no-challenges: "<red>Les challenges ne sont pas actifs dans le monde actuel !"
-    no-challenges-admin: "<red>Les Challenges ne sont pas actifs dans le monde actuel ! Vous devez utiliser <dark_purple>/[command] <red>pour ajouter cela !"
-    missing-arguments: "<red>La commande n'a pas d'arguments."
-    no-multiple-permission: "<red>Vous n'avez pas la permission d'accomplir ce challenge plusieurs fois à la fois."
-    invalid-level: "<red>Le niveau [level] contient des données non valides. Il ne sera pas chargé à partir de la base de données !"
-    invalid-challenge: "<red>Challenge [challenge] contient des données non valides. Il ne sera pas chargé à partir de la base de données !"
-    no-library-entries: "<red>Impossible de trouver des entrées de bibliothèque. Rien à montrer."
-    not-hooked: "<red>Challenges Addon n'a trouvé aucun GameMode."
-    timeout: "<red>Ce défi nécessite d'attendre [timeout] entre les achèvements. Vous devez attendre [wait-time] pour le terminer à nouveau."
-    requirement-not-met: "<red>Ce défi nécessite que [statistic] ait [number]. Vous n'avez que [value]."
-    requirement-not-met-entity: "<red>Ce défi nécessite que [statistic] [entity] ait [number]. Vous n'avez que [value]."
-    requirement-not-met-material: "<red>Ce défi nécessite que [statistic] [material] ait [number]. Vous n'avez que [value]."
-    import-failed: "<red>Impossible d'importer les défis : [message]. Vérifiez la console du serveur pour plus de détails."
-    no-team: <red>C'est un défi d'équipe. Vous devez avoir une équipe pour le compléter!
-    insufficient-team: <red>Ce défi d'équipe nécessite [number] membres de l'équipe en ligne. Seul [online] est en ligne.
+      <red>L'entier « [value] » n'est pas valide !
+      <red>Il doit être compris entre [min] et [max].
+    not-deployed: "<red>Ce défi n'est pas déployé !"
+    not-on-island: "<red>Tu dois être sur ton île pour faire ça !"
+    challenge-level-not-available: "<red>Tu n'as pas encore débloqué le niveau nécessaire pour ce défi."
+    not-repeatable: "<red>Ce défi ne peut pas être répété !"
+    wrong-environment: "<red>Tu n'es pas dans la bonne dimension !"
+    not-enough-items: "<red>Tu n'as pas assez de [items] pour terminer ce défi !"
+    not-close-enough: "<red>Tu dois te trouver à moins de [number] blocs de tous les éléments requis."
+    you-still-need: "<red>Il te manque encore [amount] x [item]"
+    missing-addon: "<red>Impossible de terminer le défi : il manque un addon ou un plugin nécessaire."
+    incorrect: "<red>Impossible de terminer le défi : les conditions ne sont pas remplies."
+    not-enough-money: "<red>Tu dois avoir [value] sur ton compte pour terminer ce défi."
+    not-enough-experience: "<red>Tu dois avoir [value] d'XP pour terminer ce défi."
+    island-level: "<red>Ton île doit être au moins niveau [number] pour terminer ce défi !"
+    no-load: "<red>Erreur : impossible de charger [file]. Erreur : [message]."
+    load-error: "<red>Erreur : impossible de charger [value]."
+    no-rank: "<red>Ton rang n'est pas assez élevé pour faire ça."
+    cannot-remove-items: "<red>Certains objets ne peuvent pas être retirés de ton inventaire !"
+    no-challenges: "<red>Il n'y a pas encore de défis dans ce monde !"
+    no-challenges-admin: "<red>Il n'y a pas encore de défis dans ce monde ! Utilise <dark_purple>/[command] <red>pour en ajouter !"
+    missing-arguments: "<red>Il manque des arguments à la commande."
+    no-multiple-permission: "<red>Tu n'as pas la permission de terminer ce défi plusieurs fois d'un coup."
+    invalid-level: "<red>Le niveau [level] contient des données invalides et ne sera pas chargé depuis la base de données !"
+    invalid-challenge: "<red>Le défi [challenge] contient des données invalides et ne sera pas chargé depuis la base de données !"
+    no-library-entries: "<red>Aucune entrée trouvée dans la bibliothèque. Rien à afficher."
+    not-hooked: "<red>L'addon Challenges n'a trouvé aucun mode de jeu."
+    timeout: "<red>Ce défi demande d'attendre [timeout] entre deux réalisations. Tu dois encore attendre [wait-time] avant de le refaire."
+    requirement-not-met: "<red>Ce défi demande [statistic] : [number]. Tu n'as que [value]."
+    requirement-not-met-entity: "<red>Ce défi demande [statistic] pour [entity] : [number]. Tu n'as que [value]."
+    requirement-not-met-material: "<red>Ce défi demande [statistic] pour [material] : [number]. Tu n'as que [value]."
+    import-failed: "<red>Impossible d'importer les défis : [message]. Regarde la console du serveur pour plus de détails."
+    no-team: "<red>C'est un défi d'équipe. Tu dois avoir une équipe pour le terminer !"
+    insufficient-team: "<red>Ce défi d'équipe demande [number] membres de l'équipe en ligne. Il n'y en a que [online] en ligne."
     member-missing-share: <red>[name] n'a pas sa part ([amount] x [item]) pour ce défi d'équipe.
-    wrong-biome: "<red>Vous devez vous trouver dans le biome [biome] pour terminer ce défi !"
+    wrong-biome: "<red>Tu dois te trouver dans le biome [biome] pour terminer ce défi !"
   materials:
-    any: 'Quelconque '
+    any: 'Tout type de '
     all_hanging_signs:
-      name: Tout Panneau Suspendu
+      name: "N'importe quelle pancarte suspendue"
     all_signs:
-      name: Tout Panneau
+      name: "N'importe quelle pancarte"
 protection:
   flags:
     CHALLENGES_ISLAND_PROTECTION:
       description: |-
-        <dark_purple><italic>Change qui peut
-        <dark_purple><italic>compléter les Challenges
-      name: Protection de Challenge
+        <dark_purple><italic>Choisis qui peut
+        <dark_purple><italic>terminer les défis
+      name: "Protection des défis"
     CHALLENGES_WORLD_PROTECTION:
       description: |-
-        <dark_purple><italic>Cela permet d''activer / désactiver
-        <dark_purple><italic>les prérequis pour les joueurs de
-        <dark_purple><italic>qui doivent être sur leur île pour
-        <dark_purple><italic>compléter le Challenge.
-      name: 'Limite de Challenge sur l''''île '
-      hint: Aucun Challenge en dehors de l''île
+        <dark_purple><italic>Active ou désactive
+        <dark_purple><italic>l'obligation pour les joueurs
+        <dark_purple><italic>d'être sur leur île pour
+        <dark_purple><italic>terminer un défi.
+      name: 'Défis limités à l''île'
+      hint: "Pas de défis en dehors de l'île"
 version: 12
