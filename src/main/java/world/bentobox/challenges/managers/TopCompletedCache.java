@@ -3,7 +3,6 @@ package world.bentobox.challenges.managers;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,7 +55,7 @@ public class TopCompletedCache
      */
     private volatile Map<String, List<Entry>> rankings = Map.of();
 
-    private boolean loading;
+    private volatile boolean loading;
 
     private BukkitTask task;
 
@@ -109,11 +108,32 @@ public class TopCompletedCache
 
         this.loading = true;
         Bukkit.getScheduler().runTaskAsynchronously(this.addon.getPlugin(), () -> {
-            List<ChallengesPlayerData> stored = this.addon.getChallengesManager().loadAllPlayerData();
-            Bukkit.getScheduler().runTask(this.addon.getPlugin(), () -> {
-                this.rebuild(stored);
-                this.loading = false;
-            });
+            List<ChallengesPlayerData> stored = null;
+            try
+            {
+                stored = this.addon.getChallengesManager().loadAllPlayerData();
+            }
+            catch (RuntimeException e)
+            {
+                this.addon.logError("Could not load player data for the top completed placeholders: " + e.getMessage());
+            }
+            finally
+            {
+                List<ChallengesPlayerData> result = stored;
+                Bukkit.getScheduler().runTask(this.addon.getPlugin(), () -> {
+                    try
+                    {
+                        if (result != null)
+                        {
+                            this.rebuild(result);
+                        }
+                    }
+                    finally
+                    {
+                        this.loading = false;
+                    }
+                });
+            }
         });
     }
 
@@ -135,14 +155,18 @@ public class TopCompletedCache
     }
 
 
+    /**
+     * Ranks by UUID and only looks up the names of the top places, because a name that is not
+     * cached is read from the database.
+     */
     private List<Entry> rank(World world, Map<String, ChallengesPlayerData> records)
     {
         List<Challenge> challenges = this.addon.getChallengesManager().getAllChallenges(world);
         boolean islandData = this.addon.getChallengesSettings().isStoreAsIslandData();
-        List<Entry> entries = new ArrayList<>();
+        Map<UUID, Long> counts = new HashMap<>();
 
         records.forEach((id, data) -> {
-            String name = null;
+            UUID player = null;
             long count = 0;
 
             if (islandData)
@@ -152,20 +176,19 @@ public class TopCompletedCache
 
                 if (island != null && island.getOwner() != null && Util.sameWorld(world, island.getWorld()))
                 {
-                    name = this.addon.getPlayers().getName(island.getOwner());
+                    player = island.getOwner();
                     count = challenges.stream().filter(c -> data.getTimes(c.getUniqueId()) > 0).count();
                 }
             }
             else
             {
-                UUID player = toUUID(id);
+                player = toUUID(id);
 
                 if (player != null)
                 {
                     // Team challenges are kept in the island's record, the rest in the player's
                     Island island = this.addon.getIslands().getIsland(world, player);
                     ChallengesPlayerData teamData = island == null ? null : records.get(island.getUniqueId());
-                    name = this.addon.getPlayers().getName(player);
                     count = challenges.stream().filter(c -> {
                         ChallengesPlayerData source = c.isTeamChallenge() && island != null ? teamData : data;
                         return source != null && source.getTimes(c.getUniqueId()) > 0;
@@ -173,14 +196,33 @@ public class TopCompletedCache
                 }
             }
 
-            if (count > 0 && name != null && !name.isBlank())
+            if (player != null && count > 0)
             {
-                entries.add(new Entry(name, count));
+                counts.merge(player, count, Math::max);
             }
         });
 
-        entries.sort(Comparator.comparingLong(Entry::count).reversed().thenComparing(Entry::name));
-        return entries.size() > SIZE ? List.copyOf(entries.subList(0, SIZE)) : List.copyOf(entries);
+        List<Map.Entry<UUID, Long>> sorted = counts.entrySet().stream()
+            .sorted(Map.Entry.<UUID, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+            .toList();
+        List<Entry> entries = new ArrayList<>();
+
+        for (Map.Entry<UUID, Long> e : sorted)
+        {
+            if (entries.size() >= SIZE)
+            {
+                break;
+            }
+
+            String name = this.addon.getPlayers().getName(e.getKey());
+
+            if (name != null && !name.isBlank())
+            {
+                entries.add(new Entry(name, e.getValue()));
+            }
+        }
+
+        return List.copyOf(entries);
     }
 
 

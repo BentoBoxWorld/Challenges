@@ -2,8 +2,12 @@ package world.bentobox.challenges.managers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -12,7 +16,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.scheduler.BukkitScheduler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -160,5 +166,36 @@ class TopCompletedCacheTest extends AbstractChallengesTest {
         assertNull(cache.get(GAME_MODE_NAME, TopCompletedCache.SIZE + 1));
         assertNull(cache.get(GAME_MODE_NAME, 0));
         assertNull(cache.get("AcidIsland", 1), "Unknown game modes have no ranking");
+    }
+    @Test
+    void testOnlyTheTopTenNamesAreLookedUp() {
+        List<ChallengesPlayerData> players = new ArrayList<>();
+        for (int i = 0; i < 15; i++) {
+            players.add(player("p" + i, "bskyblock_one"));
+        }
+        cache.rebuild(players);
+        verify(pm, times(TopCompletedCache.SIZE)).getName(any(UUID.class));
+    }
+
+    @Test
+    void testRankingCarriesOnAfterALoadFails() {
+        BukkitScheduler sch = mock(BukkitScheduler.class);
+        mockedBukkit.when(Bukkit::getScheduler).thenReturn(sch);
+        doAnswer(i -> {
+            i.getArgument(1, Runnable.class).run();
+            return null;
+        }).when(sch).runTaskAsynchronously(any(), any(Runnable.class));
+        doAnswer(i -> {
+            i.getArgument(1, Runnable.class).run();
+            return null;
+        }).when(sch).runTask(any(), any(Runnable.class));
+        when(cm.loadAllPlayerData()).thenThrow(new IllegalStateException("database down"))
+                .thenReturn(List.of(player("tasty", "bskyblock_one")));
+
+        cache.refresh();
+        assertNull(name(1));
+        // The next refresh is not blocked by the failed one
+        cache.refresh();
+        assertEquals("tasty", name(1));
     }
 }
