@@ -30,6 +30,7 @@ import world.bentobox.challenges.listeners.ResetListener;
 import world.bentobox.challenges.listeners.SaveListener;
 import world.bentobox.challenges.managers.ChallengesImportManager;
 import world.bentobox.challenges.managers.ChallengesManager;
+import world.bentobox.challenges.managers.TopCompletedCache;
 import world.bentobox.challenges.web.WebManager;
 import world.bentobox.level.Level;
 
@@ -46,6 +47,11 @@ public class ChallengesAddon extends Addon {
 // ---------------------------------------------------------------------
 
     private ChallengesManager challengesManager;
+
+    /**
+     * Ranking behind the top completed placeholders.
+     */
+    private TopCompletedCache topCompleted;
 
     private ChallengesImportManager importManager;
 
@@ -157,6 +163,7 @@ public class ChallengesAddon extends Addon {
 
         // Challenges Manager
         this.challengesManager = new ChallengesManager(this);
+        this.topCompleted = new TopCompletedCache(this);
         // Challenge import setup
         this.importManager = new ChallengesImportManager(this);
 
@@ -189,6 +196,8 @@ public class ChallengesAddon extends Addon {
             this.registerListener(new ResetListener(this));
             // Register the autosave listener.
             this.registerListener(new SaveListener(this));
+
+            this.topCompleted.start();
 
             // Register Flags
 			this.registerFlag(CHALLENGES_ISLAND_PROTECTION);
@@ -283,6 +292,9 @@ public class ChallengesAddon extends Addon {
         if (this.hooked) {
             this.challengesManager.save();
         }
+        if (this.topCompleted != null) {
+            this.topCompleted.stop();
+        }
     }
 
 
@@ -339,6 +351,27 @@ public class ChallengesAddon extends Addon {
     {
         final String addonName = this.getDescription().getName().toLowerCase();
         final World world = gameModeAddon.getOverWorld();
+
+        this.topCompleted.addGameMode(gameModeAddon);
+
+        // Top completed challenge count placeholders, e.g. top_completed_name_1 and top_completed_count_1
+        for (int i = 1; i <= TopCompletedCache.SIZE; i++)
+        {
+            final int place = i;
+            final String gameModeName = gameModeAddon.getDescription().getName();
+            this.getPlugin().getPlaceholdersManager().registerPlaceholder(gameModeAddon,
+                addonName + "_top_completed_name_" + place,
+                user -> {
+                    TopCompletedCache.Entry entry = this.topCompleted.get(gameModeName, place);
+                    return entry == null ? "" : entry.name();
+                });
+            this.getPlugin().getPlaceholdersManager().registerPlaceholder(gameModeAddon,
+                addonName + "_top_completed_count_" + place,
+                user -> {
+                    TopCompletedCache.Entry entry = this.topCompleted.get(gameModeName, place);
+                    return entry == null ? "0" : String.valueOf(entry.count());
+                });
+        }
 
         // Number of completions for all challenges placeholder
         this.getPlugin().getPlaceholdersManager().registerPlaceholder(gameModeAddon,
