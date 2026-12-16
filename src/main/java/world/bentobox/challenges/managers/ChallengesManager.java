@@ -919,6 +919,28 @@ public class ChallengesManager
 
 
     /**
+     * Reads every player/island data record from the database. This can be slow, so call it
+     * off the main thread.
+     * @return all stored player data
+     */
+    public List<ChallengesPlayerData> loadAllPlayerData()
+    {
+        return this.playersDatabase.loadObjects();
+    }
+
+
+    /**
+     * @return a copy of the player/island data currently held in memory, by unique id
+     */
+    public Map<String, ChallengesPlayerData> getCachedPlayerData()
+    {
+        Map<String, ChallengesPlayerData> copy = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        copy.putAll(this.playerCacheData);
+        return copy;
+    }
+
+
+    /**
      * This method saves player/island with given UUID.
      * @param uniqueID user/island UUID.
      */
