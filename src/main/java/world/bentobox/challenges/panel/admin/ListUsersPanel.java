@@ -5,12 +5,13 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
-import org.bukkit.entity.Player;
 
 import lv.id.bonne.panelutils.PanelUtils;
 import world.bentobox.bentobox.api.panels.PanelItem;
@@ -18,7 +19,6 @@ import world.bentobox.bentobox.api.panels.builders.PanelBuilder;
 import world.bentobox.bentobox.api.panels.builders.PanelItemBuilder;
 import world.bentobox.bentobox.api.user.User;
 import world.bentobox.bentobox.database.objects.Island;
-import world.bentobox.bentobox.database.objects.Players;
 import world.bentobox.challenges.ChallengesAddon;
 import world.bentobox.challenges.database.object.Challenge;
 import world.bentobox.challenges.panel.CommonPagedPanel;
@@ -31,7 +31,7 @@ import world.bentobox.challenges.utils.Utils;
 /**
  * This class contains methods that allows to select specific user.
  */
-public class ListUsersPanel extends CommonPagedPanel<Player>
+public class ListUsersPanel extends CommonPagedPanel<OfflinePlayer>
 {
     // ---------------------------------------------------------------------
     // Section: Constructors
@@ -54,7 +54,7 @@ public class ListUsersPanel extends CommonPagedPanel<Player>
         Mode operationMode)
     {
         super(addon, user, world, topLabel, permissionPrefix);
-        this.onlineUsers = this.collectUsers(ViewMode.IN_WORLD);
+        this.onlineUsers = this.collectUsers(this.mode);
         this.operationMode = operationMode;
         this.filterElements = this.onlineUsers;
     }
@@ -66,7 +66,7 @@ public class ListUsersPanel extends CommonPagedPanel<Player>
     private ListUsersPanel(CommonPanel panel, Mode operationMode)
     {
         super(panel);
-        this.onlineUsers = this.collectUsers(ViewMode.IN_WORLD);
+        this.onlineUsers = this.collectUsers(this.mode);
         this.operationMode = operationMode;
         this.filterElements = this.onlineUsers;
     }
@@ -121,7 +121,7 @@ public class ListUsersPanel extends CommonPagedPanel<Player>
             this.filterElements = this.onlineUsers.stream().
                 filter(element ->
                     // If element name is set and name contains search field, then do not filter out.
-                    element.getDisplayName().toLowerCase().contains(this.searchString.toLowerCase())).
+                    this.getName(element).toLowerCase().contains(this.searchString.toLowerCase())).
                 distinct().
                 collect(Collectors.toList());
         }
@@ -152,16 +152,17 @@ public class ListUsersPanel extends CommonPagedPanel<Player>
      * @return Player button.
      */
     @Override
-    protected PanelItem createElementButton(Player player)
+    protected PanelItem createElementButton(OfflinePlayer player)
     {
         final String reference = Constants.BUTTON + "player.";
+        final String playerName = this.getName(player);
 
         Island island = this.addon.getIslands().getIsland(this.world, player.getUniqueId());
 
         if (island == null)
         {
             return new PanelItemBuilder().
-                name(this.user.getTranslation(reference + "name", Constants.PARAMETER_NAME, player.getName())).
+                name(this.user.getTranslation(reference + "name", Constants.PARAMETER_NAME, playerName)).
                 icon(Material.BARRIER).
                 description(this.user.getTranslation(reference + "no-island")).
                 build();
@@ -186,7 +187,10 @@ public class ListUsersPanel extends CommonPagedPanel<Player>
 
         description.add("");
 
-        if (this.operationMode == Mode.RESET_ALL && this.selectedPlayer != null)
+        final boolean selected = this.operationMode == Mode.RESET_ALL &&
+            player.getUniqueId().equals(this.selectedPlayer);
+
+        if (selected)
         {
             description.add(this.user.getTranslation(Constants.TIPS + "click-to-reset-all"));
         }
@@ -196,10 +200,10 @@ public class ListUsersPanel extends CommonPagedPanel<Player>
         }
 
         return new PanelItemBuilder().
-            name(this.user.getTranslation(reference + "name", Constants.PARAMETER_NAME, player.getName())).
-            icon(player.getName()).
+            name(this.user.getTranslation(reference + "name", Constants.PARAMETER_NAME, playerName)).
+            icon(playerName).
             description(description).
-            glow(this.operationMode == Mode.RESET_ALL && this.selectedPlayer == player).
+            glow(selected).
             clickHandler((panel, user1, clickType, i) -> {
                 switch (this.operationMode)
                 {
@@ -267,9 +271,10 @@ public class ListUsersPanel extends CommonPagedPanel<Player>
                         });
                     }
                     case RESET_ALL -> {
-                        if (this.selectedPlayer == null)
+                        if (!player.getUniqueId().equals(this.selectedPlayer))
                         {
-                            this.selectedPlayer = player;
+                            // The first click on a player picks them, the second is to be sure.
+                            this.selectedPlayer = player.getUniqueId();
                         }
                         else
                         {
@@ -288,17 +293,29 @@ public class ListUsersPanel extends CommonPagedPanel<Player>
 
 
     /**
+     * This method returns the name to show for a player. Those who are offline have no display name.
+     * @param player Player whose name is needed.
+     * @return The player's name.
+     */
+    private String getName(OfflinePlayer player)
+    {
+        return player.getName() != null ? player.getName() : this.addon.getPlayers().getName(player.getUniqueId());
+    }
+
+
+    /**
      * This method collects users based on view mode.
      * @param mode Given view mode.
      * @return List with players in necessary view mode.
      */
-    private List<Player> collectUsers(ViewMode mode)
+    private List<OfflinePlayer> collectUsers(ViewMode mode)
     {
         return switch (mode) {
             case ONLINE -> new ArrayList<>(Bukkit.getOnlinePlayers());
             case WITH_ISLAND -> this.addon.getPlayers().getPlayers().stream().
                 filter(player -> this.addon.getIslands().getIsland(this.world, player.getPlayerUUID()) != null).
-                map(Players::getPlayer).
+                // Those who are offline too, so not Players#getPlayer, which is null for them.
+                map(player -> Bukkit.getOfflinePlayer(player.getPlayerUUID())).
                 collect(Collectors.toList());
             default -> new ArrayList<>(this.world.getPlayers());
         };
@@ -344,6 +361,7 @@ public class ListUsersPanel extends CommonPagedPanel<Player>
                     this.mode = Utils.getNextValue(ViewMode.values(), this.mode);
                 }
                 this.onlineUsers = this.collectUsers(this.mode);
+                this.selectedPlayer = null;
 
                 // Reset search
                 this.searchString = "";
@@ -388,12 +406,12 @@ public class ListUsersPanel extends CommonPagedPanel<Player>
     /**
      * List with players that should be in GUI.
      */
-    private List<Player> onlineUsers;
+    private List<OfflinePlayer> onlineUsers;
 
     /**
      * List with players that should be in GUI.
      */
-    private List<Player> filterElements;
+    private List<OfflinePlayer> filterElements;
 
     /**
      * Current operation mode.
@@ -406,7 +424,7 @@ public class ListUsersPanel extends CommonPagedPanel<Player>
     private ViewMode mode = ViewMode.ONLINE;
 
     /**
-     * Stores clicked player.
+     * Stores the player clicked once, whose challenges a second click resets.
      */
-    private Player selectedPlayer;
+    private UUID selectedPlayer;
 }
