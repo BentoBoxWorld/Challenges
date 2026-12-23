@@ -146,10 +146,33 @@ public class ConversationUtils
         @NotNull String question,
         @NotNull String successMessage)
     {
+        ConversationUtils.createStringListInput(consumer, user, question, successMessage, null);
+    }
+
+
+    /**
+     * Closes the open gui and asks the player for several lines of text, with the dialog's text box filled with
+     * the current lines so the player can edit them instead of typing them all again. Color codes written with
+     * an ampersand are translated; MiniMessage tags are kept as typed.
+     *
+     * @param consumer Receives the lines, or null if the player cancelled or did not answer.
+     * @param user User who is asked.
+     * @param question What the player is asked, already translated.
+     * @param successMessage Message sent after the lines are accepted.
+     * @param current The lines the text box starts with, or null for none. Not used in chat.
+     */
+    public static void createStringListInput(Consumer<List<String>> consumer,
+        User user,
+        @NotNull String question,
+        @NotNull String successMessage,
+        @Nullable List<String> current)
+    {
         user.closeInventory();
         Prompts.lines(user).
             title(TITLE).
             message(Util.parseMiniMessageOrLegacy(question)).
+            initial(current == null ? null : current.stream().map(ConversationUtils::toEditable).toList()).
+            maxLength(Prompts.DEFAULT_LINES_LENGTH + ConversationUtils.length(current)).
             onSubmit(lines ->
             {
                 consumer.accept(lines.stream().
@@ -175,10 +198,31 @@ public class ConversationUtils
         @NotNull String question,
         @Nullable String successMessage)
     {
+        ConversationUtils.createStringInput(consumer, user, question, successMessage, null);
+    }
+
+
+    /**
+     * Closes the open gui and asks the player for one line of text, with the dialog's text box filled with the
+     * current text so the player can edit it instead of typing it all again.
+     *
+     * @param consumer Receives the text, or null if the player cancelled or did not answer.
+     * @param user User who is asked.
+     * @param question What the player is asked, already translated.
+     * @param successMessage Message sent after the text is accepted, or null for none.
+     * @param current The text the text box starts with, or null for none. Not used in chat.
+     */
+    public static void createStringInput(Consumer<String> consumer,
+        User user,
+        @NotNull String question,
+        @Nullable String successMessage,
+        @Nullable String current)
+    {
         user.closeInventory();
         Prompts.text(user).
             title(TITLE).
             message(Util.parseMiniMessageOrLegacy(question)).
+            initial(current == null ? null : ConversationUtils.toEditable(current)).
             onSubmit(text ->
             {
                 consumer.accept(text);
@@ -204,6 +248,29 @@ public class ConversationUtils
         return user.getTranslation(failTranslationLocation,
             Constants.PARAMETER_ID,
             Utils.sanitizeInput(input));
+    }
+
+
+    /**
+     * Stored text can have its ampersand color codes already turned into section signs, which a player cannot
+     * type. Turn them back so the text box shows what the player would have written.
+     *
+     * @param text Stored text.
+     * @return the text with section signs replaced by ampersands.
+     */
+    static String toEditable(String text)
+    {
+        return text.replace('\u00a7', '&');
+    }
+
+
+    /**
+     * @return how many characters the lines take up in the text box. The limit on an answer is raised by this
+     * much, so that text which is already long can still be edited.
+     */
+    private static int length(@Nullable List<String> lines)
+    {
+        return lines == null ? 0 : String.join("\n", lines).length();
     }
 
 

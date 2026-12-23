@@ -381,7 +381,8 @@ public class EditLevelPanel extends CommonPagedPanel<Challenge>
                         ConversationUtils.createStringListInput(consumer,
                             user,
                             user.getTranslation(Constants.CONVERSATIONS + "write-reward-text"),
-                            user.getTranslation(Constants.CONVERSATIONS + "reward-text-changed"));
+                            user.getTranslation(Constants.CONVERSATIONS + "reward-text-changed"),
+                            this.challengeLevel.getRewardText().lines().toList());
                     }
 
 
@@ -547,7 +548,8 @@ public class EditLevelPanel extends CommonPagedPanel<Challenge>
                         ConversationUtils.createStringListInput(consumer,
                             user,
                             user.getTranslation(Constants.CONVERSATIONS + "write-reward-commands"),
-                            user.getTranslation(Constants.CONVERSATIONS + "reward-commands-changed"));
+                            user.getTranslation(Constants.CONVERSATIONS + "reward-commands-changed"),
+                            this.challengeLevel.getRewardCommands());
                     }
 
                     return true;
@@ -676,7 +678,8 @@ public class EditLevelPanel extends CommonPagedPanel<Challenge>
                     ConversationUtils.createStringInput(consumer,
                         user,
                         user.getTranslation(Constants.CONVERSATIONS + "write-name"),
-                        user.getTranslation(Constants.CONVERSATIONS + "name-changed"));
+                        user.getTranslation(Constants.CONVERSATIONS + "name-changed"),
+                        this.challengeLevel.getFriendlyName());
 
                     return true;
                 };
@@ -715,7 +718,8 @@ public class EditLevelPanel extends CommonPagedPanel<Challenge>
                         ConversationUtils.createStringListInput(consumer,
                             user,
                             user.getTranslation(Constants.CONVERSATIONS + "write-description"),
-                            user.getTranslation(Constants.CONVERSATIONS + "description-changed"));
+                            user.getTranslation(Constants.CONVERSATIONS + "description-changed"),
+                            this.challengeLevel.getUnlockMessage().lines().toList());
                     }
 
                     return true;
