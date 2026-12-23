@@ -30,8 +30,8 @@ challenges:
                 description: "Completes a challenge for a player."
                 parameters: '<player> <challenge_id>'
             reset:
-                description: "Resets a challenge for a player. If \"challenge_id\" is set to \"all\", then all challenges will be reset."
-                parameters: '<player> <challenge_id>'
+                description: "Resets a challenge for a player. If \"challenge_id\" is set to \"all\", then all challenges will be reset. Use \"*\" as the player to reset one challenge for every player."
+                parameters: '<player|*> <challenge_id>'
             migrate:
                 description: "Migrates the current game world’s challenge data to the 0.8.0 storage format."
                 parameters: ''
@@ -1303,6 +1303,8 @@ challenges:
         already-completed: "<dark_green>This challenge has already been completed!"
         reset: "<dark_green>You have reset the challenge [name] for [player]!"
         reset-all: "<dark_green>All challenges for [player] have been reset!"
+        reset-everyone: "<dark_green>You have reset the challenge [name] for everyone who completed it ([number])!"
+        reset-everyone-confirm: "<red>This resets the challenge [name] for every player, including those who are offline. It cannot be undone."
         not-completed: "<dark_green>This challenge has not been completed yet!"
         migrate-start: "<dark_green>Starting migration of challenges add-on data."
         migrate-end: "<dark_green>Challenges add-on data has been updated to the new format."

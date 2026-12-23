@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -16,6 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import org.bukkit.World;
 import org.junit.jupiter.api.BeforeEach;
@@ -216,5 +218,88 @@ class ResetCommandTest extends AdminCommandTestBase {
                 Arrays.asList("reset", "x", "alice", "chal", "extra"));
         assertTrue(result.isPresent());
         assertEquals("help", result.get().getFirst());
+    }
+
+    // --- execute: everyone ---
+
+    @Test
+    void testExecuteEveryoneConsole() {
+        when(user.isPlayer()).thenReturn(false);
+        when(chm.resetChallengeForEveryone(any(), any())).thenReturn(CompletableFuture.completedFuture(3));
+
+        assertTrue(rc.execute(user, "reset", List.of("*", "mychal")));
+        verify(chm).getChallenge("BSkyBlock_mychal");
+        verify(chm).resetChallengeForEveryone(challenge, userUUID);
+        verify(addon).log("Challenge Test Challenge was reset for everyone who completed it: 3");
+    }
+
+    @Test
+    void testExecuteEveryoneFailureIsLogged() {
+        when(user.isPlayer()).thenReturn(false);
+        when(chm.resetChallengeForEveryone(any(), any()))
+                .thenReturn(CompletableFuture.failedFuture(new IllegalStateException("no database")));
+
+        assertTrue(rc.execute(user, "reset", List.of("*", "mychal")));
+        verify(addon).logError(contains("no database"));
+        verify(addon, never()).log(anyString());
+    }
+
+    /** A player has to confirm, so nothing may be reset straight away */
+    @Test
+    void testExecuteEveryonePlayerIsAskedFirst() {
+        world.bentobox.bentobox.Settings bbSettings = new world.bentobox.bentobox.Settings();
+        bbSettings.setDialogConfirmations(false);
+        when(plugin.getSettings()).thenReturn(bbSettings);
+        when(user.getTranslation(any(World.class), anyString(), any(String[].class))).thenReturn("Are you sure?");
+
+        assertTrue(rc.execute(user, "reset", List.of("*", "mychal")));
+        verify(user).sendRawMessage("Are you sure?");
+        verify(user).sendMessage(eq("commands.confirmation.confirm"), any(String[].class));
+        verify(chm, never()).resetChallengeForEveryone(any(), any());
+    }
+
+    @Test
+    void testExecuteEveryoneUnknownChallenge() {
+        when(chm.getChallenge(anyString())).thenReturn(null);
+
+        assertFalse(rc.execute(user, "reset", List.of("*", "all")));
+        mockedUtils.verify(() ->
+                Utils.sendMessage(eq(user), any(World.class),
+                        eq(Constants.ERRORS + "unknown-challenge")));
+        verify(chm, never()).resetChallengeForEveryone(any(), any());
+    }
+
+    @Test
+    void testExecuteAllMeansEveryoneWhenNoSuchPlayer() {
+        when(user.isPlayer()).thenReturn(false);
+        when(pm.getUUID("all")).thenReturn(null);
+        when(chm.resetChallengeForEveryone(any(), any())).thenReturn(CompletableFuture.completedFuture(0));
+
+        assertTrue(rc.execute(user, "reset", List.of("all", "mychal")));
+        verify(chm).resetChallengeForEveryone(challenge, userUUID);
+    }
+
+    @Test
+    void testExecutePlayerNamedAll() {
+        UUID targetUUID = UUID.randomUUID();
+        when(pm.getUUID("all")).thenReturn(targetUUID);
+        when(chm.isChallengeComplete(any(UUID.class), any(World.class), any(Challenge.class))).thenReturn(true);
+
+        assertTrue(rc.execute(user, "reset", List.of("all", "mychal")));
+        verify(chm).resetChallenge(eq(targetUUID), any(World.class), eq(challenge), eq(userUUID));
+        verify(chm, never()).resetChallengeForEveryone(any(), any());
+    }
+
+    @Test
+    void testTabCompleteEveryone() {
+        when(chm.getAllChallengesNames(any())).thenReturn(List.of("BSkyBlock_mychal"));
+        mockedUtil.when(() -> Util.getOnlinePlayerList(any(User.class))).thenReturn(List.of("alice"));
+        mockedUtil.when(() -> Util.tabLimit(any(), any()))
+                .thenAnswer((Answer<List<String>>) inv -> inv.getArgument(0, List.class));
+
+        assertEquals(List.of("alice", "*"),
+                rc.tabComplete(user, "reset", List.of("reset", "x", "")).orElseThrow());
+        assertEquals(List.of("mychal"),
+                rc.tabComplete(user, "reset", List.of("reset", "x", "*", "")).orElseThrow());
     }
 }

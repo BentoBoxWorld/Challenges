@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
@@ -1657,6 +1658,117 @@ public class ChallengesManager
                         userID,
                         true,
                         RESET));
+    }
+
+
+    /**
+     * Resets the given challenge for everyone who has completed it, including players who are offline. The
+     * stored data is read off the main thread; the reset itself and the returned future complete on the main
+     * thread. Unlike a single reset this also forgets the last completion time, so nobody is left waiting for
+     * the challenge's timeout.
+     *
+     * @param challenge - Challenge that must be reset.
+     * @param adminID - admin ID, or null if there is none.
+     * @return future with the number of player (or island) records that were reset. It completes exceptionally
+     * if the stored data could not be read, in which case nothing was reset.
+     */
+    public CompletableFuture<Integer> resetChallengeForEveryone(@NonNull Challenge challenge, @Nullable UUID adminID)
+    {
+        CompletableFuture<Integer> result = new CompletableFuture<>();
+
+        Bukkit.getScheduler().runTaskAsynchronously(this.addon.getPlugin(), () -> {
+            try
+            {
+                List<ChallengesPlayerData> stored = this.loadAllPlayerData();
+                Bukkit.getScheduler().runTask(this.addon.getPlugin(),
+                    () -> result.complete(this.resetChallengeInRecords(stored, challenge, adminID)));
+            }
+            catch (RuntimeException e)
+            {
+                Bukkit.getScheduler().runTask(this.addon.getPlugin(), () -> result.completeExceptionally(e));
+            }
+        });
+
+        return result;
+    }
+
+
+    /**
+     * Resets the challenge in every record where it is completed.
+     *
+     * @param stored - records read from the database.
+     * @param challenge - Challenge that must be reset.
+     * @param adminID - admin ID, or null if there is none.
+     * @return number of records that were reset.
+     */
+    private int resetChallengeInRecords(List<ChallengesPlayerData> stored, Challenge challenge, @Nullable UUID adminID)
+    {
+        String challengeID = challenge.getUniqueId();
+        Map<String, ChallengesPlayerData> records = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        stored.forEach(data -> records.put(data.getUniqueId(), data));
+        // What is in memory may be newer than what has been saved
+        records.putAll(this.playerCacheData);
+
+        int count = 0;
+
+        for (ChallengesPlayerData data : records.values())
+        {
+            if (!data.isChallengeDone(challengeID))
+            {
+                continue;
+            }
+
+            count++;
+            data.getChallengeStatus().remove(challengeID);
+            data.getChallengesTimestamp().remove(challengeID);
+
+            UUID userID = this.getRecordOwner(data.getUniqueId());
+
+            if (this.settings.isStoreHistory())
+            {
+                data.addHistoryRecord(new LogEntry.Builder(RESET).
+                    data(USER_ID, userID == null ? data.getUniqueId() : userID.toString()).
+                    data(CHALLENGE_ID, challengeID).
+                    data(ADMIN_ID, adminID == null ? RESET : adminID.toString()).
+                    build());
+            }
+
+            this.playersDatabase.saveObjectAsync(data);
+
+            if (userID != null)
+            {
+                Bukkit.getPluginManager().callEvent(new ChallengeResetEvent(challengeID, userID, true, RESET));
+            }
+        }
+
+        return count;
+    }
+
+
+    /**
+     * Records belong to an island when data is stored per island or the challenge is a team one, and to a
+     * player otherwise.
+     *
+     * @param storageDataID - ID of the record.
+     * @return the island owner or the player, or null if the island is gone or has no owner.
+     */
+    @Nullable
+    private UUID getRecordOwner(String storageDataID)
+    {
+        if (this.addon.getIslands().isIslandId(storageDataID))
+        {
+            return this.addon.getIslands().getIslandById(storageDataID, false).map(Island::getOwner).orElse(null);
+        }
+
+        try
+        {
+            return UUID.fromString(storageDataID);
+        }
+        catch (IllegalArgumentException e)
+        {
+            // An island that no longer exists
+            return null;
+        }
     }
 
 

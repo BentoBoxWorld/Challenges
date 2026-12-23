@@ -19,15 +19,16 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
-
-import com.google.common.collect.ImmutableSet;
+import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -39,6 +40,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFactory;
 import org.bukkit.plugin.PluginManager;
+import org.bukkit.scheduler.BukkitScheduler;
 import org.eclipse.jdt.annotation.NonNull;
 import org.eclipse.jdt.annotation.Nullable;
 import org.junit.jupiter.api.AfterEach;
@@ -47,15 +49,20 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.stubbing.Answer;
+
+import com.google.common.collect.ImmutableSet;
 
 import world.bentobox.bentobox.BentoBox;
 import world.bentobox.bentobox.api.addons.AddonDescription;
 import world.bentobox.bentobox.api.addons.GameModeAddon;
 import world.bentobox.bentobox.api.user.User;
+import world.bentobox.bentobox.database.Database;
 import world.bentobox.bentobox.database.DatabaseSetup.DatabaseType;
 import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.bentobox.managers.IslandWorldManager;
@@ -66,6 +73,7 @@ import world.bentobox.challenges.config.Settings;
 import world.bentobox.challenges.database.object.Challenge;
 import world.bentobox.challenges.database.object.Challenge.ChallengeType;
 import world.bentobox.challenges.database.object.ChallengeLevel;
+import world.bentobox.challenges.database.object.ChallengesPlayerData;
 import world.bentobox.challenges.database.object.requirements.IslandRequirements;
 import world.bentobox.challenges.events.ChallengeCompletedEvent;
 import world.bentobox.challenges.events.ChallengeResetAllEvent;
@@ -454,6 +462,69 @@ class ChallengesManagerTest {
         cm.resetChallenge(playerID, world, challenge, playerID);
         assertFalse(cm.isChallengeComplete(user, world, challenge));
         verify(pim).callEvent(any(ChallengeResetEvent.class));
+    }
+
+    /**
+     * One player is in memory, one is only in the database, and one has completed something else.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void testResetChallengeForEveryone() throws Exception {
+        BukkitScheduler scheduler = mock(BukkitScheduler.class);
+        mockedBukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
+        Answer<Object> runNow = inv -> {
+            inv.getArgument(1, Runnable.class).run();
+            return null;
+        };
+        when(scheduler.runTaskAsynchronously(any(), any(Runnable.class))).thenAnswer(runNow);
+        when(scheduler.runTask(any(), any(Runnable.class))).thenAnswer(runNow);
+
+        this.testSaveChallenge();
+        cm.setChallengeComplete(user, world, challenge, 2);
+        assertTrue(cm.isChallengeComplete(user, world, challenge));
+
+        IslandsManager islands = mock(IslandsManager.class);
+        when(addon.getIslands()).thenReturn(islands);
+        String islandID = GAME_MODE_NAME + UUID.randomUUID();
+        Island island = mock(Island.class);
+        UUID ownerID = UUID.randomUUID();
+        when(island.getOwner()).thenReturn(ownerID);
+        when(islands.isIslandId(islandID)).thenReturn(true);
+        when(islands.getIslandById(islandID, false)).thenReturn(Optional.of(island));
+        ChallengesPlayerData islandData = new ChallengesPlayerData(islandID);
+        islandData.addChallengeDone(cName, 1);
+
+        UUID offlineID = UUID.randomUUID();
+        ChallengesPlayerData offline = new ChallengesPlayerData(offlineID.toString());
+        offline.addChallengeDone(cName, 1);
+        offline.addChallengeDone(GAME_MODE_NAME + "_other", 1);
+        ChallengesPlayerData unaffected = new ChallengesPlayerData(UUID.randomUUID().toString());
+        unaffected.addChallengeDone(GAME_MODE_NAME + "_other", 1);
+        // Out of date copy of the player in memory. It must not win.
+        ChallengesPlayerData stale = new ChallengesPlayerData(playerID.toString());
+
+        Database<ChallengesPlayerData> db = mock(Database.class);
+        when(db.loadObjects()).thenReturn(List.of(offline, unaffected, stale, islandData));
+        Field field = ChallengesManager.class.getDeclaredField("playersDatabase");
+        field.setAccessible(true);
+        field.set(cm, db);
+
+        assertEquals(3, cm.resetChallengeForEveryone(challenge, null).join());
+
+        assertFalse(cm.isChallengeComplete(user, world, challenge));
+        // Nobody is left waiting for the timeout
+        assertEquals(0L, cm.getLastCompletionDate(user, world, challenge));
+        assertFalse(offline.isChallengeDone(cName));
+        assertTrue(offline.isChallengeDone(GAME_MODE_NAME + "_other"));
+        assertEquals(1, offline.getHistory().size());
+        verify(db).saveObjectAsync(offline);
+        verify(db, never()).saveObjectAsync(unaffected);
+        assertFalse(islandData.isChallengeDone(cName));
+        // Islands are reported under their owner
+        ArgumentCaptor<ChallengeResetEvent> events = ArgumentCaptor.forClass(ChallengeResetEvent.class);
+        verify(pim, times(3)).callEvent(events.capture());
+        assertEquals(Set.of(playerID, offlineID, ownerID),
+            events.getAllValues().stream().map(ChallengeResetEvent::getPlayerUUID).collect(Collectors.toSet()));
     }
 
     @Test
