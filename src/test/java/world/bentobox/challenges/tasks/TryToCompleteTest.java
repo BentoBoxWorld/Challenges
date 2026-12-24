@@ -930,13 +930,16 @@ class TryToCompleteTest extends AbstractChallengesTest {
     }
 
     /**
-     * Sets the rewardChance field directly, bypassing the clamping setter, to simulate
-     * legacy or hand-edited database data.
+     * Completes the challenge with every reward roll failing. A chance of 0 cannot be used for this, because the
+     * challenge is copied first and the copy raises it to 1, so one time in a hundred the reward was given.
      */
-    private void setRewardChanceField(Challenge c, int value) throws Exception {
-        java.lang.reflect.Field field = Challenge.class.getDeclaredField("rewardChance");
-        field.setAccessible(true);
-        field.setInt(c, value);
+    private boolean completeWithFailedRolls() {
+        return new TryToComplete(addon, user, challenge, world, topLabel, permissionPrefix) {
+            @Override
+            protected boolean shouldRewardItems() {
+                return false;
+            }
+        }.build(1).isMeetsRequirements();
     }
 
     @Test
@@ -957,8 +960,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
     }
 
     @Test
-    void testRewardChance0NoItems() throws Exception {
-        setRewardChanceField(challenge, 0);
+    void testRewardChance0NoItems() {
         challenge.setRewardExperience(50);
         challenge.setRewardMoney(100);
         challenge.setRewardItems(Collections.singletonList(new ItemStack(Material.EMERALD)));
@@ -966,7 +968,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
         when(inv.addItem(any())).thenReturn(new HashMap<>());
         mockEconomy(true, 1000);
 
-        assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
+        assertTrue(completeWithFailedRolls());
 
         // Should not add reward items
         verify(inv, never()).addItem(any());
@@ -977,37 +979,34 @@ class TryToCompleteTest extends AbstractChallengesTest {
     }
 
     @Test
-    void testRewardChance0SendsNoRewardMessage() throws Exception {
-        setRewardChanceField(challenge, 0);
+    void testRewardChance0SendsNoRewardMessage() {
         challenge.setRewardItems(Collections.singletonList(new ItemStack(Material.EMERALD)));
         when(cm.isChallengeComplete(any(world.bentobox.bentobox.api.user.User.class), any(), any())).thenReturn(false);
         when(inv.addItem(any())).thenReturn(new HashMap<>());
 
-        assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
+        assertTrue(completeWithFailedRolls());
 
         verify(user).getTranslation(any(World.class), eq("challenges.messages.no-reward-this-time"));
     }
 
     @Test
-    void testRewardChance0NoRewardsConfiguredNoMessage() throws Exception {
-        setRewardChanceField(challenge, 0);
+    void testRewardChance0NoRewardsConfiguredNoMessage() {
         when(cm.isChallengeComplete(any(world.bentobox.bentobox.api.user.User.class), any(), any())).thenReturn(false);
         when(inv.addItem(any())).thenReturn(new HashMap<>());
 
-        assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
+        assertTrue(completeWithFailedRolls());
 
         verify(user, never()).getTranslation(any(World.class), eq("challenges.messages.no-reward-this-time"));
     }
 
     @Test
-    void testRewardChance0RepeatSendsNoRewardMessage() throws Exception {
-        setRewardChanceField(challenge, 0);
+    void testRewardChance0RepeatSendsNoRewardMessage() {
         challenge.setRepeatable(true);
         challenge.setRepeatItemReward(Collections.singletonList(new ItemStack(Material.DIAMOND)));
         when(cm.isChallengeComplete(any(world.bentobox.bentobox.api.user.User.class), any(), any())).thenReturn(true);
         when(inv.addItem(any())).thenReturn(new HashMap<>());
 
-        assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
+        assertTrue(completeWithFailedRolls());
 
         verify(user).getTranslation(any(World.class), eq("challenges.messages.no-reward-this-time"));
     }
