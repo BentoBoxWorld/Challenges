@@ -392,7 +392,8 @@ public class EditChallengePanel extends CommonPanel {
                 // start conversation
                 ConversationUtils.createStringInput(consumer, user,
                         user.getTranslation(Constants.CONVERSATIONS + "write-name"),
-                        user.getTranslation(Constants.CONVERSATIONS + "name-changed"));
+                        user.getTranslation(Constants.CONVERSATIONS + "name-changed"),
+                        this.challenge.getFriendlyName());
 
                 return true;
             };
@@ -487,7 +488,8 @@ public class EditChallengePanel extends CommonPanel {
                     // start conversation
                     ConversationUtils.createStringListInput(consumer, user,
                             user.getTranslation(Constants.CONVERSATIONS + "write-description"),
-                            user.getTranslation(Constants.CONVERSATIONS + "description-changed"));
+                            user.getTranslation(Constants.CONVERSATIONS + "description-changed"),
+                            this.challenge.getDescription());
                 }
 
                 return true;
@@ -726,7 +728,8 @@ public class EditChallengePanel extends CommonPanel {
                     // start conversation
                     ConversationUtils.createStringListInput(consumer, user,
                             user.getTranslation(Constants.CONVERSATIONS + "write-permissions"),
-                            user.getTranslation(Constants.CONVERSATIONS + "permissions-changed"));
+                            user.getTranslation(Constants.CONVERSATIONS + "permissions-changed"),
+                            this.challenge.getRequirements().getRequiredPermissions().stream().sorted().toList());
                 }
 
                 return true;
@@ -1304,7 +1307,8 @@ public class EditChallengePanel extends CommonPanel {
                     this.build();
                 };
                 ConversationUtils.createStringInput(stringConsumer, user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "enter-formula"), "");
+                        this.user.getTranslation(Constants.CONVERSATIONS + "enter-formula"), "",
+                        requirements.getPapiString());
 
                 return true;
             };
@@ -1418,7 +1422,8 @@ public class EditChallengePanel extends CommonPanel {
                     // start conversation
                     ConversationUtils.createStringListInput(consumer, user,
                             user.getTranslation(Constants.CONVERSATIONS + "write-reward-text"),
-                            user.getTranslation(Constants.CONVERSATIONS + "reward-text-changed"));
+                            user.getTranslation(Constants.CONVERSATIONS + "reward-text-changed"),
+                            this.challenge.getRewardText().lines().toList());
                 }
 
                 return true;
@@ -1579,7 +1584,8 @@ public class EditChallengePanel extends CommonPanel {
                     // start conversation
                     ConversationUtils.createStringListInput(consumer, user,
                             user.getTranslation(Constants.CONVERSATIONS + "write-reward-commands"),
-                            user.getTranslation(Constants.CONVERSATIONS + "reward-commands-changed"));
+                            user.getTranslation(Constants.CONVERSATIONS + "reward-commands-changed"),
+                            this.challenge.getRewardCommands());
                 }
 
                 return true;
@@ -1678,7 +1684,8 @@ public class EditChallengePanel extends CommonPanel {
                     // start conversation
                     ConversationUtils.createStringListInput(consumer, user,
                             user.getTranslation(Constants.CONVERSATIONS + "write-repeat-reward-text"),
-                            user.getTranslation(Constants.CONVERSATIONS + "repeat-reward-text-changed"));
+                            user.getTranslation(Constants.CONVERSATIONS + "repeat-reward-text-changed"),
+                            this.challenge.getRepeatRewardText().lines().toList());
                 }
 
                 return true;
@@ -1815,7 +1822,8 @@ public class EditChallengePanel extends CommonPanel {
                     // start conversation
                     ConversationUtils.createStringListInput(consumer, user,
                             user.getTranslation(Constants.CONVERSATIONS + "write-repeat-reward-commands"),
-                            user.getTranslation(Constants.CONVERSATIONS + "repeat-reward-commands-changed"));
+                            user.getTranslation(Constants.CONVERSATIONS + "repeat-reward-commands-changed"),
+                            this.challenge.getRepeatRewardCommands());
                 }
 
                 return true;

@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import world.bentobox.bentobox.api.addons.Addon;
 import world.bentobox.bentobox.api.commands.CompositeCommand;
+import world.bentobox.bentobox.api.commands.ConfirmableCommand;
 import world.bentobox.bentobox.api.localization.TextVariables;
 import world.bentobox.bentobox.api.user.User;
 import world.bentobox.bentobox.util.Util;
@@ -20,7 +21,7 @@ import world.bentobox.challenges.utils.Utils;
 /**
  * This command allows resetting challenges without a gui.
  */
-public class ResetCommand extends CompositeCommand
+public class ResetCommand extends ConfirmableCommand
 {
     /**
      * Default constructor for Composite Command.
@@ -76,7 +77,18 @@ public class ResetCommand extends CompositeCommand
         }
         else if (!args.get(1).isEmpty())
         {
+            if (args.getFirst().equals(EVERYONE))
+            {
+                return this.resetForEveryone(user, args.get(1));
+            }
+
             UUID targetUUID = this.getPlayers().getUUID(args.getFirst());
+
+            if (targetUUID == null && args.getFirst().equalsIgnoreCase("all"))
+            {
+                // "all" could be somebody's name, so it means everyone only if there is no such player.
+                return this.resetForEveryone(user, args.get(1));
+            }
 
             if (targetUUID == null)
             {
@@ -183,6 +195,81 @@ public class ResetCommand extends CompositeCommand
 
 
     /**
+     * Resets one challenge for every player who has completed it. A player is asked to confirm first; the
+     * console is not, so that the command can be used in scripts.
+     *
+     * @param user User who runs the command.
+     * @param name Challenge name without the game mode prefix.
+     * @return true if the challenge exists.
+     */
+    private boolean resetForEveryone(User user, String name)
+    {
+        Challenge challenge = this.addon.getChallengesManager().
+            getChallenge(Utils.getGameMode(this.getWorld()) + "_" + name);
+
+        if (challenge == null)
+        {
+            if (user.isPlayer())
+            {
+                Utils.sendMessage(user, this.getWorld(), Constants.ERRORS + "unknown-challenge");
+            }
+            else
+            {
+                this.addon.logError("Unknown challenge " + name);
+            }
+
+            return false;
+        }
+
+        if (user.isPlayer())
+        {
+            this.askConfirmation(user,
+                user.getTranslation(this.getWorld(),
+                    Constants.MESSAGES + "reset-everyone-confirm",
+                    Constants.PARAMETER_NAME, challenge.getFriendlyName()),
+                () -> this.runResetForEveryone(user, challenge));
+        }
+        else
+        {
+            this.runResetForEveryone(user, challenge);
+        }
+
+        return true;
+    }
+
+
+    private void runResetForEveryone(User user, Challenge challenge)
+    {
+        this.addon.getChallengesManager().resetChallengeForEveryone(challenge, user.getUniqueId()).
+            whenComplete((count, error) -> {
+                if (error != null)
+                {
+                    this.addon.logError("Could not reset challenge " + challenge.getUniqueId() +
+                        " for everyone: " + error.getMessage());
+
+                    if (user.isPlayer())
+                    {
+                        user.sendMessage("general.errors.general");
+                    }
+                }
+                else if (user.isPlayer())
+                {
+                    Utils.sendMessage(user,
+                        this.getWorld(),
+                        Constants.MESSAGES + "reset-everyone",
+                        Constants.PARAMETER_NAME, challenge.getFriendlyName(),
+                        Constants.PARAMETER_NUMBER, String.valueOf(count));
+                }
+                else
+                {
+                    this.addon.log("Challenge " + challenge.getFriendlyName() +
+                        " was reset for everyone who completed it: " + count);
+                }
+            });
+    }
+
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -195,14 +282,19 @@ public class ResetCommand extends CompositeCommand
 
         switch (size)
         {
-            case 3 ->
-                // Create suggestions with all challenges that is available for users.
+            case 3 -> {
+                // Create suggestions with all players that are available for users.
                 returnList.addAll(Util.getOnlinePlayerList(user));
+                returnList.add(EVERYONE);
+            }
             case 4 -> {
                 // Create suggestions with all challenges that is available for users.
                 returnList.addAll(this.addon.getChallengesManager().getAllChallengesNames(this.getWorld()).stream().
                         map(challenge -> challenge.substring(Utils.getGameMode(this.getWorld()).length() + 1)).toList());
-                returnList.add("all");
+                if (!EVERYONE.equals(args.get(2)))
+                {
+                    returnList.add("all");
+                }
             }
             default ->
                 returnList.add("help");
@@ -215,6 +307,11 @@ public class ResetCommand extends CompositeCommand
 // ---------------------------------------------------------------------
 // Section: Variables
 // ---------------------------------------------------------------------
+
+    /**
+     * Used in place of a player name to reset a challenge for every player.
+     */
+    private static final String EVERYONE = "*";
 
     /**
      * Variable that holds challenge addon. Single casting.

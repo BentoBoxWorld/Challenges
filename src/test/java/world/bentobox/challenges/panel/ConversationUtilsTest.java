@@ -297,4 +297,35 @@ class ConversationUtilsTest {
         assertEquals(1, answers.size());
         assertNull(answers.getFirst());
     }
+
+    // ------------------------------------------------------------------
+    // Current value. It only fills a dialog's text box, so in chat the answer must be just what was typed.
+    // ------------------------------------------------------------------
+
+    @Test
+    void testCreateStringInputWithCurrentText() {
+        ConversationUtils.createStringInput(answers::add, user, "Enter text:", "Saved!", "§aOld name");
+
+        say("New name");
+
+        assertEquals(List.of("New name"), answers);
+    }
+
+    @Test
+    void testCreateStringListInputWithCurrentLines() {
+        ConversationUtils.createStringListInput(answers::add, user, "Enter lines:", "Saved!",
+            List.of("§aOld line", "Another"));
+
+        say("&bNew line");
+        say("prompts.chat.done-word");
+
+        assertEquals(List.of(List.of("§bNew line")), answers);
+    }
+
+    /** Players cannot type section signs, so the text box shows ampersands */
+    @Test
+    void testToEditable() {
+        assertEquals("&aGreen &lbold <red>red", ConversationUtils.toEditable("§aGreen §lbold <red>red"));
+        assertEquals("plain", ConversationUtils.toEditable("plain"));
+    }
 }
