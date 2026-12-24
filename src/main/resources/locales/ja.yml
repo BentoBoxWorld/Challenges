@@ -503,7 +503,7 @@ challenges:
         name: 報酬体験
         description: |-
           報酬を変更できます
-          ＆プレーヤーの経験。
+          プレーヤーの経験。
         value: 報酬エクスペリエンス：[number]
       repeat_reward_experience:
         name: 報酬エクスペリエンスを繰り返します
@@ -601,7 +601,7 @@ challenges:
         name: 新規にリセット
         description: |-
           課題がすべきかどうかを切り替えます
-          ＆ユーザーが去るときにリセットします
+          ユーザーが去るときにリセットします
           彼らの島または新しい島を作成します。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
@@ -676,8 +676,8 @@ challenges:
       title_showtime:
         name: タイトルショータイム
         description: |-
-          タイトルのダニの数
-          ＆プレーヤーに表示されます。
+          タイトルのティック数
+          プレーヤーに表示されます。
         value: 現在の値：[number]
       active_world_list:
         name: アクティブな世界のみを表示します
@@ -1020,8 +1020,8 @@ challenges:
           environment-single: '[environment]に制限されています'
           environment-title: 制限：
           environment-list: '  <gray>- <yellow>[environment]'
-          permission-single: ＆c[permission]の許可が必要です。
-          permissions-title: ＆c許可が必要です：
+          permission-single: <red>[permission]の許可が必要です。
+          permissions-title: <red>許可が必要です：
           permissions-list: '  <red>- [permission]'
           island:
             lore: |-
@@ -1192,41 +1192,41 @@ challenges:
     migrate-end: '<dark_green>課題アドオンデータは新しい形式に更新されました。'
     migrate-not: '<dark_green>すべてのデータが有効です。'
     start-downloading: Challenges Libraryのダウンロードとインポートを開始します。
-    you-completed-challenge: ＆2 [value]<reset><dark_green>チャレンジを完了しました！
-    you-repeated-challenge: ＆2 [value]<reset><dark_green>チャレンジを繰り返しました！
-    you-repeated-challenge-multiple: ＆2 [value]<reset><dark_green>チャレンジ [count]回繰り返しました！
+    you-completed-challenge: <dark_green>[value]<reset><dark_green>チャレンジを完了しました！
+    you-repeated-challenge: <dark_green>[value]<reset><dark_green>チャレンジを繰り返しました！
+    you-repeated-challenge-multiple: <dark_green>[value]<reset><dark_green>チャレンジ [count]回繰り返しました！
     no-reward-this-time: "<gray>運が味方しませんでした — 今回は報酬なしです！"
-    you-completed-level: ＆2 [value]<reset><dark_green>レベルを完了しました！
-    name-has-completed-challenge: ＆5 [name]は[value]＆r＆5チャレンジ を完了しました！
-    name-has-completed-level: ＆5 [name]は[value]＆r＆5レベルを完了しました！
+    you-completed-level: <dark_green>[value]<reset><dark_green>レベルを完了しました！
+    name-has-completed-challenge: <dark_purple>[name]は[value]<reset><dark_purple>チャレンジ を完了しました！
+    name-has-completed-level: <dark_purple>[name]は[value]<reset><dark_purple>レベルを完了しました！
     load-skipping: 「[value]」は既に存在します-スキップします
     load-overwriting: 「[value]」を上書き
     load-add: 新しいオブジェクトの追加：[value]
   errors:
-    no-name: ＆cチャレンジ名がありません
-    unknown-challenge: ＆c不明なチャレンジ
-    not-valid-integer: ＆cG整数 [value]」は無効です！|値は[min]から[max]の間でなければなりません。
-    not-deployed: ＆cチャレンジはデプロイされていません！
-    not-on-island: ＆cそのためにはあなたの島にいなければなりません！
-    challenge-level-not-available: ＆cこのチャレンジを完了するためにレベルのロックを解除していません。
-    not-repeatable: ＆cこのチャレンジは再現できません！
-    wrong-environment: ＆cあなたは間違った環境にいます！
-    not-enough-items: ＆cこのチャレンジを完了するのに十分な[items]がありません！
-    not-close-enough: ＆c必要なすべてのアイテムの[number]ブロック以内にいる必要があります。
-    you-still-need: ＆c [amount] x [item]がまだ必要です
-    missing-addon: ＆cチャレンジを完了できません。必要なアドオンまたはプラグインがありません。
-    incorrect: ＆cチャレンジを完了できません。要件が間違っています。
-    not-enough-money: ＆cチャレンジを完了するには、アカウントに[value]が必要です。
-    not-enough-experience: ＆cチャレンジを完了するには、[value] EXPが必要です。
-    island-level: ＆cこのチャレンジを完了するには、島はレベル[number]でなければなりません！
-    no-load: ＆cエラー：challenges.ymlを読み込めませんでした。 [message]
-    load-error: ＆cエラー：[value]をロードできません。
-    no-rank: ＆cあなたにはそれをするランクがありません。
-    cannot-remove-items: ＆c一部のアイテムはインベントリから削除できません！
-    no-challenges: ＆cチャレンジは現在の世界では実装されていません！
-    no-challenges-admin: ＆cチャレンジは現在の世界では実装されていません！それらを追加するには＆5 / [command]＆cを使用する必要があります。
-    missing-arguments: ＆cコマンドに引数がありません。
-    no-multiple-permission: ＆cチャレンジを一度に複数回完了する権限がありません。
+    no-name: <red>チャレンジ名がありません
+    unknown-challenge: <red>不明なチャレンジ
+    not-valid-integer: "<red>指定された整数「[value]」は無効です！\n値は[min]から[max]の間でなければなりません。"
+    not-deployed: <red>チャレンジはデプロイされていません！
+    not-on-island: <red>そのためにはあなたの島にいなければなりません！
+    challenge-level-not-available: <red>このチャレンジを完了するためにレベルのロックを解除していません。
+    not-repeatable: <red>このチャレンジは再現できません！
+    wrong-environment: <red>あなたは間違った環境にいます！
+    not-enough-items: <red>このチャレンジを完了するのに十分な[items]がありません！
+    not-close-enough: <red>必要なすべてのアイテムの[number]ブロック以内にいる必要があります。
+    you-still-need: <red>[amount] x [item]がまだ必要です
+    missing-addon: <red>チャレンジを完了できません。必要なアドオンまたはプラグインがありません。
+    incorrect: <red>チャレンジを完了できません。要件が間違っています。
+    not-enough-money: <red>チャレンジを完了するには、アカウントに[value]が必要です。
+    not-enough-experience: <red>チャレンジを完了するには、[value] EXPが必要です。
+    island-level: <red>このチャレンジを完了するには、島はレベル[number]でなければなりません！
+    no-load: <red>エラー：challenges.ymlを読み込めませんでした。 [message]
+    load-error: <red>エラー：[value]をロードできません。
+    no-rank: <red>あなたにはそれをするランクがありません。
+    cannot-remove-items: <red>一部のアイテムはインベントリから削除できません！
+    no-challenges: <red>チャレンジは現在の世界では実装されていません！
+    no-challenges-admin: <red>チャレンジは現在の世界では実装されていません！それらを追加するには<dark_purple>/[command] <red>を使用する必要があります。
+    missing-arguments: <red>コマンドに引数がありません。
+    no-multiple-permission: <red>チャレンジを一度に複数回完了する権限がありません。
     invalid-level: '<red>レベル[level]は無効なデータを含み、データベースからロードされません！'
     invalid-challenge: '<red>課題[challenge]はデータベースからロードされません！'
     no-library-entries: '<red>ライブラリエントリは見つかりませんでした。表示するものは何もありません。'
@@ -1248,14 +1248,14 @@ protection:
   flags:
     CHALLENGES_ISLAND_PROTECTION:
       description: |-
-        ＆5＆o誰がチャレンジを完了
-         ＆5＆oできるかを切り替えます
+        <dark_purple><italic>誰がチャレンジを完了
+         <dark_purple><italic>できるかを切り替えます
       name: 課題の保護
     CHALLENGES_WORLD_PROTECTION:
       description: |-
-        ＆5＆oチャレンジを完了するには、
-         ＆5＆プレイヤーが島にいる
-         ＆5＆o必要があります。
+        <dark_purple><italic>チャレンジを完了するには、
+         <dark_purple><italic>プレイヤーが島にいる
+         <dark_purple><italic>必要があります。
       name: チャレンジアイランドの制限
       hint: 島の外での挑戦はありません
 version: 11
