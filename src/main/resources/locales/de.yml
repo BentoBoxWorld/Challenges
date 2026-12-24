@@ -20,8 +20,8 @@ challenges:
         description: Eine Herausforderung für einen Spieler abschließen.
         parameters: "<player> <challenge_id>"
       reset:
-        description: Eine Herausforderung für einen Spieler zurücksetzen. Wenn "challenge_id" auf "all" gesetzt ist, werden alle Herausforderungen zurückgesetzt.
-        parameters: "<player> <challenge_id>"
+        description: Eine Herausforderung für einen Spieler zurücksetzen. Wenn "challenge_id" auf "all" gesetzt ist, werden alle Herausforderungen zurückgesetzt. Mit "*" als Spieler wird eine Herausforderung für alle Spieler zurückgesetzt.
+        parameters: "<player|*> <challenge_id>"
       migrate:
         description: Migrieren der aktuellen Spielwelt Herausforderungen Daten auf 0.8.0 Speicherformat.
         parameters: ''
@@ -1186,6 +1186,8 @@ challenges:
     already-completed: "<dark_green>Diese Herausforderung wurde bereits abgeschlossen!"
     reset: "<dark_green>Sie haben die Herausforderung [name] für [player] zurückgesetzt!"
     reset-all: "<dark_green>Alle [player]-Herausforderungen wurden zurückgesetzt!"
+    reset-everyone: "<dark_green>Sie haben die Herausforderung [name] für alle zurückgesetzt, die sie abgeschlossen hatten ([number])!"
+    reset-everyone-confirm: "<red>Dadurch wird die Herausforderung [name] für alle Spieler zurückgesetzt, auch für Spieler, die offline sind. Dies kann nicht rückgängig gemacht werden."
     not-completed: "<dark_green>Diese Herausforderung ist noch nicht abgeschlossen!"
     migrate-start: "<dark_green>Starten Sie die Migration von Challenges-Addon-Daten."
     migrate-end: "<dark_green>Challenges-Addon-Daten auf neues Format aktualisiert."

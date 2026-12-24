@@ -21,8 +21,8 @@ challenges:
         description: Completar un desafío para un jugador.
         parameters: <player> <challange_id>
       reset:
-        description: Restablecer un desafío para un jugador. Si "challenge_id" se establece en "all", restableceran todos los desafíos.
-        parameters: <player> <challange_id>
+        description: Restablecer un desafío para un jugador. Si "challenge_id" se establece en "all", restableceran todos los desafíos. Usa "*" como jugador para restablecer un desafío para todos los jugadores.
+        parameters: <player|*> <challange_id>
       migrate:
         description: Migrar los datos actuales de los desafíos del mundo del juego al formato de almacenamiento 0.8.0.
         parameters: ''
@@ -1204,6 +1204,8 @@ challenges:
     already-completed: "<dark_green>¡Este desafío ya se completó!"
     reset: "<dark_green>¡Reiniciaste el desafío [name] para [player]!"
     reset-all: "<dark_green>¡Todos los desafíos [player] fueron reiniciados!"
+    reset-everyone: "<dark_green>¡Reiniciaste el desafío [name] para todos los que lo habían completado ([number])!"
+    reset-everyone-confirm: "<red>Esto reinicia el desafío [name] para todos los jugadores, incluidos los que están desconectados. No se puede deshacer."
     not-completed: "<dark_green>¡Este desafío aún no se ha completado!"
     migrate-start: "<dark_green>Comenzar a migrar datos del complemento de desafíos."
     migrate-end: Datos del complemento <dark_green>Challenges actualizados al nuevo formato.

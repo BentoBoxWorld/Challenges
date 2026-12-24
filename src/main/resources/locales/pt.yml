@@ -20,8 +20,8 @@ challenges:
         description: Complete um desafio para um jogador.
         parameters: "<player> <challenge_id>"
       reset:
-        description: Redefina um desafio para um jogador. Se "challenge_id" estiver definido como "all", todos os desafios serão redefinidos.
-        parameters: "<player> <challenge_id>"
+        description: Redefina um desafio para um jogador. Se "challenge_id" estiver definido como "all", todos os desafios serão redefinidos. Use "*" como jogador para redefinir um desafio para todos os jogadores.
+        parameters: "<player|*> <challenge_id>"
       migrate:
         description: Migre os dados atuais dos desafios do mundo do jogo para o formato de armazenamento 0.8.0.
         parameters: ''
@@ -1199,6 +1199,8 @@ challenges:
     already-completed: "<dark_green>Este desafio já foi concluído!"
     reset: "<dark_green>Você redefiniu o desafio [name] para [player]!"
     reset-all: "<dark_green>Todos os desafios do [player] foram reiniciados!"
+    reset-everyone: "<dark_green>Você redefiniu o desafio [name] para todos que o haviam concluído ([number])!"
+    reset-everyone-confirm: "<red>Isto redefine o desafio [name] para todos os jogadores, incluindo os que estão offline. Não é possível desfazer."
     not-completed: "<dark_green>Este desafio ainda não foi concluído!"
     migrate-start: "<dark_green>Iniciar a migração de dados de complemento de desafios."
     migrate-end: "<dark_green>Desafios dados do addon atualizados para o novo formato."

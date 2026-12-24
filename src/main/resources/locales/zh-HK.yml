@@ -26,8 +26,8 @@ challenges:
         description: '通過指令讓某個玩家完成指定挑戰'
         parameters: <player> <challenge_id>
       reset:
-        description: '重設玩家的指定挑戰紀錄. 如果<challenge_id> 使用"all" 則重設全部挑戰紀錄'
-        parameters: <player> <challenge_id>
+        description: '重設玩家的指定挑戰紀錄. 如果<challenge_id> 使用"all" 則重設全部挑戰紀錄. 玩家使用"*" 則為所有玩家重設該項挑戰紀錄'
+        parameters: <player|*> <challenge_id>
       migrate:
         description: '將目前挑戰紀錄數據格式 遷移至 版本0.8.0的儲存格式'
         parameters: ''
@@ -1074,6 +1074,8 @@ challenges:
     already-completed: '<dark_green>這個挑戰已經完成了!'
     reset: '<dark_green>你已重設玩家[player]的[name]挑戰紀錄!'
     reset-all: '<dark_green>玩家[player]的所有挑戰紀錄已被重設!'
+    reset-everyone: '<dark_green>你已為所有完成了挑戰[name]的玩家重設該挑戰紀錄([number])!'
+    reset-everyone-confirm: '<red>這將重設所有玩家的[name]挑戰紀錄, 包括離線玩家. 此操作無法復原.'
     not-completed: '<dark_green>這個挑戰還未完成啊!'
     migrate-start: '<dark_green>開始遷移挑戰附加插件的數據。'
     migrate-end: '<dark_green>挑戰附加插件的數據已遷移至新格式。'

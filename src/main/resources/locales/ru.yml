@@ -25,8 +25,8 @@ challenges:
         parameters: "<игрок> <челлендж_id>"
         description: Завершите челлендж для игрока.
       reset:
-        parameters: "<игрок> <челлендж_id>"
-        description: Сбросить челлендж для игрока. Если «challenge_id» установлен на «all», он сбросит все челленджи.
+        parameters: "<игрок|*> <челлендж_id>"
+        description: Сбросить челлендж для игрока. Если «challenge_id» установлен на «all», он сбросит все челленджи. Укажите «*» вместо игрока, чтобы сбросить один челлендж для всех игроков.
       migrate:
         description: Миграция текущего игрового мира и данных о заданиях в формат хранения 0.8.0.
         parameters: ''
@@ -1279,6 +1279,8 @@ challenges:
     already-completed: <dark_green>Это испытание уже завершено!
     reset: <dark_green>Вы сбросили испытание [name] для [player]!
     reset-all: <dark_green>Все испытания для [player] были сброшены!
+    reset-everyone: "<dark_green>Вы сбросили челлендж [name] для всех, кто его завершил ([number])!"
+    reset-everyone-confirm: "<red>Челлендж [name] будет сброшен для всех игроков, включая тех, кто не в сети. Это действие нельзя отменить."
     not-completed: <dark_green>Это испытание еще не было завершено!
     migrate-start: <dark_green>Начало миграции данных дополнения испытаний.
     migrate-end: <dark_green>Данные дополнения испытаний были обновлены в новый формат.

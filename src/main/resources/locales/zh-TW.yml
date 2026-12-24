@@ -30,8 +30,8 @@ challenges:
         description: 為玩家完成一項挑戰。
         parameters: <player> <challenge_id>
       reset:
-        description: 重設玩家的一項挑戰。若「challenge_id」設為「all」，則會重設所有挑戰。
-        parameters: <player> <challenge_id>
+        description: 重設玩家的一項挑戰。若「challenge_id」設為「all」，則會重設所有挑戰。將玩家設為「*」，則會為所有玩家重設某一項挑戰。
+        parameters: <player|*> <challenge_id>
       migrate:
         description: 將目前遊戲世界的挑戰資料遷移至 0.8.0 儲存格式。
         parameters: ''
@@ -1241,6 +1241,8 @@ challenges:
     already-completed: <dark_green>此挑戰已完成！
     reset: <dark_green>你已重設 [player] 的挑戰 [name]！
     reset-all: <dark_green>已重設 [player] 的所有挑戰！
+    reset-everyone: "<dark_green>你已為所有完成挑戰 [name] 的玩家重設該挑戰（[number]）！"
+    reset-everyone-confirm: "<red>這會為所有玩家重設挑戰 [name]，包括離線玩家。此操作無法復原。"
     not-completed: <dark_green>此挑戰尚未完成！
     migrate-start: <dark_green>開始遷移 Challenges 附加元件資料。
     migrate-end: <dark_green>Challenges 附加元件資料已更新為新格式。

@@ -18,8 +18,8 @@ challenges:
         description: Teljesíts egy kihívást egy játékos számára.
         parameters: "<player> <challenge_id>"
       reset:
-        description: Állítsa vissza a kihívást egy játékos számára. Ha a "challenge_id" értéke "all", akkor az összes kihívást visszaállítja.
-        parameters: "<player> <challenge_id>"
+        description: Állítsa vissza a kihívást egy játékos számára. Ha a "challenge_id" értéke "all", akkor az összes kihívást visszaállítja. Ha a játékos helyére "*" kerül, egy kihívást minden játékosnál visszaállít.
+        parameters: "<player|*> <challenge_id>"
       migrate:
         description: A jelenlegi játékvilág migrálása 0.8.0 tárolási formátumba próbálja ki az adatokat.
         parameters: ''
@@ -1197,6 +1197,8 @@ challenges:
     already-completed: "<dark_green>Ez a kihívás már befejeződött!"
     reset: "<dark_green>Visszaállítja a [player] kihívását [name]!"
     reset-all: "<dark_green>Minden [player] kihívás visszaállt!"
+    reset-everyone: "<dark_green>Visszaállítottad a(z) [name] kihívást mindenkinek, aki teljesítette ([number])!"
+    reset-everyone-confirm: "<red>Ez minden játékosnál visszaállítja a(z) [name] kihívást, az offline játékosoknál is. A művelet nem vonható vissza."
     not-completed: "<dark_green>Ez a kihívás még nem fejeződött be!"
     migrate-start: "<dark_green>Kezdje el a kihívások bővítési adatainak áttelepítését."
     migrate-end: "<dark_green>Challenges addon adatok új formátumba frissítve."

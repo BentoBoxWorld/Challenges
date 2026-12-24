@@ -24,8 +24,8 @@ challenges:
         description: 'Pabeidz uzdevumu priekš spēlētāja.'
         parameters: '<spēlētājs> <uzdevums>'
       reset:
-        description: 'Atjauno uzdevumu priekš spēlētāja. Ja "uzdevums" parametrs ir "all", tad tiks atjaunoti visi uzdevumi.'
-        parameters: '<spēlētājs> <uzdevums>'
+        description: 'Atjauno uzdevumu priekš spēlētāja. Ja "uzdevums" parametrs ir "all", tad tiks atjaunoti visi uzdevumi. Ja spēlētāja vietā norāda "*", viens uzdevums tiks atjaunots visiem spēlētājiem.'
+        parameters: '<spēlētājs|*> <uzdevums>'
       migrate:
         description: 'Migrē datus uz jaunāko formātu.'
         parameters: ''
@@ -1373,6 +1373,8 @@ challenges:
     already-completed: '<dark_green>Šis uzdevums jau bija izpildīts!'
     reset: '<dark_green>Tu atjaunoji uzdevumu [name] priekš [player]!'
     reset-all: '<dark_green>Visi spēlētāja [player] uzdevumi ir atjaunoti!'
+    reset-everyone: '<dark_green>Tu atjaunoji uzdevumu [name] visiem, kas to bija izpildījuši ([number])!'
+    reset-everyone-confirm: '<red>Uzdevums [name] tiks atjaunots visiem spēlētājiem, arī tiem, kas nav tiešsaistē. Šo darbību nevar atsaukt.'
     not-completed: '<dark_green>Šis uzdevums vēl nav izpildīts!'
     migrate-start: '<dark_green>Sāk migrēt papildinājuma datus.'
     migrate-end: '<dark_green>Papildinājuma dati ir migrēti.'

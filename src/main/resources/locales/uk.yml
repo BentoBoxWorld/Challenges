@@ -18,8 +18,8 @@ challenges:
         description: Виконайте завдання для гравця.
         parameters: "<player> <challenge_id>"
       reset:
-        description: Скинути виклик для гравця. Якщо для «challenge_id» встановлено значення «all», усі виклики буде скинуто.
-        parameters: "<player> <challenge_id>"
+        description: Скинути виклик для гравця. Якщо для «challenge_id» встановлено значення «all», усі виклики буде скинуто. Вкажіть «*» замість гравця, щоб скинути один виклик для всіх гравців.
+        parameters: "<player|*> <challenge_id>"
       migrate:
         description: Перенесіть поточні дані викликів ігрового світу у формат зберігання 0.8.0.
         parameters: ''
@@ -1201,6 +1201,8 @@ challenges:
     already-completed: "<dark_green>Це завдання вже виконано!"
     reset: "<dark_green>Ви скинули виклик [name] для [player]!"
     reset-all: "<dark_green>Усі завдання [player] скинуто!"
+    reset-everyone: "<dark_green>Ви скинули виклик [name] для всіх, хто його виконав ([number])!"
+    reset-everyone-confirm: "<red>Виклик [name] буде скинуто для всіх гравців, зокрема й тих, хто не в мережі. Цю дію не можна скасувати."
     not-completed: "<dark_green>Це завдання ще не завершено!"
     migrate-start: "<dark_green>Розпочати міграцію даних аддонів викликів."
     migrate-end: "<dark_green>Дані надбудови Challenges оновлено до нового формату."

@@ -27,7 +27,8 @@ challenges:
         description: >-
           このコマンドを使用すると、GUIなしでプレーヤーのチャレンジをリセットできます。
           「challenge_id」が「all」に設定されている場合、すべてのチャレンジがリセットされます。
-        parameters: <player> <Challenge_id>
+          プレイヤーに「*」を指定すると、1つのチャレンジを全プレイヤー分リセットします。
+        parameters: <player|*> <Challenge_id>
       migrate:
         description: この方法では、現在のゲームモードの世界を参照するチャレンジデータを新しい0.8.0ストレージ形式に移行できます。
         parameters: ''
@@ -1184,6 +1185,8 @@ challenges:
     already-completed: '<dark_green>この課題はすでに完了しています！'
     reset: '<dark_green>[player]のチャレンジ[name]をリセットしました！'
     reset-all: '<dark_green>[player]のすべての課題がリセットされました！'
+    reset-everyone: '<dark_green>チャレンジ[name]を、完了していた全員分リセットしました（[number]）！'
+    reset-everyone-confirm: '<red>オフラインのプレイヤーを含む全プレイヤーのチャレンジ[name]をリセットします。この操作は元に戻せません。'
     not-completed: '<dark_green>この課題はまだ完了していません！'
     migrate-start: '<dark_green>課題の移行の開始アドオンデータ。'
     migrate-end: '<dark_green>課題アドオンデータは新しい形式に更新されました。'

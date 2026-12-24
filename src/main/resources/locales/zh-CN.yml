@@ -18,8 +18,8 @@ challenges:
         description: 强制为玩家完成挑战
         parameters: "<player> <challenge_id>"
       reset:
-        description: 为玩家重置挑战。如果 "challenge_id" 填写为 "all"，则将为该玩家重置所有挑战。
-        parameters: "<player> <challenge_id>"
+        description: 为玩家重置挑战。如果 "challenge_id" 填写为 "all"，则将为该玩家重置所有挑战。将玩家填写为 "*" 可为所有玩家重置某一项挑战。
+        parameters: "<player|*> <challenge_id>"
       migrate:
         description: 将当前世界的挑战数据转换为 0.8.0 的存储格式。
         parameters: ''
@@ -993,6 +993,8 @@ challenges:
     already-completed: "<dark_green>这个挑战已经完成了！"
     reset: "<dark_green>你为 [player] 重置挑战 [name]！"
     reset-all: "<dark_green>所有[player]挑战均已重置！"
+    reset-everyone: "<dark_green>你为所有已完成挑战 [name] 的玩家重置了该挑战（[number]）！"
+    reset-everyone-confirm: "<red>这将为所有玩家重置挑战 [name]，包括离线玩家。此操作无法撤销。"
     not-completed: "<dark_green>此挑战尚未完成！"
     migrate-start: "<dark_green>开始转换挑战扩展数据。"
     migrate-end: "<dark_green>挑战扩展数据已更新为新格式。"

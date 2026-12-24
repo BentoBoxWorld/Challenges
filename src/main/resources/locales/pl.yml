@@ -18,8 +18,8 @@ challenges:
         description: Ukończ wyzwanie dla gracza.
         parameters: "<player> <challenge_id>"
       reset:
-        description: Zresetuj wyzwanie dla gracza. Jeśli „id_zadania” jest ustawione na „all”, to zresetuje wszystkie wyzwania.
-        parameters: "<player> <challenge_id>"
+        description: Zresetuj wyzwanie dla gracza. Jeśli „id_zadania” jest ustawione na „all”, to zresetuje wszystkie wyzwania. Podaj „*” zamiast gracza, aby zresetować jedno wyzwanie wszystkim graczom.
+        parameters: "<player|*> <challenge_id>"
       migrate:
         description: Migruj aktualne wyzwania świata gry do formatu pamięci 0.8.0.
         parameters: ''
@@ -1127,6 +1127,8 @@ challenges:
     already-completed: "<dark_green>To wyzwanie zostało już ukończone!"
     reset: "<dark_green>Zresetowałeś wyzwanie [name] dla [player]!"
     reset-all: "<dark_green>Wszystkie wyzwania [player] zostały zresetowane!"
+    reset-everyone: "<dark_green>Zresetowałeś wyzwanie [name] wszystkim, którzy je ukończyli ([number])!"
+    reset-everyone-confirm: "<red>Spowoduje to zresetowanie wyzwania [name] wszystkim graczom, także tym offline. Tej operacji nie można cofnąć."
     not-completed: "<dark_green>To wyzwanie nie zostało jeszcze ukończone!"
     migrate-start: "<dark_green>Rozpocznij migrację danych dodatkowych wyzwań."
     migrate-end: "<dark_green>Zaktualizowano dane dodatku Challenges do nowego formatu."
