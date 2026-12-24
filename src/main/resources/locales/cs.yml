@@ -18,8 +18,8 @@ challenges:
         description: Tento příkaz umožňuje dokončit výzvu hráči bez GUI.
         parameters: "<player> <challenge_id>"
       reset:
-        description: Tento příkaz umožňuje resetovat výzvu hráči bez GUI. Pokud je "challenge_id" nastaveno na "all", potom příkaz zresetuje hráči všechny výzvy.
-        parameters: "<player> <challenge_id>"
+        description: Tento příkaz umožňuje resetovat výzvu hráči bez GUI. Pokud je "challenge_id" nastaveno na "all", potom příkaz zresetuje hráči všechny výzvy. Zadáním "*" místo hráče se jedna výzva zresetuje všem hráčům.
+        parameters: "<player|*> <challenge_id>"
       migrate:
         description: Tato metoda umožňuje migrovat data výzev, která referují na svět nynějšího herního módu, do nového formátu úložiště 0.8.0.
         parameters: ''
@@ -319,7 +319,7 @@ challenges:
           <gray>jakákoli metadata, která
           Je jim přiřazen <gray>.
         title: "<gray>Itemy: "
-        list: " <dark_gray>- [number] x [item]"
+        list: " <dark_gray>- [item]"
         none: "<gray>Položky nejsou přidány."
       remove_ignored_meta:
         name: "<white><bold>Odebrat Ignorovat metadata"
@@ -1040,6 +1040,7 @@ challenges:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1133,7 +1134,7 @@ challenges:
           commands-title: "<gray>příkazy:"
           command: "  <gray>- <yellow>[command]"
       library:
-        author: "<gray>od <yellow>[autor]"
+        author: "<gray>od <yellow>[author]"
         version: "<gray>Made with Challenges <yellow>[version]"
         lang: "<gray>Jazyk: <yellow>[lang]"
         gamemode: "<gray>Primární pro <yellow>[gamemode]"
@@ -1153,7 +1154,7 @@ challenges:
     challenge-data-removed: "<green>Všechna data výzev pro [gamemode] jsou vymazána z databáze."
     confirm-challenge-data-deletion: "<yellow>Potvrďte prosím, že chcete vymazat databázi výzev pro [gamemode]."
     all-data-removed: "<green>Všechna data doplňků pro [gamemode] jsou vymazána z databáze."
-    confirm-all-data-deletion: "<yellow>Potvrďte, že chcete vymazat data doplňků pro [herní režim]."
+    confirm-all-data-deletion: "<yellow>Potvrďte, že chcete vymazat data doplňků pro [gamemode]."
     write-name: "<yellow>Napiš prosím jméno do chatu."
     new-object-created: "<green>Je vytvořen nový objekt pro [gamemode]."
     object-already-exists: "<red>Objekt <gray>[id] <red>již existuje. Vyberte jiný název."
@@ -1197,6 +1198,8 @@ challenges:
     already-completed: "<dark_green>Tato výzva již byla dokončena!"
     reset: "<dark_green>Resetoval jsi výzvu[name] hráči [player]!"
     reset-all: "<dark_green>Všechny [player] výzvy byly resetovány!"
+    reset-everyone: "<dark_green>Resetoval jsi výzvu [name] všem, kteří ji dokončili ([number])!"
+    reset-everyone-confirm: "<red>Tím se výzva [name] zresetuje všem hráčům, včetně těch, kteří jsou offline. Tuto akci nelze vrátit zpět."
     not-completed: "<dark_green>Tato výzva ještě není dokončena!"
     migrate-start: "<dark_green>Začněte migrovat data doplňků výzev."
     migrate-end: Data doplňků <dark_green>Challenges aktualizována na nový formát.
@@ -1229,7 +1232,7 @@ challenges:
     not-enough-money: "<red>Je důležité mít [value] na svém účtu k dokončení této výzvy."
     not-enough-experience: "<red>Je důležité mít [value] zkuš. k dokončení této výzvy."
     island-level: "<red>Úroveň tvého ostrova musí být [number] k dokončení této výzvy!"
-    no-load: "<red>Chyba: Nelze načíst soubor challenges.yml. [message]"
+    no-load: "<red>Chyba: Nelze načíst soubor [file]. [description]"
     load-error: "<red>Chyba: Nelze načíst [value]."
     no-rank: "<red>Na toto nemáš hodnost."
     cannot-remove-items: "<red>Některé předměty nelze odebrat z tvého inventáře!"
@@ -1242,9 +1245,9 @@ challenges:
     no-library-entries: "<red>Nelze najít žádné položky knihovny. Nic k zobrazení."
     not-hooked: "<red>Výzvy Addon nenašel žádný GameMode."
     timeout: "<red>Tato výzva vyžaduje mezi dokončeními čekat [timeout]. Musíte počkat [wait-time], než to znovu dokončíte."
-    requirement-not-met: "<red>Tato výzva vyžaduje, aby [statistic] měla [number]. Máte pouze [hodnotu]. "
-    requirement-not-met-entity: "<red>Tato výzva vyžaduje, aby [statistic] [entity] měla [number]. Máte pouze [hodnotu]. "
-    requirement-not-met-material: "<red>Tato výzva vyžaduje, aby [statistic] [material] měl [number]. Máte pouze [hodnotu]. "
+    requirement-not-met: "<red>Tato výzva vyžaduje, aby [statistic] měla [number]. Máte pouze [value]. "
+    requirement-not-met-entity: "<red>Tato výzva vyžaduje, aby [statistic] [entity] měla [number]. Máte pouze [value]. "
+    requirement-not-met-material: "<red>Tato výzva vyžaduje, aby [statistic] [material] měl [number]. Máte pouze [value]. "
     import-failed: '<red>Nelze importovat výzvy: [message]. Podrobnosti naleznete v konzoli serveru.'
     no-team: <red>Toto je týmová výzva. Chcete-li ji splnit, musíte mít tým!
     insufficient-team: <red>Tato týmová výzva potřebuje [number] členů týmu online. Online je pouze [online].
