@@ -400,7 +400,7 @@ challenges:
           <gray>應忽略其
           <gray>中繼資料。
         title: '<gray>物品：'
-        list: ' <dark_gray>- [number] x [item]'
+        list: ' <dark_gray>- [item]'
         none: <gray>尚未新增任何物品。
       remove_ignored_meta:
         name: <white><bold>移除忽略中繼資料
@@ -1277,7 +1277,7 @@ challenges:
     not-enough-money: <red>你的帳戶至少需要有 [value] 才能完成此挑戰。
     not-enough-experience: <red>你至少需要 [value] 點經驗值才能完成此挑戰。
     island-level: <red>你的島嶼至少需要達到等級 [number] 才能完成此挑戰！
-    no-load: '<red>錯誤：無法載入 [file]。錯誤：[message]。'
+    no-load: '<red>錯誤：無法載入 [file]。錯誤：[description]。'
     load-error: '<red>錯誤：無法載入 [value]。'
     import-failed: '<red>無法匯入挑戰：[message]。請查看伺服器主控台以取得詳細資訊。'
     no-rank: <red>你的權限等級不足，無法執行此操作。

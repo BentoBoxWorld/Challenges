@@ -194,7 +194,7 @@ challenges:
         description: |-
           <gray>Дозволяє змінювати
           <gray>відображуване ім'я.
-        value: "<gray>Зараз: <reset>[nane]"
+        value: "<gray>Зараз: <reset>[name]"
       remove_on_complete:
         name: "<white><bold>Приховати після завершення"
         description: |-
@@ -282,7 +282,7 @@ challenges:
           <gray>блоків для цього
           <gray>завдання, яке потрібно виконати.
         title: "<gray>блоків:"
-        list: "<dark_gray>- [number] x [entity]"
+        list: "<dark_gray>- [number] x [block]"
         none: "<gray>Блоки не додаються."
       search_radius:
         name: "<white><bold>Радіус пошуку"
@@ -309,7 +309,7 @@ challenges:
           <gray>елементів для цього
           <gray>завдання, яке потрібно виконати.
         title: "<gray>елементів:"
-        list: " <dark_gray>- [number] x [entity]"
+        list: " <dark_gray>- [number] x [item]"
         none: "<gray>Елементи не додано."
       add_ignored_meta:
         name: "<white><bold>Додати ігнорувати метадані"
@@ -319,7 +319,7 @@ challenges:
           <gray>будь-які метадані, які
           Їм призначається <gray>.
         title: "<gray>елементів:"
-        list: " <dark_gray>- [number] x [entity]"
+        list: " <dark_gray>- [item]"
         none: "<gray>Елементи не додано."
       remove_ignored_meta:
         name: "<white><bold>Видалити ігнорувати метадані"
@@ -1037,13 +1037,14 @@ challenges:
           environment-single: "<gray>Обмежено [environment]"
           environment-title: "<gray>Обмежується:"
           environment-list: "  <gray>- <yellow>[environment]"
-          permission-single: "<red>Потрібен дозвіл [permissions]."
+          permission-single: "<red>Потрібен дозвіл [permission]."
           permissions-title: "<red>Потрібні дозволи:"
           permissions-list: "  <red>- [permission]"
           island:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1082,8 +1083,8 @@ challenges:
             lore: |-
               [statistic]
               [warning]
-            multiple-target: "<gray><bold>[статистика]: <reset><yellow>[number] x [target]"
-            single-target: "<gray><bold>[statistic]: <reset><yellow>[terget]"
+            multiple-target: "<gray><bold>[statistic]: <reset><yellow>[number] x [target]"
+            single-target: "<gray><bold>[statistic]: <reset><yellow>[target]"
             statistic: "<gray><bold>[statistic] <reset><yellow>[number]"
             warning: "<yellow>Статистичні дані будуть <red>зменшені"
         rewards:
@@ -1097,7 +1098,7 @@ challenges:
           item-title: "<gray>елементів:"
           item-value: "  <gray>- <yellow>[item]"
           items-value: "  <gray>- <yellow>[number] x [item]"
-          experience: "<gray>Досвід: <reset><yellow>[номер]"
+          experience: "<gray>Досвід: <reset><yellow>[number]"
           money: "<gray>Гроші: <reset><yellow>[number]"
           commands-title: "<gray>Команди:"
           command: "  <gray>- <yellow>[command]"
@@ -1159,7 +1160,7 @@ challenges:
     all-data-removed: "<green>Усі дані аддонів для [gamemode] видалено з бази даних."
     confirm-all-data-deletion: "<yellow>Будь ласка, підтвердьте, що ви хочете очистити дані аддонів для [gamemode]."
     write-name: "<yellow>Будь ласка, напишіть ім'я в чаті."
-    new-object-created: "&Створено новий об’єкт для [gamemode]."
+    new-object-created: "<green>Створено новий об’єкт для [gamemode]."
     object-already-exists: "<red>Об'єкт <gray>[id] <red>вже існує. Виберіть інше ім'я."
     invalid-challenge: "<red>Завдання [challenge] містить недійсні дані. Його не можна розгортати!"
     name-changed: "<green>Успіх, назву оновлено."
@@ -1237,7 +1238,7 @@ challenges:
     not-enough-money: "<red>Щоб виконати завдання, у вашому обліковому записі необхідно мати [value]."
     not-enough-experience: "<red>Щоб виконати це завдання, необхідно мати [value] досвіду."
     island-level: "<red>Ваш острів має бути рівня [number] або вище, щоб виконати це завдання!"
-    no-load: "<red>Помилка: Не вдалося завантажити [file]. [message]"
+    no-load: "<red>Помилка: Не вдалося завантажити [file]. [description]"
     load-error: "<red>Помилка: неможливо завантажити [value]."
     no-rank: "<red>Ви не маєте достатньо високого рангу, щоб це зробити."
     cannot-remove-items: "<red>Деякі предмети не можна видалити з вашого інвентарю!"

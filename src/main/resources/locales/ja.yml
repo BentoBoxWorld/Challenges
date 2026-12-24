@@ -341,7 +341,7 @@ challenges:
           メタデータを無視する必要があります
           それらに割り当てられます。
         title: アイテム：
-        list: ' <dark_gray>- [number] x [item]'
+        list: ' <dark_gray>- [item]'
         none: アイテムは追加されていません。
       remove_ignored_meta:
         name: 削除メタデータを無視します
@@ -1027,6 +1027,7 @@ challenges:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1219,7 +1220,7 @@ challenges:
     not-enough-money: <red>チャレンジを完了するには、アカウントに[value]が必要です。
     not-enough-experience: <red>チャレンジを完了するには、[value] EXPが必要です。
     island-level: <red>このチャレンジを完了するには、島はレベル[number]でなければなりません！
-    no-load: <red>エラー：challenges.ymlを読み込めませんでした。 [message]
+    no-load: <red>エラー：[file]を読み込めませんでした。 [description]
     load-error: <red>エラー：[value]をロードできません。
     no-rank: <red>あなたにはそれをするランクがありません。
     cannot-remove-items: <red>一部のアイテムはインベントリから削除できません！

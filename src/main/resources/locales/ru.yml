@@ -372,7 +372,7 @@ challenges:
         name: <white><bold>Добавить игнорируемые метаданные
         description: "<gray>Позволяет указать какие предметы\n<gray>должны игнорировать любые метаданные\n<gray>присвоенные им."
         title: '<gray>Предметы: '
-        list: ' <dark_gray>- [number] x [item]'
+        list: ' <dark_gray>- [item]'
         none: <gray>Предметы не добавлены.
       remove_ignored_meta:
         name: <white><bold>Удалить игнорируемые метаданные
@@ -476,7 +476,7 @@ challenges:
         none: <gray>Предметы не добавлены.
       reward_experience:
         name: <white><bold>Опыт награды
-        description: "<gray>Позволяет изменить опыт награды\n& для игрока."
+        description: "<gray>Позволяет изменить опыт награды\n<gray>для игрока."
         value: '<gray>Опыт награды: <yellow>[number]'
       repeat_reward_experience:
         name: <white><bold>Опыт повторной награды
@@ -538,7 +538,7 @@ challenges:
         description: "<gray>Позволяет выбрать и удалить\n<gray>испытания из уровня."
       reset_on_new:
         name: <white><bold>Сброс при новом
-        description: "<gray>Переключает сброс испытаний когда пользователь\n& оставляет свой остров или создает новый."
+        description: "<gray>Переключает сброс испытаний когда пользователь\n<gray>оставляет свой остров или создает новый."
         enabled: <dark_green>Включено
         disabled: <red>Отключено
       broadcast:
@@ -590,7 +590,7 @@ challenges:
         value: '<gray>Текущее значение: <yellow>[number]'
       title_showtime:
         name: <white><bold>Время показа названия
-        description: "<gray>Количество тиков в течение которого название будет\n& отображаться игроку."
+        description: "<gray>Количество тиков в течение которого название будет\n<gray>отображаться игроку."
         value: '<gray>Текущее значение: <yellow>[number]'
       active_world_list:
         name: <white><bold>Показывать только активный мир
@@ -1049,7 +1049,7 @@ challenges:
           permissions-title: '<red>Требуемые разрешения: '
           permissions-list: '  <red>- [permission]'
           island:
-            lore: "[blocks]\n[entities]\n[search-radius]\n[warning-block]\n[warning-entity]"
+            lore: "[blocks]\n[entities]\n[biomes]\n[search-radius]\n[warning-block]\n[warning-entity]"
             blocks-title: '<gray><bold>Требуемые блоки:'
             block-value: '  <gray>- <yellow>[material]'
             blocks-value: '  <gray>- <yellow>[number] x [material]'
@@ -1299,7 +1299,7 @@ challenges:
     you-still-need: "<red>Вам еще нужно [amount] x [item]"
     not-enough-money: "<red>Необходимо иметь [value] на вашем аккаунте, чтобы завершить челлендж."
     import-no-file: "<red>Не могу найти challenges.yml файл для импорта!"
-    no-load: "<red>Ошибка: Не  смог загрузить challenges.yml. [message]"
+    no-load: "<red>Ошибка: Не смог загрузить [file]. [description]"
     load-error: "<red>Ошибка: Не удается загрузить [value]."
     defaults-file-exist: "<red>defaults.json уже существует. Используйте режим перезаписи, чтобы заменить его!"
     defaults-file-error: "<red>Произошла ошибка при создании файла defaults.json! Проверьте консоль!"

@@ -309,7 +309,7 @@ challenges:
           <gray>les métadonnées sont
           <gray>ignorées.
         title: "<gray>Objets : "
-        list: " <dark_gray>- [number] x [item]"
+        list: " <dark_gray>- [item]"
         none: "<gray>Aucun objet ajouté."
       remove_ignored_meta:
         name: "<white><bold>Ne plus ignorer les métadonnées"
@@ -1230,7 +1230,7 @@ challenges:
     not-enough-money: "<red>Tu dois avoir [value] sur ton compte pour terminer ce défi."
     not-enough-experience: "<red>Tu dois avoir [value] d'XP pour terminer ce défi."
     island-level: "<red>Ton île doit être au moins niveau [number] pour terminer ce défi !"
-    no-load: "<red>Erreur : impossible de charger [file]. Erreur : [message]."
+    no-load: "<red>Erreur : impossible de charger [file]. Erreur : [description]."
     load-error: "<red>Erreur : impossible de charger [value]."
     no-rank: "<red>Ton rang n'est pas assez élevé pour faire ça."
     cannot-remove-items: "<red>Certains objets ne peuvent pas être retirés de ton inventaire !"

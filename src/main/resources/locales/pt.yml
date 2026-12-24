@@ -321,7 +321,7 @@ challenges:
           <gray>quaisquer metadados que
           <gray>é atribuído a eles.
         title: "<gray>Itens:"
-        list: " <dark_gray>- [number] x [item]"
+        list: " <dark_gray>- [item]"
         none: "<gray>Os itens não são adicionados."
       remove_ignored_meta:
         name: "<white><bold>Remover Ignorar Metadados"
@@ -1042,6 +1042,7 @@ challenges:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1237,7 +1238,7 @@ challenges:
     not-enough-money: "<red>É necessário ter [value] em sua conta para completar o desafio."
     not-enough-experience: "<red>É necessário ter [value] EXP para completar este desafio."
     island-level: "<red>Sua ilha deve estar no nível [number] ou superior para completar este desafio!"
-    no-load: "<red>Erro: Não foi possível carregar [file]. [message]"
+    no-load: "<red>Erro: Não foi possível carregar [file]. [description]"
     load-error: "<red>Erro: Não é possível carregar [value]."
     no-rank: "<red>Você não tem uma classificação alta o suficiente para fazer isso."
     cannot-remove-items: "<red>Alguns itens não podem ser removidos do seu inventário!"

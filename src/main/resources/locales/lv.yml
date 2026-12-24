@@ -1103,7 +1103,7 @@ challenges:
           # Message that will be added after environment-title-multiple.
           environment-list: "  <gray>- <yellow>[environment]"
           # Message that will replace [permissions] placeholder if there is just a single permission.
-          permission-single: "<red>Nepieciešama [permissions] atļauja"
+          permission-single: "<red>Nepieciešama [permission] atļauja"
           # Message that will replace [permissions] placeholder if there are multiple permissions.
           permissions-title: "<red>Nepieciešamās atļaujas: "
           # Message that will be added after permissions-title-multiple.
@@ -1113,6 +1113,7 @@ challenges:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1401,14 +1402,14 @@ challenges:
     not-repeatable: '<red>Šis uzdevums nav atkārtojams!'
     wrong-environment: '<red>Tu neesi pareizajā vidē!'
     not-enough-items: '<red>Tev nav pietiekoši daudz [items], lai pabeigtu uzdevumu!'
-    not-close-enough: '<red>Tev tuvumā nav pietiekoši daudz nepieciešamie bloki vai radības.'
+    not-close-enough: '<red>Tev jāatrodas [number] bloku attālumā no visiem nepieciešamajiem priekšmetiem.'
     you-still-need: '<red>Tev vēl nepieciešams [amount] x [item] lietas'
     missing-addon: '<red>Nav iespējams izpildīt šo uzdevumu: trūkst nepieciešamais papildinājums vai plugins.'
     incorrect: '<red>Nav iespējams izpildīt uzdevumu. Prasības nav korektas.'
     not-enough-money: '<red>Tev ir nepieciešama [value] nauda kontā, lai izpildītu uzdevumu!'
     not-enough-experience: '<red>Tev ir nepieciešama [value] pieredze, lai izpildītu uzdevumu!'
     island-level: '<red>Tavai salai jāsasniedz [number] līmeni, lai izpildītu uzdevumu!'
-    no-load: '<red>Kļūda: Nevar ielādēt failu. [message]'
+    no-load: '<red>Kļūda: Nevar ielādēt failu [file]. [description]'
     load-error: '<red>Kļūda: Nevar ielādēt [value].'
     no-rank: "<red>Tavs ranks nav pietiekoši augsts, lai veiktu šo darbību."
     cannot-remove-items: '<red>Dažus priekšmetus neizdevās izņemt no tava inventāra!'

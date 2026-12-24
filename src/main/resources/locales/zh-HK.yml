@@ -267,7 +267,7 @@ challenges:
           <gray>把物品加入至
           <gray>Metadata忽略清單中
         title: '<gray>物品: '
-        list: ' <dark_gray>- [number] x [item]'
+        list: ' <dark_gray>- [item]'
         none: '<gray>未有加入物品'
       remove_ignored_meta:
         name: '<white><bold>移除Metadata忽略名單'
@@ -897,13 +897,14 @@ challenges:
           environment-single: '<gray>限於[environment]'
           environment-title: '<gray>限於: '
           environment-list: '  <gray>- <yellow>[environment]'
-          permission-single: '<red>需要 [permissions] 權限'
+          permission-single: '<red>需要 [permission] 權限'
           permissions-title: '<red>需要多個權限: '
           permissions-list: '  <red>- [permission]'
           island:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1110,7 +1111,7 @@ challenges:
     not-enough-money: '<red>你帳戶內需要有最少[value]遊戲幣以完成挑戰。'
     not-enough-experience: '<red>你需要[value]經驗值以完成挑戰。'
     island-level: '<red>你的島嶼必須到達最少[number]等級以完成挑戰!'
-    no-load: '<red>錯誤: 無法載入檔案。 [message]'
+    no-load: '<red>錯誤: 無法載入檔案 [file]。 [description]'
     load-error: '<red>錯誤: 無法載入 [value].'
     no-rank: '<red>你還未達到足夠的頭銜等級以完成挑戰。'
     cannot-remove-items: '<red>部分物品無法從你的背包內移除!'

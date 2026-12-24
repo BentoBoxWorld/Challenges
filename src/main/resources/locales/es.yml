@@ -322,7 +322,7 @@ challenges:
           <gray>cualquier metadato que
           Se les asigna <gray>.
         title: "<gray>artículos:"
-        list: " <dark_gray>- [number] x [item]"
+        list: " <dark_gray>- [item]"
         none: "<gray>Los artículos no se agregan."
       remove_ignored_meta:
         name: "<white><bold>Eliminar Ignorar metadatos"
@@ -737,7 +737,7 @@ challenges:
         name: "<white><bold>cambiar huevos"
         description: |-
           <gray>Permite cambiar de
-          & 7 huevos para los jefes de la mafia.
+          <gray>huevos a cabezas de criaturas.
       remove_entity:
         name: "<white><bold>Eliminar entidad"
         description: |-
@@ -1047,6 +1047,7 @@ challenges:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1068,7 +1069,7 @@ challenges:
             item-title: "<gray><bold>Elementos necesarios:"
             item-value: "  <gray>- <yellow>[item]"
             items-value: "  <gray>- <yellow>[number] x [item]"
-            warning: "& los artículos serán <red>eliminados"
+            warning: "<yellow>Los artículos serán <red>eliminados"
           other:
             lore: |-
               [experience]
@@ -1162,7 +1163,7 @@ challenges:
     all-data-removed: "<green>Todos los datos adicionales para [gamemode] se borran de la base de datos."
     confirm-all-data-deletion: "<yellow>Confirme que desea borrar los datos adicionales para [gamemode]."
     write-name: "<yellow>Por favor escribe un nombre en el chat."
-    new-object-created: "&Se crea un nuevo objeto para [gamemode]."
+    new-object-created: "<green>Se crea un nuevo objeto para [gamemode]."
     object-already-exists: "<red>El objeto <gray>[id] <red>ya existe. Elija un nombre diferente."
     invalid-challenge: "<red>Desafío [challenge] contiene datos no válidos. ¡No se puede desplegar!"
     name-changed: "<green>Éxito, se actualizó el nombre."
@@ -1183,14 +1184,14 @@ challenges:
     level-removed: "<green>Nivel [level] para [gamemode] se elimina de la base de datos."
     confirm-level-deletion: "<yellow>Confirme que desea eliminar [level] para [gamemode] de la base de datos."
     start-downloading: "<green>Comenzando a descargar e importar la biblioteca de desafíos."
-    written-text: "&un texto de entrada:"
+    written-text: "<green>Texto de entrada:"
     confirm-data-replacement: "<yellow>Confirme que desea reemplazar sus desafíos actuales por uno nuevo."
     new-challenges-imported: "<green>Éxito, se importaron nuevos desafíos para [gamemode]."
     exported-file-name: "<yellow>Introduzca un nombre de archivo para el archivo de base de datos exportado. (escriba 'cancelar' para salir)"
     database-export-completed: "<green>Éxito, se completó la exportación de la base de datos para [world]. Archivo [file] generado."
     file-name-exist: "<red>Existe un archivo con el nombre '[id]'. No se puede sobrescribir."
     write-search: "<yellow>Por favor escriba un valor de búsqueda. (escriba 'cancelar' para salir)"
-    search-updated: "&un valor de búsqueda actualizado."
+    search-updated: "<green>Valor de búsqueda actualizado."
     enter-formula: "<green>Introduce una fórmula que utilice marcadores de posición PAPI y símbolos =,<>,<+,>=, ==, !=, AND, OR solamente.\n<green>Ejemplo: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100"
     confirm-instruction: "<gray>Escribe '<green>confirm<gray>' en el chat para continuar, o '<red>cancel<gray>' para cancelar."
     input-repeat-count: "<yellow>Por favor ingresa el número de repeticiones en el chat. Ingresa 0 para repeticiones ilimitadas."
@@ -1240,7 +1241,7 @@ challenges:
     not-enough-money: "<red>Es necesario tener [value] en tu cuenta para completar el desafío."
     not-enough-experience: "<red>Es necesario tener [value] EXP para completar este desafío."
     island-level: "<red>¡Tu isla debe ser de nivel [number] o mayor para completar este desafío!"
-    no-load: "<red>Error: No se pudo cargar challenge.yml. [message]"
+    no-load: "<red>Error: No se pudo cargar [file]. [description]"
     load-error: "<red>Error: No se pudo cargar [value]."
     no-rank: "<red>No tienes un rango lo suficientemente alto como para hacer eso."
     cannot-remove-items: "<red>¡Algunos items no se pueden eliminar de tu inventario!"

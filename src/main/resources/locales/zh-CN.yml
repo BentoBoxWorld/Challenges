@@ -270,7 +270,7 @@ challenges:
         name: "<white><bold>添加忽略元数据"
         description: "<gray>允许添加忽略所有元数据的物品"
         title: "<gray>项："
-        list: " <dark_gray>- [number] x [item]"
+        list: " <dark_gray>- [item]"
         none: "<gray>物品未添加。"
       remove_ignored_meta:
         name: "<white><bold>删除忽略元数据"
@@ -503,7 +503,7 @@ challenges:
         name: "<white><bold>可见性模式"
         description: "<gray>隐藏挑战的可见性"
         enabled: "<dark_green>"
-        disabled: "＆C"
+        disabled: "<red>"
         visible: 显示可见的挑战
         hidden: 显示所有挑战
         toggleable: 允许切换
@@ -836,6 +836,7 @@ challenges:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1027,7 +1028,7 @@ challenges:
     not-enough-money: "<red>你必须有 <white>[value] <red>金钱才能完成任务。"
     not-enough-experience: "<red>你必须有 <white>[value] <red>经验值才能完成任务。"
     island-level: "<red>你的岛屿等级必须达到 <white>lv[number] <red>才能完成任务！"
-    no-load: "<red>错误： 无法载入 <white>challenges.yml<red>. [message]"
+    no-load: "<red>错误： 无法载入 <white>[file]<red>. [description]"
     load-error: "<red>错误： 无法载入 <reset>[value]<red>。"
     no-rank: "<red>你没有等级可以做到这一点."
     cannot-remove-items: "<red>有些物品无法从你的物品栏中删除！"

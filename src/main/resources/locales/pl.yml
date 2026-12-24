@@ -300,7 +300,7 @@ challenges:
         name: "<white><bold>Dodaj ignorowane metadane"
         description: "<gray>Pozwala dodać, w których\n<gray>przedmiotach należy \n<gray>zignorować wszelkie\n<gray>metadane, które zostały\n<gray>do nich przypisane."
         title: "<gray>Przedmioty:"
-        list: " <dark_gray>- [number] x [item]"
+        list: " <dark_gray>- [item]"
         none: "<gray>Przedmioty nie są dodane."
       remove_ignored_meta:
         name: "<white><bold>Usuń ignorowanie metadanych"
@@ -970,6 +970,7 @@ challenges:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1106,7 +1107,7 @@ challenges:
     level-removed: "<green>Rozdział [level] dla [gamemode] został usunięty z bazy danych."
     confirm-level-deletion: "<yellow>Proszę potwierdzić, że chcesz usunąć [level] dla [gamemode] z bazy danych."
     start-downloading: "<green>Rozpoczęcie pobierania i importowania biblioteki wyzwań."
-    written-text: "& Tekst wejściowy:"
+    written-text: "<green>Tekst wejściowy:"
     confirm-data-replacement: "<yellow>Potwierdź, że chcesz zastąpić obecne wyzwania nowym."
     new-challenges-imported: "<green>Sukces, zaimportowano nowe wyzwania dla trybu [gamemode]."
     exported-file-name: "<yellow>Proszę podać nazwę pliku dla eksportowanego pliku bazy danych. (napisz „anuluj”, aby wyjść)"
@@ -1162,8 +1163,8 @@ challenges:
     incorrect: "<red>Nie można ukończyć wyzwania: Wymagania są niepoprawne."
     not-enough-money: "<red>Aby ukończyć wyzwanie, musisz mieć [value] na swoim koncie."
     not-enough-experience: "<red> Konieczne jest posiadanie [value] EXP, aby ukończyć to wyzwanie."
-    island-level: "<red>Ta wyspa musi mieć poziom [count] lub wyższy, aby ukończyć to wyzwanie!"
-    no-load: "<red>Błąd: Nie można załadować challenges.yml. Błąd: [message]"
+    island-level: "<red>Ta wyspa musi mieć poziom [number] lub wyższy, aby ukończyć to wyzwanie!"
+    no-load: "<red>Błąd: Nie można załadować [file]. Błąd: [description]"
     load-error: "<red>Error: Nie można załadować [value]."
     no-rank: "<red> Nie masz wystarczająco wysokiej rangi, aby to zrobić."
     cannot-remove-items: "<red> Niektórych przedmiotów nie można usunąć z ekwipunku!"
