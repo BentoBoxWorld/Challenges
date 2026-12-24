@@ -1764,7 +1764,7 @@ public class ChallengesManager
         {
             return UUID.fromString(storageDataID);
         }
-        catch (IllegalArgumentException e)
+        catch (IllegalArgumentException _)
         {
             // An island that no longer exists
             return null;

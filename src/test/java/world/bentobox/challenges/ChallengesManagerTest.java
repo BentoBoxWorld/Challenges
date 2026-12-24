@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -28,6 +29,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
@@ -465,11 +468,9 @@ class ChallengesManagerTest {
     }
 
     /**
-     * One player is in memory, one is only in the database, and one has completed something else.
+     * Runs scheduled tasks straight away.
      */
-    @Test
-    @SuppressWarnings("unchecked")
-    void testResetChallengeForEveryone() throws Exception {
+    private void runTasksNow() {
         BukkitScheduler scheduler = mock(BukkitScheduler.class);
         mockedBukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
         Answer<Object> runNow = inv -> {
@@ -478,6 +479,80 @@ class ChallengesManagerTest {
         };
         when(scheduler.runTaskAsynchronously(any(), any(Runnable.class))).thenAnswer(runNow);
         when(scheduler.runTask(any(), any(Runnable.class))).thenAnswer(runNow);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Database<ChallengesPlayerData> mockPlayersDatabase() throws ReflectiveOperationException {
+        Database<ChallengesPlayerData> db = mock(Database.class);
+        Field field = ChallengesManager.class.getDeclaredField("playersDatabase");
+        field.setAccessible(true);
+        field.set(cm, db);
+        return db;
+    }
+
+    /**
+     * If the stored data cannot be read the caller is told, and nothing is reset.
+     */
+    @Test
+    void testResetChallengeForEveryoneDatabaseFailure() throws Exception {
+        this.runTasksNow();
+        this.testSaveChallenge();
+        cm.setChallengeComplete(user, world, challenge, 1);
+        when(this.mockPlayersDatabase().loadObjects()).thenThrow(new IllegalStateException("no database"));
+
+        CompletableFuture<Integer> result = cm.resetChallengeForEveryone(challenge, playerID);
+
+        CompletionException e = assertThrows(CompletionException.class, result::join);
+        assertEquals("no database", e.getCause().getMessage());
+        assertTrue(cm.isChallengeComplete(user, world, challenge));
+        verify(pim, never()).callEvent(any(ChallengeResetEvent.class));
+    }
+
+    /**
+     * Records of islands that have no owner or are gone are still reset, but there is nobody to report.
+     */
+    @Test
+    void testResetChallengeForEveryoneWithoutOwner() throws Exception {
+        this.runTasksNow();
+        IslandsManager islands = mock(IslandsManager.class);
+        when(addon.getIslands()).thenReturn(islands);
+        ChallengesPlayerData unowned = new ChallengesPlayerData(GAME_MODE_NAME + "-unowned");
+        unowned.addChallengeDone(cName, 1);
+        when(islands.isIslandId(unowned.getUniqueId())).thenReturn(true);
+        when(islands.getIslandById(unowned.getUniqueId(), false)).thenReturn(Optional.of(mock(Island.class)));
+        ChallengesPlayerData gone = new ChallengesPlayerData(GAME_MODE_NAME + "-gone");
+        gone.addChallengeDone(cName, 1);
+        when(this.mockPlayersDatabase().loadObjects()).thenReturn(List.of(unowned, gone));
+
+        assertEquals(2, cm.resetChallengeForEveryone(challenge, playerID).join());
+
+        assertFalse(unowned.isChallengeDone(cName));
+        assertFalse(gone.isChallengeDone(cName));
+        assertEquals(playerID.toString(), gone.getHistory().getFirst().getData().get("admin-id"));
+        verify(pim, never()).callEvent(any(ChallengeResetEvent.class));
+    }
+
+    @Test
+    void testResetChallengeForEveryoneWithoutHistory() throws Exception {
+        this.runTasksNow();
+        settings.setStoreHistory(false);
+        when(addon.getIslands()).thenReturn(mock(IslandsManager.class));
+        ChallengesPlayerData offline = new ChallengesPlayerData(UUID.randomUUID().toString());
+        offline.addChallengeDone(cName, 1);
+        when(this.mockPlayersDatabase().loadObjects()).thenReturn(List.of(offline));
+
+        assertEquals(1, cm.resetChallengeForEveryone(challenge, null).join());
+
+        assertFalse(offline.isChallengeDone(cName));
+        assertTrue(offline.getHistory().isEmpty());
+    }
+
+    /**
+     * One player is in memory, one is only in the database, and one has completed something else.
+     */
+    @Test
+    void testResetChallengeForEveryone() throws Exception {
+        this.runTasksNow();
 
         this.testSaveChallenge();
         cm.setChallengeComplete(user, world, challenge, 2);
@@ -503,11 +578,8 @@ class ChallengesManagerTest {
         // Out of date copy of the player in memory. It must not win.
         ChallengesPlayerData stale = new ChallengesPlayerData(playerID.toString());
 
-        Database<ChallengesPlayerData> db = mock(Database.class);
+        Database<ChallengesPlayerData> db = this.mockPlayersDatabase();
         when(db.loadObjects()).thenReturn(List.of(offline, unaffected, stale, islandData));
-        Field field = ChallengesManager.class.getDeclaredField("playersDatabase");
-        field.setAccessible(true);
-        field.set(cm, db);
 
         assertEquals(3, cm.resetChallengeForEveryone(challenge, null).join());
 

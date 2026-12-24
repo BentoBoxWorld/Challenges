@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
@@ -19,9 +20,13 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.scheduler.BukkitScheduler;
+import org.bukkit.scheduler.BukkitTask;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.stubbing.Answer;
 
 import world.bentobox.bentobox.api.user.User;
@@ -255,6 +260,57 @@ class ResetCommandTest extends AdminCommandTestBase {
         assertTrue(rc.execute(user, "reset", List.of("*", "mychal")));
         verify(user).sendRawMessage("Are you sure?");
         verify(user).sendMessage(eq("commands.confirmation.confirm"), any(String[].class));
+        verify(chm, never()).resetChallengeForEveryone(any(), any());
+    }
+
+    /** Runs the command twice as a player, which confirms it when dialogs are off, and runs the result */
+    private void resetEveryoneAsPlayer() {
+        world.bentobox.bentobox.Settings bbSettings = new world.bentobox.bentobox.Settings();
+        bbSettings.setDialogConfirmations(false);
+        when(plugin.getSettings()).thenReturn(bbSettings);
+        when(user.getTranslation(any(World.class), anyString(), any(String[].class))).thenReturn("Are you sure?");
+        BukkitScheduler scheduler = mock(BukkitScheduler.class);
+        mockedBukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
+        when(scheduler.runTaskLater(any(), any(Runnable.class), anyLong())).thenReturn(mock(BukkitTask.class));
+
+        assertTrue(rc.execute(user, "reset", List.of("*", "mychal")));
+        verify(chm, never()).resetChallengeForEveryone(any(), any());
+        assertTrue(rc.execute(user, "reset", List.of("*", "mychal")));
+
+        ArgumentCaptor<Runnable> confirmed = ArgumentCaptor.forClass(Runnable.class);
+        verify(scheduler).runTask(any(), confirmed.capture());
+        confirmed.getValue().run();
+        verify(chm).resetChallengeForEveryone(challenge, userUUID);
+    }
+
+    @Test
+    void testExecuteEveryonePlayerConfirms() {
+        when(chm.resetChallengeForEveryone(any(), any())).thenReturn(CompletableFuture.completedFuture(3));
+
+        resetEveryoneAsPlayer();
+
+        mockedUtils.verify(() -> Utils.sendMessage(user, world, Constants.MESSAGES + "reset-everyone",
+                Constants.PARAMETER_NAME, "Test Challenge", Constants.PARAMETER_NUMBER, "3"));
+    }
+
+    @Test
+    void testExecuteEveryonePlayerIsToldOfFailure() {
+        when(chm.resetChallengeForEveryone(any(), any()))
+                .thenReturn(CompletableFuture.failedFuture(new IllegalStateException("no database")));
+
+        resetEveryoneAsPlayer();
+
+        verify(addon).logError(contains("no database"));
+        verify(user).sendMessage("general.errors.general");
+    }
+
+    @Test
+    void testExecuteEveryoneUnknownChallengeConsole() {
+        when(user.isPlayer()).thenReturn(false);
+        when(chm.getChallenge(anyString())).thenReturn(null);
+
+        assertFalse(rc.execute(user, "reset", List.of("*", "badchal")));
+        verify(addon).logError("Unknown challenge badchal");
         verify(chm, never()).resetChallengeForEveryone(any(), any());
     }
 
