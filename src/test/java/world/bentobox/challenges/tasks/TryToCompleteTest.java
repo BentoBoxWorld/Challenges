@@ -196,7 +196,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
         ChallengesAddon.CHALLENGES_WORLD_PROTECTION.setSetting(world, true);
         when(im.locationIsOnIsland(any(Player.class), any(Location.class))).thenReturn(false);
         assertFalse(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
-        verify(user).getTranslation(any(World.class), eq("challenges.messages.not-on-island"));
+        verify(user).getTranslation(any(World.class), eq("challenges.errors.not-on-island"));
     }
 
     @Test
@@ -237,7 +237,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
     void testCompleteChallengesAddonUserChallengeWorldStringStringNoRank() {
         when(island.isAllowed(any(), any())).thenReturn(false);
         assertFalse(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
-        verify(user).getTranslation(any(World.class), eq("challenges.messages.no-rank"));
+        verify(user).getTranslation(any(World.class), eq("challenges.errors.no-rank"));
     }
 
     @Test
