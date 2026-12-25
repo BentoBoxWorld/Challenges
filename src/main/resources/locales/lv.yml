@@ -24,8 +24,8 @@ challenges:
         description: 'Pabeidz uzdevumu priekš spēlētāja.'
         parameters: '<spēlētājs> <uzdevums>'
       reset:
-        description: 'Atjauno uzdevumu priekš spēlētāja. Ja "uzdevums" parametrs ir "all", tad tiks atjaunoti visi uzdevumi.'
-        parameters: '<spēlētājs> <uzdevums>'
+        description: 'Atjauno uzdevumu priekš spēlētāja. Ja "uzdevums" parametrs ir "all", tad tiks atjaunoti visi uzdevumi. Ja spēlētāja vietā norāda "*", viens uzdevums tiks atjaunots visiem spēlētājiem.'
+        parameters: '<spēlētājs|*> <uzdevums>'
       migrate:
         description: 'Migrē datus uz jaunāko formātu.'
         parameters: ''
@@ -1103,7 +1103,7 @@ challenges:
           # Message that will be added after environment-title-multiple.
           environment-list: "  <gray>- <yellow>[environment]"
           # Message that will replace [permissions] placeholder if there is just a single permission.
-          permission-single: "<red>Nepieciešama [permissions] atļauja"
+          permission-single: "<red>Nepieciešama [permission] atļauja"
           # Message that will replace [permissions] placeholder if there are multiple permissions.
           permissions-title: "<red>Nepieciešamās atļaujas: "
           # Message that will be added after permissions-title-multiple.
@@ -1113,6 +1113,7 @@ challenges:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1373,6 +1374,8 @@ challenges:
     already-completed: '<dark_green>Šis uzdevums jau bija izpildīts!'
     reset: '<dark_green>Tu atjaunoji uzdevumu [name] priekš [player]!'
     reset-all: '<dark_green>Visi spēlētāja [player] uzdevumi ir atjaunoti!'
+    reset-everyone: '<dark_green>Tu atjaunoji uzdevumu [name] visiem, kas to bija izpildījuši ([number])!'
+    reset-everyone-confirm: '<red>Uzdevums [name] tiks atjaunots visiem spēlētājiem, arī tiem, kas nav tiešsaistē. Šo darbību nevar atsaukt.'
     not-completed: '<dark_green>Šis uzdevums vēl nav izpildīts!'
     migrate-start: '<dark_green>Sāk migrēt papildinājuma datus.'
     migrate-end: '<dark_green>Papildinājuma dati ir migrēti.'
@@ -1399,14 +1402,14 @@ challenges:
     not-repeatable: '<red>Šis uzdevums nav atkārtojams!'
     wrong-environment: '<red>Tu neesi pareizajā vidē!'
     not-enough-items: '<red>Tev nav pietiekoši daudz [items], lai pabeigtu uzdevumu!'
-    not-close-enough: '<red>Tev tuvumā nav pietiekoši daudz nepieciešamie bloki vai radības.'
+    not-close-enough: '<red>Tev jāatrodas [number] bloku attālumā no visiem nepieciešamajiem priekšmetiem.'
     you-still-need: '<red>Tev vēl nepieciešams [amount] x [item] lietas'
     missing-addon: '<red>Nav iespējams izpildīt šo uzdevumu: trūkst nepieciešamais papildinājums vai plugins.'
     incorrect: '<red>Nav iespējams izpildīt uzdevumu. Prasības nav korektas.'
     not-enough-money: '<red>Tev ir nepieciešama [value] nauda kontā, lai izpildītu uzdevumu!'
     not-enough-experience: '<red>Tev ir nepieciešama [value] pieredze, lai izpildītu uzdevumu!'
     island-level: '<red>Tavai salai jāsasniedz [number] līmeni, lai izpildītu uzdevumu!'
-    no-load: '<red>Kļūda: Nevar ielādēt failu. [message]'
+    no-load: '<red>Kļūda: Nevar ielādēt failu [file]. [description]'
     load-error: '<red>Kļūda: Nevar ielādēt [value].'
     no-rank: "<red>Tavs ranks nav pietiekoši augsts, lai veiktu šo darbību."
     cannot-remove-items: '<red>Dažus priekšmetus neizdevās izņemt no tava inventāra!'

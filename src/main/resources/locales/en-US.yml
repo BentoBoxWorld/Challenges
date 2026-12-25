@@ -30,8 +30,8 @@ challenges:
                 description: "Completes a challenge for a player."
                 parameters: '<player> <challenge_id>'
             reset:
-                description: "Resets a challenge for a player. If \"challenge_id\" is set to \"all\", then all challenges will be reset."
-                parameters: '<player> <challenge_id>'
+                description: "Resets a challenge for a player. If \"challenge_id\" is set to \"all\", then all challenges will be reset. Use \"*\" as the player to reset one challenge for every player."
+                parameters: '<player|*> <challenge_id>'
             migrate:
                 description: "Migrates the current game world’s challenge data to the 0.8.0 storage format."
                 parameters: ''
@@ -425,7 +425,7 @@ challenges:
                     <gray>should ignore any metadata
                     <gray>assigned to them.
                 title: "<gray>Items: "
-                list: " <dark_gray>- [number] x [item]"
+                list: " <dark_gray>- [item]"
                 none: "<gray>No items have been added."
             remove_ignored_meta:
                 name: "<white><bold>Remove Ignore Metadata"
@@ -588,7 +588,7 @@ challenges:
                 name: "<white><bold>Reward Experience"
                 description: |-
                     <gray>Allows you to change the reward
-                    & experience for the player.
+                    <gray>experience for the player.
                 value: "<gray>Reward experience: <yellow>[number]"
             repeat_reward_experience:
                 name: "<white><bold>Repeat Reward Experience"
@@ -701,7 +701,7 @@ challenges:
                 name: "<white><bold>Reset On New"
                 description: |-
                     <gray>Toggle whether challenges should
-                    & be reset when a user leaves
+                    <gray>be reset when a user leaves
                     <gray>their island or creates a new one.
                 enabled: "<dark_green>Enabled"
                 disabled: "<red>Disabled"
@@ -784,7 +784,7 @@ challenges:
                 name: "<white><bold>Title Showtime"
                 description: |-
                     <gray>Number of ticks the title will 
-                    & be displayed to the player.
+                    <gray>be displayed to the player.
                 value: "<gray>Current value: <yellow>[number]"
             active_world_list:
                 name: "<white><bold>Show Only Active World"
@@ -1303,6 +1303,8 @@ challenges:
         already-completed: "<dark_green>This challenge has already been completed!"
         reset: "<dark_green>You have reset the challenge [name] for [player]!"
         reset-all: "<dark_green>All challenges for [player] have been reset!"
+        reset-everyone: "<dark_green>You have reset the challenge [name] for everyone who completed it ([number])!"
+        reset-everyone-confirm: "<red>This resets the challenge [name] for every player, including those who are offline. It cannot be undone."
         not-completed: "<dark_green>This challenge has not been completed yet!"
         migrate-start: "<dark_green>Starting migration of challenges add-on data."
         migrate-end: "<dark_green>Challenges add-on data has been updated to the new format."
@@ -1338,7 +1340,7 @@ challenges:
         not-enough-money: "<red>You must have [value] in your account to complete the challenge."
         not-enough-experience: "<red>You must have [value] EXP to complete this challenge."
         island-level: "<red>Your island must be at least level [number] to complete this challenge!"
-        no-load: "<red>Error: Could not load [file]. Error: [message]."
+        no-load: "<red>Error: Could not load [file]. Error: [description]."
         load-error: "<red>Error: Cannot load [value]."
         import-failed: "<red>Could not import challenges: [message]. Check the server console for details."
         no-rank: "<red>You do not have a high enough rank to do that."

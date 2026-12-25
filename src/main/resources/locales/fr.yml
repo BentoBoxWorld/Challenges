@@ -18,8 +18,8 @@ challenges:
         description: "Termine un défi pour un joueur."
         parameters: "<joueur> <id_du_défi>"
       reset:
-        description: "Réinitialise un défi pour un joueur. Si « challenge_id » vaut « all », tous les défis sont réinitialisés."
-        parameters: "<joueur> <id_du_défi>"
+        description: "Réinitialise un défi pour un joueur. Si « challenge_id » vaut « all », tous les défis sont réinitialisés. Utilise « * » comme joueur pour réinitialiser un défi pour tous les joueurs."
+        parameters: "<joueur|*> <id_du_défi>"
       migrate:
         description: "Migre les données des défis du monde actuel vers le format de stockage 0.8.0."
         parameters: ''
@@ -309,7 +309,7 @@ challenges:
           <gray>les métadonnées sont
           <gray>ignorées.
         title: "<gray>Objets : "
-        list: " <dark_gray>- [number] x [item]"
+        list: " <dark_gray>- [item]"
         none: "<gray>Aucun objet ajouté."
       remove_ignored_meta:
         name: "<white><bold>Ne plus ignorer les métadonnées"
@@ -1194,6 +1194,8 @@ challenges:
     already-completed: "<dark_green>Ce défi est déjà terminé !"
     reset: "<dark_green>Tu as réinitialisé le défi [name] pour [player] !"
     reset-all: "<dark_green>Tous les défis de [player] ont été réinitialisés !"
+    reset-everyone: "<dark_green>Tu as réinitialisé le défi [name] pour tous ceux qui l'avaient terminé ([number]) !"
+    reset-everyone-confirm: "<red>Le défi [name] va être réinitialisé pour tous les joueurs, y compris ceux qui sont hors ligne. Cette action est irréversible."
     not-completed: "<dark_green>Ce défi n'est pas encore terminé !"
     migrate-start: "<dark_green>Début de la migration des données de l'addon Challenges."
     migrate-end: "<dark_green>Les données de l'addon Challenges ont été mises au nouveau format."
@@ -1228,7 +1230,7 @@ challenges:
     not-enough-money: "<red>Tu dois avoir [value] sur ton compte pour terminer ce défi."
     not-enough-experience: "<red>Tu dois avoir [value] d'XP pour terminer ce défi."
     island-level: "<red>Ton île doit être au moins niveau [number] pour terminer ce défi !"
-    no-load: "<red>Erreur : impossible de charger [file]. Erreur : [message]."
+    no-load: "<red>Erreur : impossible de charger [file]. Erreur : [description]."
     load-error: "<red>Erreur : impossible de charger [value]."
     no-rank: "<red>Ton rang n'est pas assez élevé pour faire ça."
     cannot-remove-items: "<red>Certains objets ne peuvent pas être retirés de ton inventaire !"

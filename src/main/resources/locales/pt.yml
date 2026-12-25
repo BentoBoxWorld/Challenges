@@ -20,8 +20,8 @@ challenges:
         description: Complete um desafio para um jogador.
         parameters: "<player> <challenge_id>"
       reset:
-        description: Redefina um desafio para um jogador. Se "challenge_id" estiver definido como "all", todos os desafios serão redefinidos.
-        parameters: "<player> <challenge_id>"
+        description: Redefina um desafio para um jogador. Se "challenge_id" estiver definido como "all", todos os desafios serão redefinidos. Use "*" como jogador para redefinir um desafio para todos os jogadores.
+        parameters: "<player|*> <challenge_id>"
       migrate:
         description: Migre os dados atuais dos desafios do mundo do jogo para o formato de armazenamento 0.8.0.
         parameters: ''
@@ -38,7 +38,7 @@ challenges:
       gamemode-gui: "<black><bold>Seleccionar GameMode"
       multiple-gui: "<black><bold>Quantas vezes?"
       admin-gui: "<black><bold>Menu Admin de Desafios"
-      edit-challenge: "<black><bold>Editar [desafio]"
+      edit-challenge: "<black><bold>Editar [challenge]"
       edit-level: "<black><bold>Editar [level]"
       settings: "<black><bold>Configurações"
       choose-challenge: "<black><bold>Escolher Desafio"
@@ -311,7 +311,7 @@ challenges:
           <gray>itens para isso
           <gray>desafio para ser completado.
         title: "<gray>Itens:"
-        list: " <dark_gray>- [número] x [item]"
+        list: " <dark_gray>- [number] x [item]"
         none: "<gray>Os itens não são adicionados."
       add_ignored_meta:
         name: "<white><bold>Adicionar Ignorar Metadados"
@@ -321,7 +321,7 @@ challenges:
           <gray>quaisquer metadados que
           <gray>é atribuído a eles.
         title: "<gray>Itens:"
-        list: " <dark_gray>- [number] x [item]"
+        list: " <dark_gray>- [item]"
         none: "<gray>Os itens não são adicionados."
       remove_ignored_meta:
         name: "<white><bold>Remover Ignorar Metadados"
@@ -685,7 +685,7 @@ challenges:
         disabled: "<red>Sem limpar o cache"
       player:
         name: "<white><bold>[name]"
-        description: "<gray>Proprietário da Ilha: [proprietário]"
+        description: "<gray>Proprietário da Ilha: [owner]"
         members: "<gray>Membros da Ilha:"
         member: "<dark_gray>- [name]"
         no-island: |-
@@ -1015,7 +1015,7 @@ challenges:
         status:
           completed: "<dark_green><bold>Concluído"
           completed-times: "<dark_green>Concluído <gray><bold>[number] <reset><dark_green>vezes(-s)"
-          completed-times-of: "<dark_green>Concluído <gray><bold>[number] <reset><dark_green>de <gray><bold>[máx.] <reset><dark_green> vezes"
+          completed-times-of: "<dark_green>Concluído <gray><bold>[number] <reset><dark_green>de <gray><bold>[max] <reset><dark_green> vezes"
           completed-times-reached: "<dark_green><bold>Completou todos <gray>[max] <dark_green>vezes"
         cooldown:
           lore: |-
@@ -1025,7 +1025,7 @@ challenges:
           wait-time: "<red><bold>Disponível após: <reset><red>[time]"
           in-days: "[number] d"
           in-hours: "[number] h"
-          in-minutes: "[número] min"
+          in-minutes: "[number] min"
           in-seconds: "[number] s"
         requirements:
           lore: |-
@@ -1035,13 +1035,14 @@ challenges:
           environment-single: "<gray>Limitado a [environment]"
           environment-title: "<gray>Limitado a:"
           environment-list: "  <gray>- <yellow>[environment]"
-          permission-single: "<red>Requer permissão [permissions]"
+          permission-single: "<red>Requer permissão [permission]"
           permissions-title: "<red>Requer permissões:"
           permissions-list: "  <red>- [permission]"
           island:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1058,7 +1059,7 @@ challenges:
             biome-value: "  <gray>- <yellow>[biome]"
           inventory:
             lore: |-
-              [Items]
+              [items]
               [warning]
             item-title: "<gray><bold>Itens Necessários:"
             item-value: "  <gray>- <yellow>[item]"
@@ -1088,7 +1089,7 @@ challenges:
           lore: |-
             <gray><bold>Recompensas:
             [text]
-            [Items]
+            [items]
             [experience]
             [money]
             [commands]
@@ -1114,7 +1115,7 @@ challenges:
             <gray><bold>[max] <reset><dark_green>desafios.
           locked: "<red><bold>Bloqueado"
           missing-challenges: |-
-            <gray>[número] mais desafios devem ser
+            <gray>[number] mais desafios devem ser
             <gray>concluído para desbloquear este nível.
         waiver: |-
           <gray><bold>[number] desafio(-s) <reset><gray>pode ser
@@ -1123,7 +1124,7 @@ challenges:
           lore: |-
             <gray><bold>Recompensas:
             [text]
-            [Items]
+            [items]
             [experience]
             [money]
             [commands]
@@ -1199,18 +1200,20 @@ challenges:
     already-completed: "<dark_green>Este desafio já foi concluído!"
     reset: "<dark_green>Você redefiniu o desafio [name] para [player]!"
     reset-all: "<dark_green>Todos os desafios do [player] foram reiniciados!"
+    reset-everyone: "<dark_green>Você redefiniu o desafio [name] para todos que o haviam concluído ([number])!"
+    reset-everyone-confirm: "<red>Isto redefine o desafio [name] para todos os jogadores, incluindo os que estão offline. Não é possível desfazer."
     not-completed: "<dark_green>Este desafio ainda não foi concluído!"
     migrate-start: "<dark_green>Iniciar a migração de dados de complemento de desafios."
     migrate-end: "<dark_green>Desafios dados do addon atualizados para o novo formato."
     migrate-not: "<dark_green>Todos os dados são válidos."
     start-downloading: "<dark_purple>Iniciando o download e a importação da Biblioteca de Desafios."
     you-completed-challenge: "<dark_green>Você completou [value] o desafio<dark_green>!"
-    you-repeated-challenge: "& Você repetiu o desafio [value]<dark_green>!"
+    you-repeated-challenge: "<dark_green>Você repetiu o desafio [value]<dark_green>!"
     you-repeated-challenge-multiple: |-
       <dark_green>Você repetiu o [value]
       <dark_green>desafio [count] vezes!
     no-reward-this-time: "<gray>A sorte não estava do seu lado — sem recompensa desta vez!"
-    you-completed-level: "<dark_green>Você completou o nível [valor] <reset><dark_green>!"
+    you-completed-level: "<dark_green>Você completou o nível [value] <reset><dark_green>!"
     name-has-completed-challenge: "<dark_purple>[name] completou [value] o desafio<dark_purple>!"
     name-has-completed-level: "<dark_purple>[name] completou o nível [value]<dark_purple>!"
     load-skipping: '"[value]" já existe - pulando'
@@ -1235,7 +1238,7 @@ challenges:
     not-enough-money: "<red>É necessário ter [value] em sua conta para completar o desafio."
     not-enough-experience: "<red>É necessário ter [value] EXP para completar este desafio."
     island-level: "<red>Sua ilha deve estar no nível [number] ou superior para completar este desafio!"
-    no-load: "<red>Erro: Não foi possível carregar [file]. [message]"
+    no-load: "<red>Erro: Não foi possível carregar [file]. [description]"
     load-error: "<red>Erro: Não é possível carregar [value]."
     no-rank: "<red>Você não tem uma classificação alta o suficiente para fazer isso."
     cannot-remove-items: "<red>Alguns itens não podem ser removidos do seu inventário!"

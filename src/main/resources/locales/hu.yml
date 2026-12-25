@@ -18,8 +18,8 @@ challenges:
         description: Teljesíts egy kihívást egy játékos számára.
         parameters: "<player> <challenge_id>"
       reset:
-        description: Állítsa vissza a kihívást egy játékos számára. Ha a "challenge_id" értéke "all", akkor az összes kihívást visszaállítja.
-        parameters: "<player> <challenge_id>"
+        description: Állítsa vissza a kihívást egy játékos számára. Ha a "challenge_id" értéke "all", akkor az összes kihívást visszaállítja. Ha a játékos helyére "*" kerül, egy kihívást minden játékosnál visszaállít.
+        parameters: "<player|*> <challenge_id>"
       migrate:
         description: A jelenlegi játékvilág migrálása 0.8.0 tárolási formátumba próbálja ki az adatokat.
         parameters: ''
@@ -263,7 +263,7 @@ challenges:
           <gray>entitás ehhez
           <gray>kihívás teljesíthető.
         title: "<gray>entitás:"
-        list: " <dark_gray>- [number] x [block]"
+        list: " <dark_gray>- [number] x [entity]"
         none: "<gray>Entitások nincsenek hozzáadva."
       remove_blocks:
         name: "<white><bold>Blokkok eltávolítása"
@@ -309,7 +309,7 @@ challenges:
           <gray>elem ehhez
           <gray>kihívás teljesíthető.
         title: "<gray>elem:"
-        list: " <dark_gray>- [item]"
+        list: " <dark_gray>- [number] x [item]"
         none: "<gray>Elemek nincsenek hozzáadva."
       add_ignored_meta:
         name: "<white><bold>Metaadatok figyelmen kívül hagyása"
@@ -409,7 +409,7 @@ challenges:
         description: |-
           <gray>Lehetővé teszi a
           <gray>statisztikai cél entitást.
-        value: "<gray>Jelenlegi entitás: <yellow>[block]"
+        value: "<gray>Jelenlegi entitás: <yellow>[entity]"
       reward_text:
         name: "<white><bold>Jutalomszöveg"
         description: |-
@@ -430,7 +430,7 @@ challenges:
           <gray>Lehetővé teszi a jutalom megváltoztatását
           <gray>elem.
         title: "<gray>elem:"
-        list: " <dark_gray>- [item]"
+        list: " <dark_gray>- [number] x [item]"
         none: "<gray>Elemek nincsenek hozzáadva."
       repeat_reward_items:
         name: "<white><bold>Ismételje meg a jutalom tételeit"
@@ -439,7 +439,7 @@ challenges:
           <gray>jutalom elemet ezért
           <gray>kihívás.
         title: "<gray>elem:"
-        list: " <dark_gray>- [item]"
+        list: " <dark_gray>- [number] x [item]"
         none: "<gray>Elemek nincsenek hozzáadva."
       reward_experience:
         name: "<white><bold>Jutalomélmény"
@@ -733,9 +733,9 @@ challenges:
           <gray>kiválasztott entitás
           <gray>a listákból.
         title: "<gray>kiválasztott entitás:"
-        entity: "<dark_gray>- [block]"
+        entity: "<dark_gray>- [entity]"
       entity:
-        name: "<white><bold>[block]"
+        name: "<white><bold>[entity]"
         description: "<gray>Entitás azonosító: [id]"
         selected: "<dark_green>Kiválasztva"
       inventory_type:
@@ -776,7 +776,7 @@ challenges:
           <gray>Visszaadja a kijelölt elemeket
           <gray>és megnyitja az előző GUI -t.
         title: "<gray>kiválasztva:"
-        element: "<dark_gray>- [item]"
+        element: "<dark_gray>- [element]"
       statistic_element:
         name: "<white><bold>[statistic]"
         description: "[description]"
@@ -1033,13 +1033,14 @@ challenges:
           environment-single: "<gray>Korlátozott: [environment]"
           environment-title: "<gray>Korlátozott:"
           environment-list: "  <gray>- <yellow>[environment]"
-          permission-single: "<red>[permissions] engedély szükséges"
+          permission-single: "<red>[permission] engedély szükséges"
           permissions-title: "<red>Engedélyek szükségesek:"
           permissions-list: "  <red>- [permission]"
           island:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1047,8 +1048,8 @@ challenges:
             block-value: "  <gray>- <yellow>[material]"
             blocks-value: "  <gray>- <yellow>[number] x [material]"
             entities-title: "<gray><bold>Kötelező entitások:"
-            entity-value: "  <gray>- <yellow>[block]"
-            entities-value: "  <gray>- <yellow>[number] x [block]"
+            entity-value: "  <gray>- <yellow>[entity]"
+            entities-value: "  <gray>- <yellow>[number] x [entity]"
             search-radius: "<gray>Legfeljebb <yellow>[number] <gray>méternél"
             warning-block: "<yellow>Blokkok <red>eltávolításra kerülnek"
             warning-entity: "<yellow>Az entitások eltávolításra kerülnek"
@@ -1155,9 +1156,9 @@ challenges:
     all-data-removed: "<green>A [gamemode] összes kiegészítő adata törlődik az adatbázisból."
     confirm-all-data-deletion: "<yellow>Kérjük, erősítse meg, hogy törölni szeretné a [gamemode] addon adatait."
     write-name: "<yellow>Kérjük, írjon nevet a chatbe."
-    new-object-created: "&Új objektum jön létre a [gamemode] számára."
+    new-object-created: "<green>Új objektum jön létre a [gamemode] számára."
     object-already-exists: "<red>Az objektum <gray>[id] <red>már létezik. Válasszon másik nevet."
-    invalid-challenge: "<red>Challenge [gamemode] érvénytelen adatokat tartalmaz. Nem telepíthető!"
+    invalid-challenge: "<red>Challenge [challenge] érvénytelen adatokat tartalmaz. Nem telepíthető!"
     name-changed: "<green>siker, a név frissült."
     write-description: "<yellow>Kérjük, írjon be egy új leírást a chat -be, és a befejezéshez 'kilép' egy sorban."
     description-changed: "<green>siker, a leírás frissült."
@@ -1171,7 +1172,7 @@ challenges:
     reward-commands-changed: "<green>siker, a jutalmazási parancsok frissültek."
     write-repeat-reward-commands: "<yellow>Kérjük, írjon be egy új ismétlési jutalmazási parancsot a csevegés minden sorába, és a befejezéshez 'kilép' egy soron."
     repeat-reward-commands-changed: "<green>siker, az ismétlődő jutalmazási parancsok frissültek."
-    challenge-removed: "<green>[gamemode] a [gamemode] számára eltávolításra kerül az adatbázisból."
+    challenge-removed: "<green>[challenge] a [gamemode] számára eltávolításra kerül az adatbázisból."
     confirm-challenge-deletion: "<yellow>Kérjük, erősítse meg, hogy el szeretné távolítani a [gamemode] [challenge] az adatbázisból."
     level-removed: "<green>[gamemode] szint [level] eltávolításra kerül az adatbázisból."
     confirm-level-deletion: "<yellow>Kérjük, erősítse meg, hogy el szeretné távolítani a [gamemode] [level] szintjét az adatbázisból."
@@ -1197,6 +1198,8 @@ challenges:
     already-completed: "<dark_green>Ez a kihívás már befejeződött!"
     reset: "<dark_green>Visszaállítja a [player] kihívását [name]!"
     reset-all: "<dark_green>Minden [player] kihívás visszaállt!"
+    reset-everyone: "<dark_green>Visszaállítottad a(z) [name] kihívást mindenkinek, aki teljesítette ([number])!"
+    reset-everyone-confirm: "<red>Ez minden játékosnál visszaállítja a(z) [name] kihívást, az offline játékosoknál is. A művelet nem vonható vissza."
     not-completed: "<dark_green>Ez a kihívás még nem fejeződött be!"
     migrate-start: "<dark_green>Kezdje el a kihívások bővítési adatainak áttelepítését."
     migrate-end: "<dark_green>Challenges addon adatok új formátumba frissítve."
@@ -1223,7 +1226,7 @@ challenges:
     challenge-level-not-available: "<red>Még nem oldotta fel a kihívás teljesítéséhez szükséges szintet."
     not-repeatable: "<red>Ez a kihívás nem ismételhető!"
     wrong-environment: "<red>Rossz környezetben van!"
-    not-enough-items: "<red>Nincs elég [item] a kihívás teljesítéséhez!"
+    not-enough-items: "<red>Nincs elég [items] a kihívás teljesítéséhez!"
     not-close-enough: "<red>Az összes szükséges tétel [number] mondatán belül kell állnia."
     you-still-need: "<red>Továbbra is szüksége van [amount] x [item]"
     missing-addon: "<red>Nem lehet teljesíteni a kihívást: Hiányzik a szükséges kiegészítő vagy bővítmény."
@@ -1231,7 +1234,7 @@ challenges:
     not-enough-money: "<red>A kihívás teljesítéséhez fiókjában [value] szükséges."
     not-enough-experience: "<red>A kihívás teljesítéséhez [value] EXP szükséges."
     island-level: "<red>A szigetnek [number] szintnek vagy magasabbnak kell lennie a kihívás teljesítéséhez!"
-    no-load: "<red>Hiba: Nem sikerült betölteni a fájlt. [message]"
+    no-load: "<red>Hiba: Nem sikerült betölteni a(z) [file] fájlt. [description]"
     load-error: "<red>Hiba: Nem lehet betölteni az [value] értéket."
     no-rank: "<red>Nincs elég magas rangod ahhoz."
     cannot-remove-items: "<red>Néhány elem nem távolítható el a készletből!"
@@ -1240,7 +1243,7 @@ challenges:
     missing-arguments: "<red>A parancsból hiányoznak az argumentumok."
     no-multiple-permission: "<red>Nincs engedélye arra, hogy ezt a kihívást egyszerre többször teljesítse."
     invalid-level: "<red>A [level] szint érvénytelen adatokat tartalmaz. Nem töltődik be az adatbázisból!"
-    invalid-challenge: "<red>Challenge [gamemode] érvénytelen adatokat tartalmaz. Nem töltődik be az adatbázisból!"
+    invalid-challenge: "<red>Challenge [challenge] érvénytelen adatokat tartalmaz. Nem töltődik be az adatbázisból!"
     no-library-entries: "<red>Nem találhatók könyvtári bejegyzések. Nincs mit mutatni."
     not-hooked: "<red>Challenges Az Addon nem talált GameMode módot."
     timeout: "<red>Ehhez a kihíváshoz várni kell [timeout] a befejezések között. Meg kell várnia [wait-time], amíg újra befejezi."

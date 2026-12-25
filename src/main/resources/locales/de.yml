@@ -20,8 +20,8 @@ challenges:
         description: Eine Herausforderung für einen Spieler abschließen.
         parameters: "<player> <challenge_id>"
       reset:
-        description: Eine Herausforderung für einen Spieler zurücksetzen. Wenn "challenge_id" auf "all" gesetzt ist, werden alle Herausforderungen zurückgesetzt.
-        parameters: "<player> <challenge_id>"
+        description: Eine Herausforderung für einen Spieler zurücksetzen. Wenn "challenge_id" auf "all" gesetzt ist, werden alle Herausforderungen zurückgesetzt. Mit "*" als Spieler wird eine Herausforderung für alle Spieler zurückgesetzt.
+        parameters: "<player|*> <challenge_id>"
       migrate:
         description: Migrieren der aktuellen Spielwelt Herausforderungen Daten auf 0.8.0 Speicherformat.
         parameters: ''
@@ -79,7 +79,7 @@ challenges:
         description: "<gray>Zur Seite <yellow>[number] <gray>wechseln"
       reduce:
         name: "<white><bold>Verringern"
-        description: "<gray>verringern um <yellow>[Zahl]"
+        description: "<gray>verringern um <yellow>[number]"
       increase:
         name: "<white><bold>Erhöhen"
         description: "<gray>Erhöhen um <yellow>[number]"
@@ -310,7 +310,7 @@ challenges:
           <gray>aller Metadaten, die
           <gray>ihnen zugewiesen sind.
         title: "<gray>Items: "
-        list: " <dark_gray>- [number] x [item]"
+        list: " <dark_gray>- [item]"
         none: "<gray>Items werden nicht hinzugefügt."
       remove_ignored_meta:
         name: "<white><bold>Entfernen Metadaten ignorieren"
@@ -1031,6 +1031,7 @@ challenges:
             lore: |-
               [blocks]
               [entities]
+              [biomes]
               [search-radius]
               [warning-block]
               [warning-entity]
@@ -1160,7 +1161,7 @@ challenges:
     reward-commands-changed: "<green>Erfolg, die Belohnungsbefehle wurden aktualisiert."
     write-repeat-reward-commands: "<yellow>Geben Sie bitte pro Zeile im Chat einen neuen Befehl zur Wiederholung der Belohnung ein und klicken Sie zum Beenden auf „Beenden“ in einer eigenen Zeile."
     repeat-reward-commands-changed: "<green>Erfolg, die Wiederholungsbelohnungsbefehle wurden aktualisiert."
-    challenge-removed: "<green>Herausforderungen [challende] für [gamemode] wird aus der Datenbank entfernt."
+    challenge-removed: "<green>Herausforderungen [challenge] für [gamemode] wird aus der Datenbank entfernt."
     confirm-challenge-deletion: "<yellow>Bitte bestätigen Sie, dass Sie [challenge] für [gamemode] aus der Datenbank entfernen möchten."
     level-removed: "<green>Level [level] für [gamemode] wird aus der Datenbank entfernt."
     confirm-level-deletion: "<yellow>Bitte bestätigen Sie, dass Sie [level] für [gamemode] aus der Datenbank entfernen möchten."
@@ -1186,6 +1187,8 @@ challenges:
     already-completed: "<dark_green>Diese Herausforderung wurde bereits abgeschlossen!"
     reset: "<dark_green>Sie haben die Herausforderung [name] für [player] zurückgesetzt!"
     reset-all: "<dark_green>Alle [player]-Herausforderungen wurden zurückgesetzt!"
+    reset-everyone: "<dark_green>Sie haben die Herausforderung [name] für alle zurückgesetzt, die sie abgeschlossen hatten ([number])!"
+    reset-everyone-confirm: "<red>Dadurch wird die Herausforderung [name] für alle Spieler zurückgesetzt, auch für Spieler, die offline sind. Dies kann nicht rückgängig gemacht werden."
     not-completed: "<dark_green>Diese Herausforderung ist noch nicht abgeschlossen!"
     migrate-start: "<dark_green>Starten Sie die Migration von Challenges-Addon-Daten."
     migrate-end: "<dark_green>Challenges-Addon-Daten auf neues Format aktualisiert."
@@ -1220,7 +1223,7 @@ challenges:
     not-enough-money: "<red>Es ist notwendig, [value] auf deinem Konto zu haben, um die Herausforderung abzuschließen."
     not-enough-experience: "<red>Es ist notwendig [value] EXP zu haben, um diese Herausforderung abzuschließen."
     island-level: "<red>Deine Insel muss mindestens Level [number] oder höher sein, um diese Herausforderung abzuschließen!"
-    no-load: "<red>Fehler: Die challenges.yml konnte nicht geladen werden.[message]"
+    no-load: "<red>Fehler: Die Datei [file] konnte nicht geladen werden. [description]"
     load-error: "<red>Fehler: [value] kann nicht geladen werden."
     no-rank: "<red>Du hast keinen Rang, der hoch genug ist, um das zu tun."
     cannot-remove-items: "<red>Einige Items können nicht aus deinem Inventar entfernt werden!"
@@ -1228,8 +1231,8 @@ challenges:
     no-challenges-admin: "<red>Die Herausforderungen sind in dieser Welt noch nicht implementiert! Verwende <dark_purple>/[command] <red>um sie hinzuzufügen!"
     missing-arguments: "<red>Dem Befehl fehlen Argumente."
     no-multiple-permission: "<red>Du hast keine Berechtigung, diese Herausforderung mehrmals hintereinander auszuführen."
-    invalid-level: "& c Level [Level] enthält ungültige Daten. Es wird nicht aus der Datenbank geladen!"
-    invalid-challenge: "& c Challenge [Challenge] enthält ungültige Daten. Sie wird nicht aus der Datenbank geladen!"
+    invalid-level: "<red>Level [level] enthält ungültige Daten. Es wird nicht aus der Datenbank geladen!"
+    invalid-challenge: "<red>Challenge [challenge] enthält ungültige Daten. Sie wird nicht aus der Datenbank geladen!"
     no-library-entries: "<red>Es können keine Bibliothekseinträge gefunden werden. Nichts zu zeigen."
     not-hooked: "<red>Challenges Addon konnte keinen GameMode finden."
     timeout: "<red>Diese Abfrage erfordert eine Wartezeit von [timeout] zwischen den Vervollständigungen. Sie müssen [wait-time] warten, bis Sie es erneut abschließen."
