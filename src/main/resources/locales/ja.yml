@@ -15,8 +15,8 @@ challenges:
         parameters: ''
         description: メイン管理コマンド。 GUIを開きます。
       reload:
-        description: データベースからチャレンジをリロードする|パラメータハードは、アドオンがデータベースへの接続をリセットすることを意味します。
-        parameters: '[hard]'
+        description: "データベースからチャレンジをリロードする"
+        parameters: ""
       show:
         description: この方法は、世界に存在するすべての課題をチャットで出力します。
         parameters: ''
@@ -28,7 +28,7 @@ challenges:
           このコマンドを使用すると、GUIなしでプレーヤーのチャレンジをリセットできます。
           「challenge_id」が「all」に設定されている場合、すべてのチャレンジがリセットされます。
           プレイヤーに「*」を指定すると、1つのチャレンジを全プレイヤー分リセットします。
-        parameters: <player|*> <Challenge_id>
+        parameters: "<player|*> <challenge_id>"
       migrate:
         description: この方法では、現在のゲームモードの世界を参照するチャレンジデータを新しい0.8.0ストレージ形式に移行できます。
         parameters: ''
@@ -41,805 +41,805 @@ challenges:
         parameters: <challenge_id> [カウント]
   gui:
     titles:
-      player-gui: チャレンジメニュー
-      gamemode-gui: ゲームモードを選択します
-      multiple-gui: 何回？
-      admin-gui: 課題管理メニュー
-      edit-challenge: 編集[challenge]
-      edit-level: 編集[level]
-      settings: 設定
-      choose-challenge: チャレンジを選択してください
-      choose-level: レベルを選択します
-      choose-player: プレーヤーを選択します
-      library: 図書館
-      manage-blocks: ブロックを管理します
-      manage-block-groups: ブロックグループを管理します
-      manage-entity-groups: エンティティグループを管理します
-      manage-entities: エンティティを管理します
-      manage-statistics: 統計を管理します
-      manage-advancements: 進歩を管理します
-      advancement-selector: 進歩セレクター
-      type-selector: チャレンジタイプセレクター
-      item-selector: アイテムセレクター
-      block-selector: ブロックセレクター
-      entity-selector: エンティティセレクター
-      challenge-selector: チャレンジセレクター
-      statistic-selector: 統計セレクター
-      environment-selector: 環境セレクター
-      biome-selector: "バイオームセレクター"
+      player-gui: "<black><bold>チャレンジメニュー"
+      gamemode-gui: "<black><bold>ゲームモードを選択します"
+      multiple-gui: "<black><bold>何回？"
+      admin-gui: "<black><bold>課題管理メニュー"
+      edit-challenge: "<black><bold>編集[challenge]"
+      edit-level: "<black><bold>編集[level]"
+      settings: "<black><bold>設定"
+      choose-challenge: "<black><bold>チャレンジを選択してください"
+      choose-level: "<black><bold>レベルを選択します"
+      choose-player: "<black><bold>プレーヤーを選択します"
+      library: "<black><bold>図書館"
+      manage-blocks: "<black><bold>ブロックを管理します"
+      manage-block-groups: "<black><bold>ブロックグループを管理します"
+      manage-entity-groups: "<black><bold>エンティティグループを管理します"
+      manage-entities: "<black><bold>エンティティを管理します"
+      manage-statistics: "<black><bold>統計を管理します"
+      manage-advancements: "<black><bold>進歩を管理します"
+      advancement-selector: "<black><bold>進歩セレクター"
+      type-selector: "<black><bold>チャレンジタイプセレクター"
+      item-selector: "<black><bold>アイテムセレクター"
+      block-selector: "<black><bold>ブロックセレクター"
+      entity-selector: "<black><bold>エンティティセレクター"
+      challenge-selector: "<black><bold>チャレンジセレクター"
+      statistic-selector: "<black><bold>統計セレクター"
+      environment-selector: "<black><bold>環境セレクター"
+      biome-selector: "<black><bold>バイオームセレクター"
     buttons:
       free-challenges:
-        name: 無料の課題
+        name: "<white><bold>無料の課題"
         description: |-
           <gray>無料の課題
           <gray>のリストを表示します
       return:
-        name: 戻る
+        name: "<white><bold>戻る"
         description: |-
           <gray>前のメニューに戻ります
           <gray>またはGUIを終了します
       previous:
-        name: 前のページ
-        description: ページに切り替えます[number]
+        name: "<white><bold>前のページ"
+        description: "<yellow>[number]<gray>ページに切り替えます"
       next:
-        name: 次のページ
-        description: ページに切り替えます[number]
+        name: "<white><bold>次のページ"
+        description: "<yellow>[number]<gray>ページに切り替えます"
       reduce:
-        name: 減らす
-        description: '[number]で減少する'
+        name: "<white><bold>減らす"
+        description: "<yellow>[number]<gray>減らす"
       increase:
-        name: 増加
-        description: '[number]増加'
+        name: "<white><bold>増加"
+        description: "<yellow>[number]<gray>増やす"
       accept:
-        name: 完了
+        name: "<white><bold>完了"
         description: |-
-          完全なチャレンジ[number]
-          時間
+          <gray>チャレンジを<yellow>[number]
+          <gray>回完了します
       quit:
-        name: やめる
-        description: GUIを終了します。
+        name: "<white><bold>やめる"
+        description: "<gray>GUIを終了します。"
       complete_user_challenges:
-        name: 完全なユーザーチャレンジ（-s）
+        name: "<white><bold>完全なユーザーチャレンジ（-s）"
         description: |-
-          ユーザーを選択できます
-          彼らのための完全な課題。
+          <gray>ユーザーを選択できます
+          <gray>彼らのための完全な課題。
       reset_user_challenges:
-        name: ユーザーの課題をリセットします
+        name: "<white><bold>ユーザーの課題をリセットします"
         description: |-
-          ユーザーを選択できます
-          課題をリセットします。
+          <gray>ユーザーを選択できます
+          <gray>課題をリセットします。
       add_challenge:
-        name: チャレンジを作成します
+        name: "<white><bold>チャレンジを作成します"
         description: |-
-          のプロセスを開始します
-          新しい課題を作成します。
+          <gray>のプロセスを開始します
+          <gray>新しい課題を作成します。
       add_level:
-        name: レベルを作成します
+        name: "<white><bold>レベルを作成します"
         description: |-
-          のプロセスを開始します
-          新しいレベルを作成します。
+          <gray>のプロセスを開始します
+          <gray>新しいレベルを作成します。
       edit_challenge:
-        name: チャレンジを編集します
+        name: "<white><bold>チャレンジを編集します"
         description: |-
-          選択して編集できます
-          挑戦。
+          <gray>選択して編集できます
+          <gray>挑戦。
       edit_level:
-        name: 編集レベル
+        name: "<white><bold>編集レベル"
         description: |-
-          選択して編集できます
-          レベル。
+          <gray>選択して編集できます
+          <gray>レベル。
       delete_challenge:
-        name: チャレンジを削除します
+        name: "<white><bold>チャレンジを削除します"
         description: |-
-          選択して削除できます
-          挑戦。
+          <gray>選択して削除できます
+          <gray>挑戦。
       delete_level:
-        name: レベルを削除します
+        name: "<white><bold>レベルを削除します"
         description: |-
-          選択して削除できます
-          レベル。
+          <gray>選択して削除できます
+          <gray>レベル。
       edit_settings:
-        name: 設定
+        name: "<white><bold>設定"
         description: |-
-          表示して編集できます
-          アドオン設定。
+          <gray>表示して編集できます
+          <gray>アドオン設定。
       complete_wipe:
-        name: 完全なワイプ
+        name: "<white><bold>完全なワイプ"
         description: |-
-          課題を完全にクリアします
-          を含むアドオンデータベース
-          ユーザーデータ。
+          <gray>課題を完全にクリアします
+          <gray>を含むアドオンデータベース
+          <gray>ユーザーデータ。
       challenge_wipe:
-        name: チャレンジワイプ
+        name: "<white><bold>チャレンジワイプ"
         description: |-
-          課題を完全にクリアします
-          データベースからのレベル。
+          <gray>課題を完全にクリアします
+          <gray>データベースからのレベル。
       user_wipe:
-        name: ユーザーワイプ
+        name: "<white><bold>ユーザーワイプ"
         description: |-
-          ユーザーを完全にクリアします
-          データベースからのデータ。
+          <gray>ユーザーを完全にクリアします
+          <gray>データベースからのデータ。
       library:
-        name: 図書館
+        name: "<white><bold>図書館"
         description: |-
-          一般の人々を開きます
-          挑戦図書館。
+          <gray>一般の人々を開きます
+          <gray>挑戦図書館。
         downloading: "<gray>ライブラリのダウンロード\n<gray>がリクエストされています..."
       import_database:
-        name: データベースをインポートします
+        name: "<white><bold>データベースをインポートします"
         description: |-
-          エクスポートをインポートできます
-          課題データベース。
+          <gray>エクスポートをインポートできます
+          <gray>課題データベース。
       import_template:
-        name: テンプレートをインポートします
+        name: "<white><bold>テンプレートをインポートします"
         description: |-
-          テンプレートをインポートできます
-          課題を含むファイル。
+          <gray>テンプレートをインポートできます
+          <gray>課題を含むファイル。
       export_challenges:
-        name: 課題をエクスポートします
+        name: "<white><bold>課題をエクスポートします"
         description: |-
-          データベースをエクスポートできます
-          ローカルファイルへ。
+          <gray>データベースをエクスポートできます
+          <gray>ローカルファイルへ。
       properties:
-        name: プロパティ
-        description: すべての主要なプロパティを表示します。
+        name: "<white><bold>プロパティ"
+        description: "<gray>すべての主要なプロパティを表示します。"
       requirements:
-        name: 要件
-        description: 要件プロパティを表示します。
+        name: "<white><bold>要件"
+        description: "<gray>要件プロパティを表示します。"
       rewards:
-        name: 報酬
-        description: 報酬プロパティを表示します。
+        name: "<white><bold>報酬"
+        description: "<gray>報酬プロパティを表示します。"
       hide_reward_items:
-        name: 報酬アイテムを非表示にします
+        name: "<white><bold>報酬アイテムを非表示にします"
         description: |-
-          報酬アイテムかどうかを切り替えます
-          GUIに表示されるかどうか。
+          <gray>報酬アイテムかどうかを切り替えます
+          <gray>GUIに表示されるかどうか。
         hide: '<dark_green>隠れる'
         show: '<red>見せる'
       deployed:
-        name: 展開
+        name: "<white><bold>展開"
         description: |-
-          課題があるかどうかを切り替えます
-          展開され、完了することができます
-          ユーザーによって。
+          <gray>課題があるかどうかを切り替えます
+          <gray>展開され、完了することができます
+          <gray>ユーザーによって。
         enabled: '<dark_green>有効になっています'
         disabled: '<red>無効'
       name:
-        name: 名前
+        name: "<white><bold>名前"
         description: |-
-          変更を可能にします
-          ディスプレイ名。
-        value: 現在：[name]
+          <gray>変更を可能にします
+          <gray>ディスプレイ名。
+        value: "<gray>現在：<reset>[name]"
       remove_on_complete:
-        name: 完了後に非表示にします
+        name: "<white><bold>完了後に非表示にします"
         description: |-
-          チャレンジがすべきかどうかを切り替えます
-          その後プレイヤーから隠されてください
-          完成しました。
+          <gray>チャレンジがすべきかどうかを切り替えます
+          <gray>その後プレイヤーから隠されてください
+          <gray>完成しました。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       description:
-        name: 説明
+        name: "<white><bold>説明"
         description: |-
-          チャレンジの説明を指定します。
-          カラーコードを適用する必要があります。
-        value: 現在の説明：
+          <gray>チャレンジの説明を指定します。
+          <gray>カラーコードを適用する必要があります。
+        value: "<gray>現在の説明："
       environment:
-        name: 寸法
+        name: "<white><bold>寸法"
         description: |-
-          課題を制限することができます
-          特定の次元に。
+          <gray>課題を制限することができます
+          <gray>特定の次元に。
         enabled: '<dark_green>'
         disabled: '<red>'
       order:
-        name: 注文
+        name: "<white><bold>注文"
         description: |-
-          の順序を変更できます
-          オブジェクト。
-          同じ数のオブジェクト
-          彼らによって注文されます
-          一意のID名。
-        value: 現在の注文：[number]
+          <gray>の順序を変更できます
+          <gray>オブジェクト。
+          <gray>同じ数のオブジェクト
+          <gray>彼らによって注文されます
+          <gray>一意のID名。
+        value: "<gray>現在の順序：<yellow>[number]"
       icon:
-        name: アイコン
+        name: "<white><bold>アイコン"
         description: |-
-          アイコンを変更できます
-          この課題のために。
+          <gray>アイコンを変更できます
+          <gray>この課題のために。
       locked_icon:
-        name: ロックされたアイコン
+        name: "<white><bold>ロックされたアイコン"
         description: |-
-          ロックされたものを変更できます
-          レベルアイコン。
+          <gray>ロックされたものを変更できます
+          <gray>レベルアイコン。
       required_permissions:
-        name: 必要な権限
+        name: "<white><bold>必要な権限"
         description: |-
-          必要なものを変更できます
-          この課題の許可
-          完成します。
-        title: 許可：
+          <gray>必要なものを変更できます
+          <gray>この課題の許可
+          <gray>完成します。
+        title: "<gray>許可："
         permission: ' <dark_gray>- [permission]'
-        none: 許可は設定されていません。
+        none: "<gray>許可は設定されていません。"
       remove_entities:
-        name: エンティティを削除します
+        name: "<white><bold>エンティティを削除します"
         description: |-
-          必要なエンティティがそうするかどうかを切り替えます
-          その後世界から除外されます
-          チャレンジを完了します。
+          <gray>必要なエンティティがそうするかどうかを切り替えます
+          <gray>その後世界から除外されます
+          <gray>チャレンジを完了します。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       required_entities:
-        name: 必要なエンティティ
+        name: "<white><bold>必要なエンティティ"
         description: |-
-          必要なものを変更できます
-          この課題のエンティティはそうです
-          完了しました。
-        title: エンティティ：
+          <gray>必要なものを変更できます
+          <gray>この課題のエンティティはそうです
+          <gray>完了しました。
+        title: "<gray>エンティティ："
         list: ' <dark_gray>- [number] x [entity]'
-        none: エンティティは追加されていません。
+        none: "<gray>エンティティは追加されていません。"
       remove_blocks:
-        name: ブロックを削除します
+        name: "<white><bold>ブロックを削除します"
         description: |-
-          必要なブロックがそうなるかどうかを切り替えます
-          その後世界から除外されます
-          チャレンジを完了します。
+          <gray>必要なブロックがそうなるかどうかを切り替えます
+          <gray>その後世界から除外されます
+          <gray>チャレンジを完了します。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       required_blocks:
-        name: 必要なブロック
+        name: "<white><bold>必要なブロック"
         description: |-
-          必要なものを変更できます
-          この課題があるためにブロックされます
-          完了しました。
-        title: ブロック：
+          <gray>必要なものを変更できます
+          <gray>この課題があるためにブロックされます
+          <gray>完了しました。
+        title: "<gray>ブロック："
         list: ' <dark_gray>- [number] x [block]'
-        none: ブロックは追加されていません。
+        none: "<gray>ブロックは追加されていません。"
       required_statistics:
-        name: 必要な統計
+        name: "<white><bold>必要な統計"
         description: |-
-          必要なものを変更できます
-          この課題の統計
-          完了しました。
+          <gray>必要なものを変更できます
+          <gray>この課題の統計
+          <gray>完了しました。
         title: '<gray>統計：'
         list: ' <dark_gray>- [name]'
-        none: 統計は追加されていません。
+        none: "<gray>統計は追加されていません。"
       required_advancements:
-        name: 必要な進歩
+        name: "<white><bold>必要な進歩"
         description: |-
-          必要なものを変更できます
-          この挑戦の進歩
-          完成します。
-        title: 進歩：
+          <gray>必要なものを変更できます
+          <gray>この挑戦の進歩
+          <gray>完成します。
+        title: "<gray>進歩："
         list: ' <dark_gray>- [name]'
-        none: 進歩は追加されていません。
+        none: "<gray>進歩は追加されていません。"
       search_radius:
-        name: 半径を検索します
+        name: "<white><bold>半径を検索します"
         description: |-
-          半径を変更できます
-          そこからプレイヤーの周り
-          ブロックおよび/またはエンティティが検出されます。
-        value: 現在の距離：[number]
+          <gray>半径を変更できます
+          <gray>そこからプレイヤーの周り
+          <gray>ブロックおよび/またはエンティティが検出されます。
+        value: "<gray>現在の距離：<yellow>[number]"
       remove_items:
-        name: アイテムを削除します
+        name: "<white><bold>アイテムを削除します"
         description: |-
-          必要なアイテムがそうなるかどうかを切り替えます
-          その後、在庫から削除されます
-          チャレンジを完了します。
+          <gray>必要なアイテムがそうなるかどうかを切り替えます
+          <gray>その後、在庫から削除されます
+          <gray>チャレンジを完了します。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       required_items:
-        name: 必要なアイテム
+        name: "<white><bold>必要なアイテム"
         description: |-
-          必要なものを変更できます
-          この課題が完了するための項目。
-        title: アイテム：
+          <gray>必要なものを変更できます
+          <gray>この課題が完了するための項目。
+        title: "<gray>アイテム："
         list: ' <dark_gray>- [number] x [item]'
-        none: アイテムは追加されていません。
+        none: "<gray>アイテムは追加されていません。"
       add_ignored_meta:
-        name: メタデータを無視します
+        name: "<white><bold>メタデータを無視します"
         description: |-
-          どのアイテムを指定できます
-          メタデータを無視する必要があります
-          それらに割り当てられます。
-        title: アイテム：
+          <gray>どのアイテムを指定できます
+          <gray>メタデータを無視する必要があります
+          <gray>それらに割り当てられます。
+        title: "<gray>アイテム："
         list: ' <dark_gray>- [item]'
-        none: アイテムは追加されていません。
+        none: "<gray>アイテムは追加されていません。"
       remove_ignored_meta:
-        name: 削除メタデータを無視します
+        name: "<white><bold>削除メタデータを無視します"
         description: |-
-          メタデータを無視するアイテムを削除します
-          それらに割り当てられます。
+          <gray>メタデータを無視するアイテムを削除します
+          <gray>それらに割り当てられます。
       remove_experience:
-        name: 体験を削除します
+        name: "<white><bold>体験を削除します"
         description: |-
-          必要かどうかを切り替えます
-          経験は削除されます
-          完了した後のプレイヤーから
-          挑戦。
+          <gray>必要かどうかを切り替えます
+          <gray>経験は削除されます
+          <gray>完了した後のプレイヤーから
+          <gray>挑戦。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       required_experience:
-        name: 必要な経験
+        name: "<white><bold>必要な経験"
         description: |-
-          必要なものを変更できます
-          プレイヤーの経験。
-        value: 現在の経験：[number]
+          <gray>必要なものを変更できます
+          <gray>プレイヤーの経験。
+        value: "<gray>現在の経験：<yellow>[number]"
       required_level:
-        name: 必要な島レベル
+        name: "<white><bold>必要な島レベル"
         description: |-
-          変更を可能にします
-          必要な島レベル
-          挑戦のために。
-        value: 現在のレベル：[number]
+          <gray>変更を可能にします
+          <gray>必要な島レベル
+          <gray>挑戦のために。
+        value: "<gray>現在のレベル：<yellow>[number]"
       required_materialtags:
-        name: 必要なブロックグループ
+        name: "<white><bold>必要なブロックグループ"
         description: |-
-          必要なものを変更できます
-          この挑戦のためのグループをブロックします
-          完成します。
-        title: ブロックグループ：
+          <gray>必要なものを変更できます
+          <gray>この挑戦のためのグループをブロックします
+          <gray>完成します。
+        title: "<gray>ブロックグループ："
         list: ' <dark_gray>- [number] x [tag]'
-        none: ブロックグループは追加されていません。
+        none: "<gray>ブロックグループは追加されていません。"
       required_entitytags:
-        name: 必要なエンティティグループ
+        name: "<white><bold>必要なエンティティグループ"
         description: |-
-          必要なものを変更できます
-          この課題のためのエンティティグループ
-          完成します。
-        title: エンティティグループ：
+          <gray>必要なものを変更できます
+          <gray>この課題のためのエンティティグループ
+          <gray>完成します。
+        title: "<gray>エンティティグループ："
         list: ' <dark_gray>- [number] x [tag]'
-        none: エンティティグループは追加されていません。
+        none: "<gray>エンティティグループは追加されていません。"
       remove_money:
-        name: お金を削除します
+        name: "<white><bold>お金を削除します"
         description: |-
-          必要かどうかを切り替えます
-          お金は削除されます
-          プレイヤーのアカウントの後
-          チャレンジを完了します。
+          <gray>必要かどうかを切り替えます
+          <gray>お金は削除されます
+          <gray>プレイヤーのアカウントの後
+          <gray>チャレンジを完了します。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       required_money:
-        name: 必要なお金
+        name: "<white><bold>必要なお金"
         description: |-
-          必要なものを変更できます
-          プレーヤーのお金
-          課題を説明します。
-        value: 現在の値：[number]
+          <gray>必要なものを変更できます
+          <gray>プレーヤーのお金
+          <gray>課題を説明します。
+        value: "<gray>現在の値：<yellow>[number]"
       required_papi:
-        name: 必要なパピ
+        name: "<white><bold>必要なパピ"
         description: |-
-          できる式をチェックします
-          Papiプレースホルダーを含めます
-          および数学と論理的要素。
-        value: 式：[formula]
+          <gray>できる式をチェックします
+          <gray>Papiプレースホルダーを含めます
+          <gray>および数学と論理的要素。
+        value: "<gray>式：<yellow>[formula]"
       statistic:
-        name: 統計
+        name: "<white><bold>統計"
         description: |-
-          統計を変更できます
-          チェックされるタイプ
-          この挑戦。
-        value: 現在の値：[statistic]
+          <gray>統計を変更できます
+          <gray>チェックされるタイプ
+          <gray>この挑戦。
+        value: "<gray>現在の値：<yellow>[statistic]"
       statistic_amount:
-        name: 目標値
+        name: "<white><bold>目標値"
         description: |-
-          ターゲットを変更できます
-          統計値
-          それは満たされなければなりません。
-        value: 現在の値：[number]
+          <gray>ターゲットを変更できます
+          <gray>統計値
+          <gray>それは満たされなければなりません。
+        value: "<gray>現在の値：<yellow>[number]"
       add_statistic:
-        name: 統計を追加します
+        name: "<white><bold>統計を追加します"
         description: |-
-          新しいものを追加できます
-          リストの統計。
+          <gray>新しいものを追加できます
+          <gray>リストの統計。
       remove_statistic:
-        name: 統計を削除します
+        name: "<white><bold>統計を削除します"
         description: |-
-          削除できます
-          選択された統計
-          リストから。
+          <gray>削除できます
+          <gray>選択された統計
+          <gray>リストから。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       advancement:
-        name: '[name]'
+        name: "<white><bold>[name]"
         description: '[description]'
       add_advancement:
-        name: 進歩を追加します
+        name: "<white><bold>進歩を追加します"
         description: |-
-          新しいものを追加できます
-          リストへの進歩。
+          <gray>新しいものを追加できます
+          <gray>リストへの進歩。
       remove_advancement:
-        name: 進歩を削除します
+        name: "<white><bold>進歩を削除します"
         description: |-
-          削除できます
-          選択された進歩
-          リストから。
+          <gray>削除できます
+          <gray>選択された進歩
+          <gray>リストから。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       statistic_blocks:
-        name: ターゲットブロック
+        name: "<white><bold>ターゲットブロック"
         description: |-
-          ターゲットを変更できます
-          統計のブロック。
-        value: 現在のブロック：[block]
+          <gray>ターゲットを変更できます
+          <gray>統計のブロック。
+        value: "<gray>現在のブロック：<yellow>[block]"
       statistic_items:
-        name: ターゲットアイテム
+        name: "<white><bold>ターゲットアイテム"
         description: |-
-          ターゲットを変更できます
-          統計のアイテム。
-        value: 現在のアイテム：[item]
+          <gray>ターゲットを変更できます
+          <gray>統計のアイテム。
+        value: "<gray>現在のアイテム：<yellow>[item]"
       statistic_entities:
-        name: ターゲットエンティティ
+        name: "<white><bold>ターゲットエンティティ"
         description: |-
-          ターゲットを変更できます
-          統計のエンティティ。
-        value: 現在のエンティティ：[entity]
+          <gray>ターゲットを変更できます
+          <gray>統計のエンティティ。
+        value: "<gray>現在のエンティティ：<yellow>[entity]"
       reward_text:
-        name: 報酬テキスト
+        name: "<white><bold>報酬テキスト"
         description: |-
-          報酬テキストを指定します。
-          カラーコードを適用する必要があります。
-        value: 現在のテキスト：
+          <gray>報酬テキストを指定します。
+          <gray>カラーコードを適用する必要があります。
+        value: "<gray>現在のテキスト："
       repeat_reward_text:
-        name: 報酬テキストを繰り返します
+        name: "<white><bold>報酬テキストを繰り返します"
         description: |-
-          リピート報酬を指定します
-          チャレンジのテキスト。
-          カラーコードを適用する必要があります。
-        value: 現在のテキスト：
+          <gray>リピート報酬を指定します
+          <gray>チャレンジのテキスト。
+          <gray>カラーコードを適用する必要があります。
+        value: "<gray>現在のテキスト："
       reward_items:
-        name: 報酬アイテム
-        description: 報酬アイテムを変更できます。
-        title: アイテム：
+        name: "<white><bold>報酬アイテム"
+        description: "<gray>報酬アイテムを変更できます。"
+        title: "<gray>アイテム："
         list: ' <dark_gray>- [number] x [item]'
-        none: アイテムは追加されていません。
+        none: "<gray>アイテムは追加されていません。"
       repeat_reward_items:
-        name: 報酬アイテムを繰り返します
+        name: "<white><bold>報酬アイテムを繰り返します"
         description: |-
-          繰り返しを変更できます
-          この課題のためにアイテムに報いる。
-        title: アイテム：
+          <gray>繰り返しを変更できます
+          <gray>この課題のためにアイテムに報いる。
+        title: "<gray>アイテム："
         list: ' <dark_gray>- [number] x [item]'
-        none: アイテムは追加されていません。
+        none: "<gray>アイテムは追加されていません。"
       reward_experience:
-        name: 報酬体験
+        name: "<white><bold>報酬体験"
         description: |-
-          報酬を変更できます
-          プレーヤーの経験。
-        value: 報酬エクスペリエンス：[number]
+          <gray>報酬を変更できます
+          <gray>プレーヤーの経験。
+        value: "<gray>報酬エクスペリエンス：<yellow>[number]"
       repeat_reward_experience:
-        name: 報酬エクスペリエンスを繰り返します
+        name: "<white><bold>報酬エクスペリエンスを繰り返します"
         description: |-
-          繰り返しを変更できます
-          プレイヤーに報酬エクスペリエンス。
-        value: 報酬エクスペリエンス：[number]
+          <gray>繰り返しを変更できます
+          <gray>プレイヤーに報酬エクスペリエンス。
+        value: "<gray>報酬エクスペリエンス：<yellow>[number]"
       reward_money:
-        name: お金に報いる
-        description: 報酬のお金を変えることができます。
-        value: 現在の値：[number]
+        name: "<white><bold>お金に報いる"
+        description: "<gray>報酬のお金を変えることができます。"
+        value: "<gray>現在の値：<yellow>[number]"
       repeat_reward_money:
-        name: 報酬のお金を繰り返します
+        name: "<white><bold>報酬のお金を繰り返します"
         description: |-
-          繰り返しを変更できます
-          チャレンジにお金に報いる。
-        value: 現在の値：[number]
+          <gray>繰り返しを変更できます
+          <gray>チャレンジにお金に報いる。
+        value: "<gray>現在の値：<yellow>[number]"
       reward_chance:
-        name: 報酬確率
+        name: "<white><bold>報酬確率"
         description: |-
-          達成時に物質的な報酬が与えられる
-          確率（1-100）です。
-          アイテム、お金、経験値は1回の抽選で決まります。
-          コマンドは常に実行されます。
-        value: 確率：[number]%
+          <gray>達成時に物質的な報酬が与えられる
+          <gray>確率（1-100）です。
+          <dark_gray>アイテム、お金、経験値は1回の抽選で決まります。
+          <dark_gray>コマンドは常に実行されます。
+        value: "<gray>確率：<yellow>[number]%"
       reward_commands:
-        name: 報酬コマンド
+        name: "<white><bold>報酬コマンド"
         description: |-
-          報酬コマンドを指定します。
-          ヒント：
-          コマンドは、主要な `/`を必要としません
-          自動的に適用されます。
-          デフォルトでは、コマンドはサーバーによって実行されます。
-          ただし、最初に「[SELF]`を追加すると引き起こされます
-          プレーヤーによって実行されるコマンド。
-          また、プレースホルダー `[player]`をサポートします
-          チャレンジを完了したプレーヤーの名前に置き換えられました。
-        value: 現在のコマンド：
+          <gray>報酬コマンドを指定します。
+          <dark_gray>ヒント：
+          <dark_gray>コマンドの先頭に `/` は必要ありません。
+          <dark_gray>自動的に付加されます。
+          <dark_gray>デフォルトでは、コマンドはサーバーによって
+          <dark_gray>実行されます。ただし、先頭に `[SELF]` を付けると
+          <dark_gray>プレーヤーによって実行されます。
+          <dark_gray>プレースホルダー `[player]` も使用でき、チャレンジを
+          <dark_gray>完了したプレーヤーの名前に置き換えられます。
+        value: "<gray>現在のコマンド："
       repeat_reward_commands:
-        name: 報酬コマンドを繰り返します
+        name: "<white><bold>報酬コマンドを繰り返します"
         description: |-
-          チャレンジの繰り返し報酬コマンドを指定します。
-          ヒント：
-          コマンドは、主要な `/`を必要としません
-          自動的に適用されます。
-          デフォルトでは、コマンドはサーバーによって実行されます。
-          ただし、最初に「[SELF]`を追加すると引き起こされます
-          プレーヤーによって実行されるコマンド。
-          また、プレースホルダー `[player]`をサポートします
-          チャレンジを完了したプレーヤーの名前に置き換えられました。
-        value: 現在のコマンド：
+          <gray>チャレンジの繰り返し報酬コマンドを指定します。
+          <dark_gray>ヒント：
+          <dark_gray>コマンドの先頭に `/` は必要ありません。
+          <dark_gray>自動的に付加されます。
+          <dark_gray>デフォルトでは、コマンドはサーバーによって
+          <dark_gray>実行されます。ただし、先頭に `[SELF]` を付けると
+          <dark_gray>プレーヤーによって実行されます。
+          <dark_gray>プレースホルダー `[player]` も使用でき、チャレンジを
+          <dark_gray>完了したプレーヤーの名前に置き換えられます。
+        value: "<gray>現在のコマンド："
       repeatable:
-        name: 繰り返し可能
-        description: チャレンジが再現可能かどうかを切り替えます。
+        name: "<white><bold>繰り返し可能"
+        description: "<gray>チャレンジが再現可能かどうかを切り替えます。"
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       repeat_count:
-        name: 繰り返しカウント
+        name: "<white><bold>繰り返しカウント"
         description: |-
-          リピート数を変更できます
-          挑戦のために。
-          0 に設定すると無制限に繰り返せます。
-        value: 現在の値：[number]
-        value-infinite: "現在の値：[number]（無制限）"
+          <gray>リピート数を変更できます
+          <gray>挑戦のために。
+          <gray>0 に設定すると無制限に繰り返せます。
+        value: "<gray>現在の値：<yellow>[number]"
+        value-infinite: "<gray>現在の値：<yellow>[number]<gray>（無制限）"
       cool_down:
-        name: クールダウン
+        name: "<white><bold>クールダウン"
         description: |-
-          クールダウンを変更できます
-          経過しなければならない期間（秒単位）
-          繰り返し可能なチャレンジの完了の間。
-        value: 現在の値：[time]
+          <gray>クールダウンを変更できます
+          <gray>経過しなければならない期間（秒単位）
+          <gray>繰り返し可能なチャレンジの完了の間。
+        value: "<gray>現在の値：<yellow>[time]"
       challenges:
-        name: 課題
+        name: "<white><bold>課題"
         description: |-
-          割り当てられた課題を表示します
-          レベルまで。
+          <gray>割り当てられた課題を表示します
+          <gray>レベルまで。
       waiver_amount:
-        name: 免除額
+        name: "<white><bold>免除額"
         description: |-
-          課題の数を設定できます
-          ロックを解除するために、それは未完成のままにすることができます
-          次のレベル。
-        value: 現在の値：[number]
+          <gray>課題の数を設定できます
+          <gray>ロックを解除するために、それは未完成のままにすることができます
+          <gray>次のレベル。
+        value: "<gray>現在の値：<yellow>[number]"
       add_challenges:
-        name: チャレンジ（-s）を追加
+        name: "<white><bold>チャレンジ（-s）を追加"
         description: |-
-          選択して追加できます
-          レベルへの課題。
+          <gray>選択して追加できます
+          <gray>レベルへの課題。
       remove_challenges:
-        name: チャレンジを削除する（-s）
+        name: "<white><bold>チャレンジを削除する（-s）"
         description: |-
-          選択して削除できます
-          レベルからの課題。
+          <gray>選択して削除できます
+          <gray>レベルからの課題。
       reset_on_new:
-        name: 新規にリセット
+        name: "<white><bold>新規にリセット"
         description: |-
-          課題がすべきかどうかを切り替えます
-          ユーザーが去るときにリセットします
-          彼らの島または新しい島を作成します。
+          <gray>課題がすべきかどうかを切り替えます
+          <gray>ユーザーが去るときにリセットします
+          <gray>彼らの島または新しい島を作成します。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       broadcast:
-        name: 放送
+        name: "<white><bold>放送"
         description: |-
-          初めての完了を放送します
-          皆への挑戦やレベルの。
+          <gray>初めての完了を放送します
+          <gray>皆への挑戦やレベルの。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       remove_completed:
-        name: 完成した非表示
+        name: "<white><bold>完成した非表示"
         description: |-
-          完了した課題を隠します
-          メニューから。
+          <gray>完了した課題を隠します
+          <gray>メニューから。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       glow_completed:
-        name: グローが完成しました
+        name: "<white><bold>グローが完成しました"
         description: |-
-          エンチャントグローを適用します
-          完了した課題に。
+          <gray>エンチャントグローを適用します
+          <gray>完了した課題に。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       store_history:
-        name: 履歴を保存します
+        name: "<white><bold>履歴を保存します"
         description: |-
-          毎回内部履歴を保存します
-          チャレンジが完了しました。
-          現在、でのみ表示可能です
-          データベース。
+          <gray>毎回内部履歴を保存します
+          <gray>チャレンジが完了しました。
+          <gray>現在、でのみ表示可能です
+          <gray>データベース。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       data_per_island:
-        name: 島ごとの店
+        name: "<white><bold>島ごとの店"
         description: |-
-          店舗は課題を完了しました
-          島ごとに。
-          進捗が共有されます
-          すべてのチームメンバーと。
+          <gray>店舗は課題を完了しました
+          <gray>島ごとに。
+          <gray>進捗が共有されます
+          <gray>すべてのチームメンバーと。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       show_title:
-        name: ショータイトル
+        name: "<white><bold>ショータイトル"
         description: |-
-          チャレンジ時にタイトルを表示します
-          またはレベルが完了します。
+          <gray>チャレンジ時にタイトルを表示します
+          <gray>またはレベルが完了します。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       gamemode_gui:
-        name: GameMode選択GUI
+        name: "<white><bold>GameMode選択GUI"
         description: |-
-          単一のGUIにアクセスできるようにします
-          /Challengesコマンドを介して。
-          （サーバーの再起動が必要です。）
+          <gray>単一のGUIにアクセスできるようにします
+          <gray>/Challengesコマンドを介して。
+          <gray>（サーバーの再起動が必要です。）
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       locked_level_icon:
-        name: デフォルトのロックレベルアイコン
+        name: "<white><bold>デフォルトのロックレベルアイコン"
         description: |-
-          すべてのロックレベルのデフォルトアイコン。
-          各レベルは、このアイコンをオーバーライドできます。
+          <gray>すべてのロックレベルのデフォルトアイコン。
+          <gray>各レベルは、このアイコンをオーバーライドできます。
       purge_history:
-        name: 歴史の生涯
+        name: "<white><bold>歴史の生涯"
         description: |-
-          日数を指定します
-          その履歴データは保存されます
-          ユーザーデータ。
-          0の値は、データがすることを意味します
-          削除されません。
-        value: 現在の値：[number]
+          <gray>日数を指定します
+          <gray>その履歴データは保存されます
+          <gray>ユーザーデータ。
+          <gray>0の値は、データがすることを意味します
+          <gray>削除されません。
+        value: "<gray>現在の値：<yellow>[number]"
       title_showtime:
-        name: タイトルショータイム
+        name: "<white><bold>タイトルショータイム"
         description: |-
-          タイトルのティック数
-          プレーヤーに表示されます。
-        value: 現在の値：[number]
+          <gray>タイトルのティック数
+          <gray>プレーヤーに表示されます。
+        value: "<gray>現在の値：<yellow>[number]"
       active_world_list:
-        name: アクティブな世界のみを表示します
+        name: "<white><bold>アクティブな世界のみを表示します"
         description: |-
-          Gamemode選択GUIの場合
-          有効になって、この設定が決定します
-          GUIが表示するかどうか
-          ゲームモードの選択または課題
-          現在の世界のために。
-          （サーバーの再起動が必要です。）
+          <gray>Gamemode選択GUIの場合
+          <gray>有効になって、この設定が決定します
+          <gray>GUIが表示するかどうか
+          <gray>ゲームモードの選択または課題
+          <gray>現在の世界のために。
+          <gray>（サーバーの再起動が必要です。）
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       visibility_mode:
-        name: 可視性モード
-        description: 非表示の課題の可視性モード。
+        name: "<white><bold>可視性モード"
+        description: "<gray>非表示の課題の可視性モード。"
         enabled: '<dark_green>'
         disabled: '<red>'
         visible: 目に見える課題を示します
         hidden: すべての課題を示します
         toggleable: 切り替えを許可します
       include_undeployed:
-        name: 展開されていない課題を含めます
+        name: "<white><bold>展開されていない課題を含めます"
         description: |-
-          展開されていない課題があるかどうかを示します
-          レベル完了にカウントする必要があります。
+          <gray>展開されていない課題があるかどうかを示します
+          <gray>レベル完了にカウントする必要があります。
         enabled: '<dark_green>有効'
         disabled: '<red>無効'
       download:
-        name: ライブラリをダウンロードします
+        name: "<white><bold>ライブラリをダウンロードします"
         description: |-
-          使用可能なものを手動で更新します
-          ライブラリに挑戦します。
+          <gray>使用可能なものを手動で更新します
+          <gray>ライブラリに挑戦します。
         enabled: '<dark_green>キャッシュがクリアされています'
         disabled: '<red>キャッシュがクリアされていません'
       player:
-        name: '[name]'
-        description: 島の所有者：[owner]
-        members: 島のメンバー：
+        name: "<white><bold>[name]"
+        description: "<gray>島の所有者：[owner]"
+        members: "<gray>島のメンバー："
         member: '<dark_gray>- [name]'
         no-island: |-
           <red>このプレーヤーは島が
           <red>ありません。
       player_list:
-        name: ユーザーリストを選択します
+        name: "<white><bold>ユーザーリストを選択します"
         description: |-
-          ユーザーリストを選択します
-          表示する必要があります。
+          <gray>ユーザーリストを選択します
+          <gray>表示する必要があります。
         enabled: '<dark_green>'
         disabled: '<red>'
         online: オンラインプレーヤー
         with_island: 島のプレイヤー
         in_world: 世界のプレイヤー
       add_block:
-        name: ブロックを追加します
+        name: "<white><bold>ブロックを追加します"
         description: |-
-          新しいものを追加できます
-          リストにブロックします。
+          <gray>新しいものを追加できます
+          <gray>リストにブロックします。
       add_block_group:
-        name: ブロックグループを追加します
+        name: "<white><bold>ブロックグループを追加します"
         description: |-
-          新しいものを追加できます
-          グループをリストにブロックします。
+          <gray>新しいものを追加できます
+          <gray>グループをリストにブロックします。
       remove_block:
-        name: ブロックを取り外します
+        name: "<white><bold>ブロックを取り外します"
         description: |-
-          削除できます
-          選択したブロック
-          リストから。
-        title: 選択した資料：
+          <gray>削除できます
+          <gray>選択したブロック
+          <gray>リストから。
+        title: "<gray>選択した資料："
         material: '<dark_gray>- [material]'
       remove_block_group:
-        name: ブロックグループを削除します
+        name: "<white><bold>ブロックグループを削除します"
         description: |-
-          削除できます
-          選択されたブロックグループ
-          リストから。
-        title: 選択されたブロックグループ：
+          <gray>削除できます
+          <gray>選択されたブロックグループ
+          <gray>リストから。
+        title: "<gray>選択されたブロックグループ："
         material: '<dark_gray>- [material]'
       material:
         name: '<white><bold>[material]'
-        description: マテリアルID：[id]
+        description: "<gray>マテリアルID：[id]"
         selected: '<dark_green>選択'
       block-group:
         name: '<white><bold>[id]'
         description: ''
         selected: '<dark_green>選択'
       add_entity:
-        name: 追加エンティティ
+        name: "<white><bold>追加エンティティ"
         description: |-
-          新しいものを追加できます
-          リストのエンティティ。
+          <gray>新しいものを追加できます
+          <gray>リストのエンティティ。
       add_entity_group:
-        name: エンティティグループを追加します
+        name: "<white><bold>エンティティグループを追加します"
         description: |-
-          新しいものを追加できます
-          エンティティグループへのグループ。
+          <gray>新しいものを追加できます
+          <gray>エンティティグループへのグループ。
       switch_entity:
-        name: 卵を切り替えます
+        name: "<white><bold>卵を切り替えます"
         description: |-
-          から切り替えることができます
-          卵から暴徒の頭。
+          <gray>から切り替えることができます
+          <gray>卵から暴徒の頭。
       remove_entity:
-        name: エンティティを削除します
+        name: "<white><bold>エンティティを削除します"
         description: |-
-          削除できます
-          選択されたエンティティ
-          リストから。
-        title: 選択されたエンティティ：
+          <gray>削除できます
+          <gray>選択されたエンティティ
+          <gray>リストから。
+        title: "<gray>選択されたエンティティ："
         entity: '<dark_gray>- [entity]'
       remove_entity_group:
-        name: エンティティグループを削除します
+        name: "<white><bold>エンティティグループを削除します"
         description: |-
-          削除できます
-          選択されたエンティティグループ
-          リストから。
-        title: 選択されたエンティティグループ：
+          <gray>削除できます
+          <gray>選択されたエンティティグループ
+          <gray>リストから。
+        title: "<gray>選択されたエンティティグループ："
         entity: '<dark_gray>- [tag]'
       entity:
         name: '<white><bold>[entity]'
-        description: エンティティID：[id]
+        description: "<gray>エンティティID：[id]"
         selected: '<dark_green>選択'
       entity-group:
         name: '<white><bold>[id]'
         description: ''
         selected: '<dark_green>選択'
       inventory_type:
-        name: 在庫タイプ
+        name: "<white><bold>在庫タイプ"
         description: |-
-          アイテムをチェックする挑戦
-          プレーヤーの在庫。
+          <gray>アイテムをチェックする挑戦
+          <gray>プレーヤーの在庫。
       island_type:
-        name: 島の種類
+        name: "<white><bold>島の種類"
         description: |-
-          ブロックをチェックするチャレンジ
-          またはプレーヤーの周りのエンティティ。
+          <gray>ブロックをチェックするチャレンジ
+          <gray>またはプレーヤーの周りのエンティティ。
       other_type:
-        name: その他のタイプ
+        name: "<white><bold>その他のタイプ"
         description: |-
-          プラグインを使用する挑戦
-          またはアドオン機能、
-          レベルやお金など。
+          <gray>プラグインを使用する挑戦
+          <gray>またはアドオン機能、
+          <gray>レベルやお金など。
       statistic_type:
-        name: 統計タイプ
+        name: "<white><bold>統計タイプ"
         description: |-
-          チェックする挑戦
-          プレイヤーの統計データ。
+          <gray>チェックする挑戦
+          <gray>プレイヤーの統計データ。
       save:
-        name: 保存
+        name: "<white><bold>保存"
         description: |-
-          変更を節約します
-          返品。
+          <gray>変更を節約します
+          <gray>返品。
       cancel:
-        name: キャンセル
+        name: "<white><bold>キャンセル"
         description: |-
-          変更を破棄します
-          返品。
+          <gray>変更を破棄します
+          <gray>返品。
       accept_selected:
-        name: 選択したことを受け入れます
+        name: "<white><bold>選択したことを受け入れます"
         description: |-
-          選択した要素を返します
-          以前のGUIを再開します。
-        title: 選択：
+          <gray>選択した要素を返します
+          <gray>以前のGUIを再開します。
+        title: "<gray>選択："
         element: '<dark_gray>- [element]'
       advancement_element:
         name: '<white><bold>[name]'
@@ -847,22 +847,22 @@ challenges:
         selected: '<dark_green>選択'
       statistic_element:
         name: '<white><bold>[statistic]'
-        amount: 目標値：[number]
+        amount: "<gray>目標値：<yellow>[number]"
         remove:
-          name: 統計を減らす：[value]
+          name: "<gray>統計を減らす：[value]"
           value:
             enabled: '<red>有効'
             disabled: '<dark_green>無効'
-        block: ターゲットブロック：[block]
-        item: ターゲットアイテム：[item]
-        entity: ターゲットエンティティ：[entity]
+        block: "<gray>ターゲットブロック：<yellow>[block]"
+        item: "<gray>ターゲットアイテム：<yellow>[item]"
+        entity: "<gray>ターゲットエンティティ：<yellow>[entity]"
         description: '[description]'
         selected: '<dark_green>選択'
       environment_element:
         name: '<white><bold>[environment]'
         description: '[description]'
       search:
-        name: 検索
+        name: "<white><bold>検索"
         description: |-
           <gray>テキスト入力値を使用
           <gray>して要素を検索できます。
@@ -912,82 +912,82 @@ challenges:
       required_biomes:
           name: "<white><bold>必要なバイオーム"
           description: |-
-              この島チャレンジを完了するには、
-              プレイヤーがこれらのバイオームの
-              いずれかにいる必要があります。
-          title: "バイオーム："
+            <gray>この島チャレンジを完了するには、
+            <gray>プレイヤーがこれらのバイオームの
+            <gray>いずれかにいる必要があります。
+          title: "<gray>バイオーム："
           list: " <dark_gray>- <yellow>[biome]"
-          none: "必要なバイオームはありません（任意のバイオーム）。"
+          none: "<gray>必要なバイオームはありません（任意のバイオーム）。"
       reward_island_level:
           name: "<white><bold>報酬の島レベル"
           description: |-
-              報酬の島レベルを変更できます。
-              Levelアドオンが必要です。
-          value: "現在の値：[number]"
+            <gray>報酬の島レベルを変更できます。
+            <gray>Levelアドオンが必要です。
+          value: "<gray>現在の値：<yellow>[number]"
       repeat_reward_island_level:
           name: "<white><bold>リピート報酬の島レベル"
           description: |-
-              チャレンジのリピート報酬の
-              島レベルを変更できます。
-              Levelアドオンが必要です。
-          value: "現在の値：[number]"
+            <gray>チャレンジのリピート報酬の
+            <gray>島レベルを変更できます。
+            <gray>Levelアドオンが必要です。
+          value: "<gray>現在の値：<yellow>[number]"
       open_anywhere:
           name: "<white><bold>どこでもGUIを開く"
           description: |-
-              プレイヤーがどこからでもチャレンジGUIを
-              開けるようにします。保護されている場合、
-              完了には島にいる必要があります。
+            <gray>プレイヤーがどこからでもチャレンジGUIを
+            <gray>開けるようにします。保護されている場合、
+            <gray>完了には島にいる必要があります。
           enabled: "<dark_green>有効"
           disabled: "<red>無効"
       biome:
           name: "<white><bold>[biome]"
-          description: "バイオームID：[id]"
+          description: "<gray>バイオームID：[id]"
           selected: "<dark_green>選択"
     tips:
-      click-to-select: クリックして選択します。
-      click-to-choose: クリックして選択します。
-      click-to-complete: クリックして完了します。
-      right-click-multiple-open: 右クリックして完了カウントを選択します。
-      shift-left-click-to-complete-all: シフトクリックしてすべてを完了します。
-      left-click-to-accept: 左クリックして完了します。
-      right-click-to-write: 右クリックして書き込みます。
-      click-to-reduce: クリックして減少します。
-      click-to-increase: クリックして増加します。
-      click-to-return: クリックして戻ります。
-      click-to-quit: クリックして終了します。
-      click-to-wipe: クリックしてワイプします。
-      left-click-to-wipe: 左クリックして拭きます。
-      right-click-to-switch: 右クリックして切り替えます。
-      click-to-open: クリックして開きます。
-      click-to-export: クリックしてエクスポートします。
-      click-to-create: クリックして作成します。
-      left-click-to-open: 左クリックして開きます。
-      right-click-to-reset-all: 右クリックしてすべてをリセットします。
-      click-to-toggle: クリックして切り替えます。
-      click-to-change: クリックして変更します。
-      shift-click-to-reset: シフトクリックしてリセットします。
-      click-to-add: クリックして追加します。
-      click-to-remove: クリックして削除します。
-      left-click-to-cycle: 左クリックしてサイクリングします。
-      right-click-to-cycle: 右クリックしてサイクリングします。
-      click-to-edit: クリックして編集します。
-      left-click-to-download: 左クリックしてダウンロードします。
-      right-click-to-toggle: 右クリックして切り替えます。
-      click-to-install: クリックしてインストールします。
-      click-to-reset-all: クリックしてすべてをリセットします。
-      right-click-to-select: 右クリックして選択します。
-      right-click-to-deselect: 右クリックして選択が解決します。
-      left-click-to-choose: 左クリックして選択します。
-      click-to-cancel: クリックしてキャンセルします。
-      click-to-save: クリックして保存します。
-      click-to-deselect: クリックして選択を解除します。
+      click-to-select: "<yellow>クリック<gray>して選択します。"
+      click-to-choose: "<yellow>クリック<gray>して選択します。"
+      click-to-complete: "<yellow>クリック<gray>して完了します。"
+      right-click-multiple-open: "<yellow>右クリック<gray>して完了カウントを選択します。"
+      shift-left-click-to-complete-all: "<yellow>シフトクリック<gray>してすべてを完了します。"
+      left-click-to-accept: "<yellow>左クリック<gray>して完了します。"
+      right-click-to-write: "<yellow>右クリック<gray>して書き込みます。"
+      click-to-reduce: "<yellow>クリック<gray>して減少します。"
+      click-to-increase: "<yellow>クリック<gray>して増加します。"
+      click-to-return: "<yellow>クリック<gray>して戻ります。"
+      click-to-quit: "<yellow>クリック<gray>して終了します。"
+      click-to-wipe: "<yellow>クリック<gray>してワイプします。"
+      left-click-to-wipe: "<yellow>左クリック<gray>してワイプします。"
+      right-click-to-switch: "<yellow>右クリック<gray>して切り替えます。"
+      click-to-open: "<yellow>クリック<gray>して開きます。"
+      click-to-export: "<yellow>クリック<gray>してエクスポートします。"
+      click-to-create: "<yellow>クリック<gray>して作成します。"
+      left-click-to-open: "<yellow>左クリック<gray>して開きます。"
+      right-click-to-reset-all: "<yellow>右クリック<gray>してすべてをリセットします。"
+      click-to-toggle: "<yellow>クリック<gray>して切り替えます。"
+      click-to-change: "<yellow>クリック<gray>して変更します。"
+      shift-click-to-reset: "<yellow>シフトクリック<gray>してリセットします。"
+      click-to-add: "<yellow>クリック<gray>して追加します。"
+      click-to-remove: "<yellow>クリック<gray>して削除します。"
+      left-click-to-cycle: "<yellow>左クリック<gray>して次へ切り替えます。"
+      right-click-to-cycle: "<yellow>右クリック<gray>して前へ切り替えます。"
+      click-to-edit: "<yellow>クリック<gray>して編集します。"
+      left-click-to-download: "<yellow>左クリック<gray>してダウンロードします。"
+      right-click-to-toggle: "<yellow>右クリック<gray>して切り替えます。"
+      click-to-install: "<yellow>クリック<gray>してインストールします。"
+      click-to-reset-all: "<yellow>クリック<gray>してすべてをリセットします。"
+      right-click-to-select: "<yellow>右クリック<gray>して選択します。"
+      right-click-to-deselect: "<yellow>右クリック<gray>して選択を解除します。"
+      left-click-to-choose: "<yellow>左クリック<gray>して選択します。"
+      click-to-cancel: "<yellow>クリック<gray>してキャンセルします。"
+      click-to-save: "<yellow>クリック<gray>して保存します。"
+      click-to-deselect: "<yellow>クリック<gray>して選択を解除します。"
       click-on-item: |-
-        のアイテムをクリックします
-        あなたの在庫。
-      left-click-to-edit: 左クリックして編集します。
-      right-click-to-clear: 右クリックしてクリアします。
-      click-to-previous: クリックして前のページを表示します。
-      click-to-next: クリックして次のページを表示します。
+        <gray>インベントリ内のアイテムを
+        <yellow>クリック<gray>します。
+      left-click-to-edit: "<yellow>左クリック<gray>して編集します。"
+      right-click-to-clear: "<yellow>右クリック<gray>してクリアします。"
+      click-to-previous: "<yellow>クリック<gray>して前のページを表示します。"
+      click-to-next: "<yellow>クリック<gray>して次のページを表示します。"
       right-click-to-reset: <yellow>右クリック <gray>でリセットします。
     descriptions:
       challenge:
@@ -1001,12 +1001,12 @@ challenges:
           completed: '<dark_green>完了しました'
           completed-times: '<dark_green>完了[number]時間'
           completed-times-of: '<dark_green>[number] 回のうち [max] 回完了しました'
-          completed-times-reached: すべての[max]を完了しました
+          completed-times-reached: "<dark_green><bold><gray>[max]<dark_green>回すべて完了しました"
         cooldown:
           lore: |-
             [timeout]
             [wait-time]
-          timeout: クールダウン：[time]
+          timeout: "<gray><bold>クールダウン：<reset><gray>[time]"
           wait-time: '<red>後に利用可能：[time]'
           in-days: '[number] 日'
           in-hours: '[number] 時'
@@ -1017,8 +1017,8 @@ challenges:
             [environment]
             [type-requirement]
             [permissions]
-          environment-single: '[environment]に制限されています'
-          environment-title: 制限：
+          environment-single: "<gray>[environment]に制限されています"
+          environment-title: "<gray>制限："
           environment-list: '  <gray>- <yellow>[environment]'
           permission-single: <red>[permission]の許可が必要です。
           permissions-title: <red>許可が必要です：
@@ -1031,25 +1031,25 @@ challenges:
               [search-radius]
               [warning-block]
               [warning-entity]
-            blocks-title: 必須ブロック：
+            blocks-title: "<gray><bold>必須ブロック："
             block-value: '  <gray>- <yellow>[material]'
             blocks-value: '  <gray>- <yellow>[number] x [material]'
-            entities-title: 必要なエンティティ：
+            entities-title: "<gray><bold>必要なエンティティ："
             entity-value: '  <gray>- <yellow>[entity]'
             entities-value: '  <gray>- <yellow>[number] x [entity]'
-            search-radius: '[number]メートル以下'
-            warning-block: ブロックが削除されます
-            warning-entity: エンティティは削除されます
+            search-radius: "<yellow>[number]<gray>メートル以内"
+            warning-block: "<yellow>ブロックは<red>取り除かれます"
+            warning-entity: "<yellow>エンティティは<red>取り除かれます"
             biomes-title: "<gray><bold>必要なバイオーム："
             biome-value: "  <gray>- <yellow>[biome]"
           inventory:
             lore: |-
               [items]
               [warning]
-            item-title: 必要なアイテム：
+            item-title: "<gray><bold>必要なアイテム："
             item-value: '  <gray>- <yellow>[item]'
             items-value: '  <gray>- <yellow>[number] x [item]'
-            warning: アイテムは削除されます
+            warning: "<yellow>アイテムは<red>取り除かれます"
           other:
             lore: |-
               [experience]
@@ -1057,11 +1057,11 @@ challenges:
               [money]
               [money-warning]
               [level]
-            experience: 必要な経験：[number]
-            experience-warning: 経験は削除されます
-            money: 必要なお金：[number]
-            money-warning: お金は削除されます
-            level: 必要な島レベル：[number]
+            experience: "<gray><bold>必要な経験：<reset><yellow>[number]"
+            experience-warning: "<yellow>経験値は<red>取り除かれます"
+            money: "<gray><bold>必要なお金：<reset><yellow>[number]"
+            money-warning: "<yellow>お金は<red>取り除かれます"
+            level: "<gray><bold>必要な島レベル：<reset><yellow>[number]"
           statistic:
             lore: |-
               [statistic]
@@ -1069,21 +1069,21 @@ challenges:
             multiple-target: '<gray><bold>[statistic]: <reset><yellow>[number] x [target]'
             single-target: '<gray><bold>[statistic]: <reset><yellow>[target]'
             statistic: '<gray><bold>[statistic] <reset><yellow>[number]'
-            warning: 統計データが削減されます
+            warning: "<yellow>統計データは<red>減らされます"
         rewards:
           lore: |-
-            報酬：
+            <gray><bold>報酬：
             [text]
             [items]
             [experience]
             [money]
             [commands]
-          item-title: アイテム：
+          item-title: "<gray>アイテム："
           item-value: '  <gray>- <yellow>[item]'
           items-value: '  <gray>- <yellow>[number] x [item]'
-          experience: 経験：[number]
-          money: お金：[number]
-          commands-title: コマンド：
+          experience: "<gray>経験：<reset><yellow>[number]"
+          money: "<gray>お金：<reset><yellow>[number]"
+          commands-title: "<gray>コマンド："
           command: '  <gray>- <yellow>[command]'
         team-requirement: '<gold>チーム: <yellow>[online] <gold>オンライン (<yellow>[number] <gold>必須)'
         team-required: <red>完了するにはチームが必須です
@@ -1094,36 +1094,36 @@ challenges:
           [waiver]
           [rewards]
         status:
-          completed: 完了しました
+          completed: "<dark_green><bold>完了しました"
           completed-challenges-of: '<dark_green>[max] 個のチャレンジのうち [number] 個を完了しました。'
           locked: '<red>ロックされています'
           missing-challenges: |-
-            [number]_より多くの課題が必要です
-            このレベルのロックを解除するために完了しました。
+            <gray>[number]_より多くの課題が必要です
+            <gray>このレベルのロックを解除するために完了しました。
         waiver: |-
           <gray>[number]チャレンジができます
           <gray>次のレベルのロックを解除する
           <gray>ためにスキップしました。
         rewards:
           lore: |-
-            報酬：
+            <gray><bold>報酬：
             [text]
             [items]
             [experience]
             [money]
             [commands]
-          item-title: アイテム：
+          item-title: "<gray>アイテム："
           item-value: '  <gray>- <yellow>[item]'
           items-value: '  <gray>- <yellow>[number] x [item]'
-          experience: 経験：[number]
-          money: お金：[number]
-          commands-title: コマンド：
+          experience: "<gray>経験：<reset><yellow>[number]"
+          money: "<gray>お金：<reset><yellow>[number]"
+          commands-title: "<gray>コマンド："
           command: '  <gray>- <yellow>[command]'
       library:
         author: '<yellow>[author]'
-        version: 課題で作られた[version]
-        lang: 言語：[lang]
-        gamemode: '[gamemode]のプライマリ'
+        version: "<gray>Challenges <yellow>[version]<gray>で作成"
+        lang: "<gray>言語：<yellow>[lang]"
+        gamemode: "<yellow>[gamemode]<gray>向け"
   conversations:
     prefix: '<bold><gold>[BentoBox]: <reset>'
     confirm-string: 確かに、はい、確認、y、有効、正しい
@@ -1131,51 +1131,51 @@ challenges:
     cancel-string: 終了
     exit-string: キャンセル、出口、終了
     cancelled: '<red>会話がキャンセルされました！'
-    input-number: チャットに番号を入力してください。
-    input-seconds: チャットに数秒を入力してください。
+    input-number: "<yellow>チャットに番号を入力してください。"
+    input-seconds: "<yellow>チャットに数秒を入力してください。"
     numeric-only: '<red>与えられた[value]は数字ではありません！'
     not-valid-value: "<red>指定された数値 [value] は無効です。[min] から [max] までの範囲（両端を含む）で入力してください。"
     user-data-removed: '<green>[gamemode]のすべてのユーザーデータは、データベースからクリアされています。'
-    confirm-user-data-deletion: '[gamemode]のユーザーデータベースをクリアすることを確認してください。'
+    confirm-user-data-deletion: "<yellow>[gamemode]のユーザーデータベースをクリアすることを確認してください。"
     challenge-data-removed: '<green>[gamemode]のすべてのチャレンジデータは、データベースからクリアされています。'
-    confirm-challenge-data-deletion: '[gamemode]の課題データベースをクリアしたいことを確認してください。'
+    confirm-challenge-data-deletion: "<yellow>[gamemode]の課題データベースをクリアしたいことを確認してください。"
     all-data-removed: '<green>[gamemode]のすべてのアドオンデータは、データベースからクリアされています。'
-    confirm-all-data-deletion: '[gamemode]のアドオンデータをクリアすることを確認してください。'
-    write-name: チャットに名前を入力してください。
+    confirm-all-data-deletion: "<yellow>[gamemode]のアドオンデータをクリアすることを確認してください。"
+    write-name: "<yellow>チャットに名前を入力してください。"
     new-object-created: '<green>[gamemode]の新しいオブジェクトが作成されました。'
     object-already-exists: '<red>オブジェクト[id]はすでに存在しています。別の名前を選択してください。'
     invalid-challenge: '<red>課題[challenge]展開できません！'
     name-changed: '<green>成功：名前が更新されました。'
-    write-description: チャットに新しい説明を入力してください。新しいラインで「終了」と入力して終了します。
+    write-description: "<yellow>チャットに新しい説明を入力してください。新しいラインで「終了」と入力して終了します。"
     description-changed: '<green>成功：説明が更新されました。'
-    write-permissions: チャットに必要な権限を1行に1行に入力してください。新しいラインで「終了」と入力して終了します。
+    write-permissions: "<yellow>チャットに必要な権限を1行に1行に入力してください。新しいラインで「終了」と入力して終了します。"
     permissions-changed: '<green>成功：チャレンジ許可が更新されました。'
-    write-reward-text: チャットに新しい報酬テキストを入力してください。新しいラインで「終了」と入力して終了します。
+    write-reward-text: "<yellow>チャットに新しい報酬テキストを入力してください。新しいラインで「終了」と入力して終了します。"
     reward-text-changed: '<green>成功：報酬テキストが更新されました。'
-    write-repeat-reward-text: チャットに新しい繰り返し報酬テキストを入力してください。新しいラインで「終了」と入力して終了します。
+    write-repeat-reward-text: "<yellow>チャットに新しい繰り返し報酬テキストを入力してください。新しいラインで「終了」と入力して終了します。"
     repeat-reward-text-changed: '<green>成功：繰り返し報酬テキストが更新されました。'
-    write-reward-commands: チャット内の各行に新しい報酬コマンドを入力してください。新しいラインで「終了」と入力して終了します。
+    write-reward-commands: "<yellow>チャット内の各行に新しい報酬コマンドを入力してください。新しいラインで「終了」と入力して終了します。"
     reward-commands-changed: '<green>成功：報酬コマンドが更新されました。'
-    write-repeat-reward-commands: チャット内の各行に新しい繰り返し報酬コマンドを入力してください。新しいラインで「終了」と入力して終了します。
+    write-repeat-reward-commands: "<yellow>チャット内の各行に新しい繰り返し報酬コマンドを入力してください。新しいラインで「終了」と入力して終了します。"
     repeat-reward-commands-changed: '<green>成功：繰り返し報酬コマンドが更新されました。'
     challenge-removed: '<green>[gamemode]の課題[challenge]はデータベースから削除されました。'
-    confirm-challenge-deletion: データベースから[gamemode]の[challenge]を削除することを確認してください。
+    confirm-challenge-deletion: "<yellow>データベースから[gamemode]の[challenge]を削除することを確認してください。"
     level-removed: '<green>[gamemode]のレベル[level]はデータベースから削除されました。'
-    confirm-level-deletion: データベースから[gamemode]の[level]を削除することを確認してください。
+    confirm-level-deletion: "<yellow>データベースから[gamemode]の[level]を削除することを確認してください。"
     start-downloading: '<green>Challenges Libraryのダウンロードとインポートを開始します。'
     written-text: '<green>入力テキスト：'
-    confirm-data-replacement: 現在の課題を新しい課題に置き換えたいことを確認してください。
+    confirm-data-replacement: "<yellow>現在の課題を新しい課題に置き換えたいことを確認してください。"
     new-challenges-imported: '<green>成功：[gamemode]の新しい課題がインポートされています。'
-    exported-file-name: エクスポートされたデータベースファイルのファイル名を入力してください。 （「キャンセル」と入力して終了します）
+    exported-file-name: "<yellow>エクスポートされたデータベースファイルのファイル名を入力してください。 （「キャンセル」と入力して終了します）"
     database-export-completed: '<green>成功：[world]のデータベースエクスポートは完了しました。ファイル[file]生成。'
     file-name-exist: '<red>「[id]」という名前のファイルがすでに存在しています。上書きできません。'
-    write-search: 検索値を入力してください。 （「キャンセル」と入力して終了します）
+    write-search: "<yellow>検索値を入力してください。 （「キャンセル」と入力して終了します）"
     search-updated: '<green>検索値が更新されました。'
     enter-formula: |-
-      <green>Papiプレースホルダーとシンボルを使用する式を入力します=、<>、<+、> =、==、！=、および、またはのみ。
-      <green>例：<gray>％my_lifetime_count％> = 1000および％Island_Level％> = 100
+      <green>PAPIプレースホルダーと、記号 =,<>,<=,>=, ==, !=, AND, OR のみを使用する式を入力してください。
+      <green>例：<gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
     confirm-instruction: "<gray>続行するにはチャットに '<green>confirm<gray>' と入力し、中止するには '<red>cancel<gray>' と入力してください。"
-    input-repeat-count: "チャットに繰り返し回数を入力してください。0 を入力すると無制限になります。"
+    input-repeat-count: "<yellow>チャットに繰り返し回数を入力してください。0 を入力すると無制限になります。"
   titles:
     challenge-title: 正常に完了しました
     challenge-subtitle: '[friendlyName]'
@@ -1188,11 +1188,12 @@ challenges:
     reset-all: '<dark_green>[player]のすべての課題がリセットされました！'
     reset-everyone: '<dark_green>チャレンジ[name]を、完了していた全員分リセットしました（[number]）！'
     reset-everyone-confirm: '<red>オフラインのプレイヤーを含む全プレイヤーのチャレンジ[name]をリセットします。この操作は元に戻せません。'
+    import-count: "<dark_green>[challenges]個のチャレンジと[levels]個のレベルをインポートしました。"
     not-completed: '<dark_green>この課題はまだ完了していません！'
     migrate-start: '<dark_green>課題の移行の開始アドオンデータ。'
     migrate-end: '<dark_green>課題アドオンデータは新しい形式に更新されました。'
     migrate-not: '<dark_green>すべてのデータが有効です。'
-    start-downloading: Challenges Libraryのダウンロードとインポートを開始します。
+    start-downloading: "<dark_purple>Challenges Libraryのダウンロードとインポートを開始します。"
     you-completed-challenge: <dark_green>[value]<reset><dark_green>チャレンジを完了しました！
     you-repeated-challenge: <dark_green>[value]<reset><dark_green>チャレンジを繰り返しました！
     you-repeated-challenge-multiple: <dark_green>[value]<reset><dark_green>チャレンジ [count]回繰り返しました！
@@ -1206,7 +1207,9 @@ challenges:
   errors:
     no-name: <red>チャレンジ名がありません
     unknown-challenge: <red>不明なチャレンジ
-    not-valid-integer: "<red>指定された整数「[value]」は無効です！\n値は[min]から[max]の間でなければなりません。"
+    not-valid-integer: |-
+      <red>指定された整数「[value]」は無効です！
+      <red>値は[min]から[max]の間でなければなりません。
     not-deployed: <red>チャレンジはデプロイされていません！
     not-on-island: <red>そのためにはあなたの島にいなければなりません！
     challenge-level-not-available: <red>このチャレンジを完了するためにレベルのロックを解除していません。
@@ -1227,6 +1230,11 @@ challenges:
     no-challenges: <red>チャレンジは現在の世界では実装されていません！
     no-challenges-admin: <red>チャレンジは現在の世界では実装されていません！それらを追加するには<dark_purple>/[command] <red>を使用する必要があります。
     missing-arguments: <red>コマンドに引数がありません。
+    no-permission: "<red>このチャレンジを完了する権限がありません。"
+    unknown-player: "<red>[name]は不明なプレーヤーです！"
+    no-file: "<red>ファイル[file]が見つかりません。"
+    file-exist: "<red>ファイル[file]は既に存在するため、上書きされません。"
+    not-a-gamemode-world: "<red>ワールド[world]はゲームモードのワールドではありません。"
     no-multiple-permission: <red>チャレンジを一度に複数回完了する権限がありません。
     invalid-level: '<red>レベル[level]は無効なデータを含み、データベースからロードされません！'
     invalid-challenge: '<red>課題[challenge]はデータベースからロードされません！'

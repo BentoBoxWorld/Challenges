@@ -776,14 +776,14 @@ public class TryToComplete
                 ChallengesAddon.CHALLENGES_WORLD_PROTECTION.isSetForWorld(this.world) &&
                 !this.addon.getIslands().locationIsOnIsland(this.user.getPlayer(), this.user.getLocation()))
         {
-            Utils.sendMessage(this.user, this.world, Constants.MESSAGES + "not-on-island");
+            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "not-on-island");
             result = emptyResult;
         }
         // Check player permission
         else if (!this.addon.getIslands().getIslandAt(this.user.getLocation()).
                 map(i -> i.isAllowed(this.user, ChallengesAddon.CHALLENGES_ISLAND_PROTECTION)).orElse(false))
         {
-            Utils.sendMessage(this.user, this.world, Constants.MESSAGES + "no-rank");
+            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "no-rank");
             result = emptyResult;
         }
         // Check if user has unlocked challenges level.

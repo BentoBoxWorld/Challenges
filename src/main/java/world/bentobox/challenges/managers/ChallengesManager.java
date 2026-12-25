@@ -1126,7 +1126,8 @@ public class ChallengesManager
 
 
     /**
-     * Reset the challenge with given ID to zero time / not done
+     * Reset the challenge with given ID to not done, and forget when it was last completed so that
+     * the player does not have to wait for its timeout.
      *
      * @param storageDataID - playerData ID
      * @param challengeID - challenge ID
@@ -1134,7 +1135,9 @@ public class ChallengesManager
     private void resetChallenge(@NonNull String storageDataID, @NonNull String challengeID)
     {
         this.addPlayerData(storageDataID);
-        this.playerCacheData.get(storageDataID).setChallengeTimes(challengeID, 0);
+        ChallengesPlayerData data = this.playerCacheData.get(storageDataID);
+        data.getChallengeStatus().remove(challengeID);
+        data.getChallengesTimestamp().remove(challengeID);
         // Save
         this.savePlayerData(storageDataID);
     }
@@ -1664,7 +1667,7 @@ public class ChallengesManager
     /**
      * Resets the given challenge for everyone who has completed it, including players who are offline. The
      * stored data is read off the main thread; the reset itself and the returned future complete on the main
-     * thread. Unlike a single reset this also forgets the last completion time, so nobody is left waiting for
+     * thread. Like a single reset this also forgets the last completion time, so nobody is left waiting for
      * the challenge's timeout.
      *
      * @param challenge - Challenge that must be reset.

@@ -468,6 +468,21 @@ class ChallengesManagerTest {
     }
 
     /**
+     * A player whose challenge was reset does not have to wait for the cooldown.
+     */
+    @Test
+    void testResetChallengeClearsCooldown() {
+        challenge.setTimeout(86_400_000L);
+        cm.setChallengeComplete(user, world, challenge, 1);
+        assertTrue(cm.isBreachingTimeOut(user, world, challenge));
+
+        cm.resetChallenge(playerID, world, challenge, playerID);
+
+        assertFalse(cm.isBreachingTimeOut(user, world, challenge));
+        assertEquals(0L, cm.getLastCompletionDate(user, world, challenge));
+    }
+
+    /**
      * Runs scheduled tasks straight away.
      */
     private void runTasksNow() {

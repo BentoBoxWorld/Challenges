@@ -9,7 +9,7 @@ challenges:
         description: Hlavní administrátorský příkaz. Otevře GUI.
         parameters: ''
       reload:
-        description: Znovu načíst výzvy z databáze|Parametr hard znamená, že doplňek zresetuje připojení k databázi.
+        description: "Znovu načíst výzvy z databáze"
         parameters: ''
       show:
         description: Tato metoda vypíše do chatu všechny výzvy, které ve světě existují.
@@ -42,7 +42,7 @@ challenges:
       choose-challenge: "<black><bold>Vyber výzvu"
       choose-level: "<black><bold>Vyber level"
       choose-player: "<black><bold>Vyber hráče"
-      library: Knihovna <black><bold>
+      library: "<black><bold>Knihovna"
       manage-blocks: "<black><bold>Spravovat bloky"
       manage-entities: "<black><bold>Spravovat entity"
       type-selector: "<black><bold>Výběr typu výzvy"
@@ -139,7 +139,7 @@ challenges:
         name: "<white><bold>Kompletní vymazání"
         description: |-
           <gray>Zcela odstraňuje výzvy
-          Databáze doplňků <gray>, včetně
+          <gray>Databáze doplňků, včetně
           <gray>uživatelských dat.
       challenge_wipe:
         name: "<white><bold>Vymazání výzvy"
@@ -155,7 +155,7 @@ challenges:
         name: "<white><bold>Knihovna"
         description: |-
           <gray>Otevře veřejnost
-          Knihovna výzev <gray>.
+          <gray>Knihovna výzev.
         downloading: "<gray>Stahování knihovny\n<gray>požadováno..."
       import_database:
         name: "<white><bold>Importovat databázi"
@@ -208,10 +208,10 @@ challenges:
         description: |-
           <gray>Konkrétní popis
           <gray>za výzvu. Barva
-          Musí na něj být použity kódy <gray>.
+          <gray>Musí na něj být použity kódy.
         value: "<gray>Aktuální popis:"
       environment:
-        name: "<white><bold>rozměr"
+        name: "<white><bold>Rozměr"
         description: |-
           <gray>Umožňuje omezit ve kterém
           <gray>rozměr výzvy
@@ -228,7 +228,7 @@ challenges:
           <gray>jedinečných ID jmen.
         value: "<gray>Aktuální objednávka: <yellow>[number]"
       icon:
-        name: Ikona <white><bold>
+        name: "<white><bold>Ikona"
         description: |-
           <gray>Umožňuje změnit ikonu
           <gray>pro tuto výzvu.
@@ -236,7 +236,7 @@ challenges:
         name: "<white><bold>Ikona uzamčení"
         description: |-
           <gray>Umožňuje změnit uzamčeno
-          Ikona úrovně <gray>.
+          <gray>Ikona úrovně.
       required_permissions:
         name: "<white><bold>Požadovaná oprávnění"
         description: |-
@@ -262,7 +262,7 @@ challenges:
           <gray>Umožňuje požadovanou změnu
           <gray>subjektů za to
           <gray>výzva k dokončení.
-        title: "<gray>entity: "
+        title: "<gray>Entity: "
         list: " <dark_gray>- [number] x [entity]"
         none: "<gray>Entity nejsou přidány."
       remove_blocks:
@@ -279,9 +279,9 @@ challenges:
         name: "<white><bold>Požadované bloky"
         description: |-
           <gray>Umožňuje požadovanou změnu
-          K tomu <gray>bloků
+          <gray>K tomu bloků
           <gray>výzva k dokončení.
-        title: "<gray>bloků: "
+        title: "<gray>Bloků: "
         list: " <dark_gray>- [number] x [block]"
         none: "<gray>Bloky nejsou přidány."
       search_radius:
@@ -308,7 +308,7 @@ challenges:
           <gray>Umožňuje požadovanou změnu
           <gray>položek k tomu
           <gray>výzva k dokončení.
-        title: "<gray>položek: "
+        title: "<gray>Položek: "
         list: " <dark_gray>- [number] x [item]"
         none: "<gray>Itemy nejsou přidány."
       add_ignored_meta:
@@ -317,7 +317,7 @@ challenges:
           <gray>Umožňuje přidat které
           <gray>položky by měly být ignorovány
           <gray>jakákoli metadata, která
-          Je jim přiřazen <gray>.
+          <gray>Je jim přiřazen.
         title: "<gray>Itemy: "
         list: " <dark_gray>- [item]"
         none: "<gray>Položky nejsou přidány."
@@ -327,7 +327,7 @@ challenges:
           <gray>Umožňuje odstranit které
           <gray>položky by měly být ignorovány
           <gray>jakákoli metadata, která
-          Je jim přiřazen <gray>.
+          <gray>Je jim přiřazen.
       remove_experience:
         name: "<white><bold>Odebrat zážitek"
         description: |-
@@ -373,7 +373,7 @@ challenges:
         name: "<white><bold>Statistika"
         description: |-
           <gray>Umožňuje změnit
-          Typ statistiky <gray>
+          <gray>Typ statistiky
           <gray>se zapsal do této výzvy.
         value: "<gray>Aktuální hodnota: <yellow>[statistic]"
       statistic_amount:
@@ -422,14 +422,14 @@ challenges:
         description: |-
           <gray>Specifický text odměny za opakování
           <gray>za výzvu. Barva
-          Musí na něj být použity kódy <gray>.
+          <gray>Musí na něj být použity kódy.
         value: "<gray>Aktuální text:"
       reward_items:
         name: "<white><bold>Odměnové položky"
         description: |-
           <gray>Umožňuje změnit odměnu
           <gray>položek.
-        title: "<gray>položek: "
+        title: "<gray>Položek: "
         list: " <dark_gray>- [number] x [item]"
         none: "<gray>Položky nejsou přidány."
       repeat_reward_items:
@@ -535,7 +535,7 @@ challenges:
         description: |-
           <gray>Umožňuje změnit
           <gray>vychladnout sekund, že
-          Mezi tím je třeba počkat na <gray>
+          <gray>Mezi tím je třeba počkat na
           <gray>opakovatelná výzva
           <gray>dokončení.
         value: "<gray>Aktuální hodnota: <yellow>[time]"
@@ -571,14 +571,14 @@ challenges:
           <gray>výzvy by měly být
           <gray>se resetuje, když uživatel odejde
           <gray>ostrov nebo vytvoří nový
-          Ostrov <gray>.
+          <gray>Ostrov.
         enabled: "<dark_green>Povoleno"
         disabled: "<red>Zakázáno"
       broadcast:
         name: "<white><bold>Vysílat"
         description: |-
           <gray>Vysílá výzva a
-          První dokončení úrovně <gray>
+          <gray>První dokončení úrovně
           <gray>všem.
         enabled: "<dark_green>Povoleno"
         disabled: "<red>Zakázáno"
@@ -628,7 +628,7 @@ challenges:
         description: |-
           <gray>Povolí jediné GUI
           <gray>je k dispozici přes /challenges
-          příkaz <gray>.
+          <gray>příkaz.
           <red>Vyžaduje restart serveru.
         enabled: "<dark_green>Povoleno"
         disabled: "<red>Zakázáno"
@@ -689,7 +689,7 @@ challenges:
       player:
         name: "<white><bold>[name]"
         description: "<gray>Vlastník ostrova: [owner]"
-        members: "<gray>Island Members:"
+        members: "<gray>Členové ostrova:"
         member: "<dark_gray>- [name]"
         no-island: |-
           <red>Hráč nemá
@@ -698,7 +698,7 @@ challenges:
         name: "<white><bold>Vyberte seznam uživatelů"
         description: |-
           <gray>Vyberte seznam uživatelů
-          Mělo by se zobrazit <gray>.
+          <gray>Mělo by se zobrazit.
         enabled: "<dark_green>"
         disabled: "<red>"
         online: Online hráči
@@ -737,7 +737,7 @@ challenges:
           <gray>Umožňuje odstranit
           <gray>vybraných subjektů
           <gray>ze seznamů.
-        title: "<gray>vybrané entity:"
+        title: "<gray>Vybrané entity:"
         entity: "<dark_gray>- [entity]"
       entity:
         name: "<white><bold>[entity]"
@@ -753,7 +753,7 @@ challenges:
         description: |-
           <gray>Výzva, která kontroluje
           <gray>bloků nebo entit kolem
-          Hráč <gray>.
+          <gray>Hráč.
       other_type:
         name: "<white><bold>Jiný typ"
         description: |-
@@ -764,7 +764,7 @@ challenges:
         name: "<white><bold>Typ statistiky"
         description: |-
           <gray>Výzva, která kontroluje
-          Statistika hráče <gray>.
+          <gray>Statistika hráče.
       save:
         name: "<white><bold>Uložit"
         description: |-
@@ -803,7 +803,7 @@ challenges:
         description: |-
           <gray>Umožňuje vyhledávat
           <gray>prvek se vstupem
-          textová hodnota <gray>.
+          <gray>textová hodnota.
         search: "<aqua>Hodnota: [value]"
       hide_reward_items:
         name: <white><bold>Skrýt předměty odměny
@@ -987,7 +987,7 @@ challenges:
       left-click-to-download: "<yellow>Klikněte levým tlačítkem <gray>pro stažení."
       right-click-to-toggle: "<yellow>Klepnutím pravým tlačítkem <gray>přepnete."
       click-to-install: "<yellow>Klikni <gray>pro instalaci."
-      click-to-reset-all: "<yellow>klikni <gray>pro resetování všeho."
+      click-to-reset-all: "<yellow>Klikni <gray>pro resetování všeho."
       right-click-to-select: "<yellow>Klikni pravým tlačítkem na <gray>pro výběr."
       right-click-to-deselect: "<yellow>Klikněte pravým tlačítkem na <gray>pro zrušení výběru."
       left-click-to-choose: "<yellow>Levým tlačítkem vyberte <gray>."
@@ -1085,7 +1085,7 @@ challenges:
             warning: "<yellow>Statistická data se sníží <red>"
         rewards:
           lore: |-
-            Odměny <gray><bold>:
+            <gray><bold>Odměny:
             [text]
             [items]
             [experience]
@@ -1096,7 +1096,7 @@ challenges:
           items-value: "  <gray>- <yellow>[number] x [item]"
           experience: "<gray>Zkušenosti: <reset><yellow>[number]"
           money: "<gray>Peníze: <reset><yellow>[number]"
-          commands-title: "<gray>příkazy:"
+          commands-title: "<gray>Příkazy:"
           command: "  <gray>- <yellow>[command]"
         team-requirement: '<gold>Tým: <yellow>[online] <gold>online (<yellow>[number] <gold>požadováno)'
         team-required: <red>Tým je vyžadován pro dokončení
@@ -1114,13 +1114,13 @@ challenges:
           locked: "<red><bold>Uzamčeno"
           missing-challenges: |-
             <gray>[number] musí být další výzvy
-            Dokončeno <gray>k odemknutí této úrovně.
+            <gray>Dokončeno k odemknutí této úrovně.
         waiver: |-
           <gray><bold>[number] výzva(-y) <reset><gray>může být
           <gray>přeskočeno k odemknutí další úrovně.
         rewards:
           lore: |-
-            Odměny <gray><bold>:
+            <gray><bold>Odměny:
             [text]
             [items]
             [experience]
@@ -1131,11 +1131,11 @@ challenges:
           items-value: "  <gray>- <yellow>[number] x [item]"
           experience: "<gray>Zkušenosti: <reset><yellow>[number]"
           money: "<gray>Peníze: <reset><yellow>[number]"
-          commands-title: "<gray>příkazy:"
+          commands-title: "<gray>Příkazy:"
           command: "  <gray>- <yellow>[command]"
       library:
         author: "<gray>od <yellow>[author]"
-        version: "<gray>Made with Challenges <yellow>[version]"
+        version: "<gray>Vytvořeno v Challenges <yellow>[version]"
         lang: "<gray>Jazyk: <yellow>[lang]"
         gamemode: "<gray>Primární pro <yellow>[gamemode]"
   conversations:
@@ -1185,7 +1185,9 @@ challenges:
     file-name-exist: "<red>Soubor s názvem '[id]' existuje. Nelze jej přepsat."
     write-search: "<yellow>Napište prosím hodnotu hledání. (pro ukončení napiš 'cancel')"
     search-updated: "<green>Hodnota vyhledávání byla aktualizována."
-    enter-formula: "<green>Zadejte vzorec, který používá zástupné symboly PAPI a symboly =,<>,<+,>=, ==, !=, AND, OR pouze.\n<green>Příklad: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100"
+    enter-formula: |-
+      <green>Zadejte vzorec, který používá zástupné symboly PAPI a symboly =,<>,<=,>=, ==, !=, AND, OR pouze.
+      <green>Příklad: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
     confirm-instruction: "<gray>Napište '<green>confirm<gray>' do chatu pro pokračování, nebo '<red>cancel<gray>' pro zrušení."
     input-repeat-count: "<yellow>Zadejte do chatu počet opakování. Zadejte 0 pro neomezené opakování."
   titles:
@@ -1200,9 +1202,10 @@ challenges:
     reset-all: "<dark_green>Všechny [player] výzvy byly resetovány!"
     reset-everyone: "<dark_green>Resetoval jsi výzvu [name] všem, kteří ji dokončili ([number])!"
     reset-everyone-confirm: "<red>Tím se výzva [name] zresetuje všem hráčům, včetně těch, kteří jsou offline. Tuto akci nelze vrátit zpět."
+    import-count: "<dark_green>Importované výzvy: [challenges], úrovně: [levels]."
     not-completed: "<dark_green>Tato výzva ještě není dokončena!"
     migrate-start: "<dark_green>Začněte migrovat data doplňků výzev."
-    migrate-end: Data doplňků <dark_green>Challenges aktualizována na nový formát.
+    migrate-end: "<dark_green>Data doplňků Challenges aktualizována na nový formát."
     migrate-not: "<dark_green>Všechna data jsou platná."
     start-downloading: "<dark_purple>Začíná stahování a import knihovny výzev."
     you-completed-challenge: "<dark_green>Dokončil jsi výzvu [value]<reset><dark_green>!"
@@ -1218,7 +1221,9 @@ challenges:
   errors:
     no-name: "<red>Chybějící název výzvy"
     unknown-challenge: "<red>Neznámá výzva"
-    not-valid-integer: '<red>Uvedené celé číslo "[value]" je neplatné!|Hodnota by měla být mezi [min] a [max].'
+    not-valid-integer: |-
+      <red>Uvedené celé číslo "[value]" je neplatné!
+      <red>Hodnota by měla být mezi [min] a [max].
     not-deployed: "<red>Výzva není zveřejněna!"
     not-on-island: "<red>K tomuto musíš být na svém ostrově!"
     challenge-level-not-available: "<red>Neodemkl jsi úroveň k dokončení této výzvy."
@@ -1239,6 +1244,11 @@ challenges:
     no-challenges: "<red>Výzvy nejsou v aktuálním světě implementovány!"
     no-challenges-admin: "<red>Výzvy nejsou v aktuálním světě implementovány! Měl bys použít <dark_purple>/[command] <red>k jejich přidání!"
     missing-arguments: "<red>Příkaz postrádá argumenty."
+    no-permission: "<red>Nemáš oprávnění dokončit tuto výzvu."
+    unknown-player: "<red>[name] je neznámý hráč!"
+    no-file: "<red>Soubor [file] nebyl nalezen."
+    file-exist: "<red>Soubor [file] již existuje a nebude přepsán."
+    not-a-gamemode-world: "<red>Svět [world] není herní svět."
     no-multiple-permission: "<red>Nemáš oprávnění k dokončení výzev vícekrát najednou."
     invalid-level: "<red>Level [level] obsahuje neplatná data. Nebude načten z databáze!"
     invalid-challenge: "<red>Challenge [challenge] obsahuje neplatná data. Nebude načtena z databáze!"
