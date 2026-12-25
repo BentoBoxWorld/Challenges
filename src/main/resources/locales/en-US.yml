@@ -1292,7 +1292,9 @@ challenges:
         file-name-exist: "<red>A file named '[id]' already exists. Cannot overwrite."
         write-search: "<yellow>Please enter a search value. (Type 'cancel' to exit)"
         search-updated: "<green>Search value updated."
-        enter-formula: "<green>Enter a formula that uses PAPI placeholders and symbols =,<>,<+,>=, ==, !=, AND, OR only.\n<green>Example: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100"
+        enter-formula: |-
+            <green>Enter a formula that uses PAPI placeholders and symbols =,<>,<=,>=, ==, !=, AND, OR only.
+            <green>Example: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
     titles:
         challenge-title: "Success!"
         challenge-subtitle: "[friendlyName]"
@@ -1305,6 +1307,7 @@ challenges:
         reset-all: "<dark_green>All challenges for [player] have been reset!"
         reset-everyone: "<dark_green>You have reset the challenge [name] for everyone who completed it ([number])!"
         reset-everyone-confirm: "<red>This resets the challenge [name] for every player, including those who are offline. It cannot be undone."
+        import-count: "<dark_green>Imported [challenges] challenges and [levels] levels."
         not-completed: "<dark_green>This challenge has not been completed yet!"
         migrate-start: "<dark_green>Starting migration of challenges add-on data."
         migrate-end: "<dark_green>Challenges add-on data has been updated to the new format."
@@ -1348,6 +1351,11 @@ challenges:
         no-challenges: "<red>Challenges are not implemented in this world yet!"
         no-challenges-admin: "<red>Challenges are not implemented in this world yet! Use <dark_purple>/[command] <red>to add them!"
         missing-arguments: "<red>The command is missing arguments."
+        no-permission: "<red>You do not have permission to complete this challenge."
+        unknown-player: "<red>[name] is an unknown player!"
+        no-file: "<red>File [file] was not found."
+        file-exist: "<red>File [file] already exists and will not be overwritten."
+        not-a-gamemode-world: "<red>World [world] is not a GameMode world."
         no-multiple-permission: "<red>You do not have permission to complete this challenge multiple times at once."
         invalid-level: "<red>Level [level] contains invalid data and will not be loaded from the database!"
         invalid-challenge: "<red>Challenge [challenge] contains invalid data and will not be loaded from the database!"
