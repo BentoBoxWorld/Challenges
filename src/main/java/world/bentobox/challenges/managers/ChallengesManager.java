@@ -270,26 +270,15 @@ public class ChallengesManager
         // null as input.
         if (challenge == null)
         {
-            if (!silent)
-            {
-                Utils.sendMessage(user,
-                    world,
-                    Constants.LOAD_ERROR,
-                    Constants.PARAMETER_VALUE, "NULL");
-            }
+            this.notifyUser(silent, user, world, Constants.LOAD_ERROR, Constants.PARAMETER_VALUE, "NULL");
 
             return false;
         }
 
         if (!challenge.isValid())
         {
-            if (!silent)
-            {
-                Utils.sendMessage(user,
-                    world,
-                    Constants.ERRORS + "invalid-challenge",
-                    Constants.PARAMETER_CHALLENGE, challenge.getUniqueId());
-            }
+            this.notifyUser(silent, user, world, Constants.ERRORS + "invalid-challenge",
+                Constants.PARAMETER_CHALLENGE, challenge.getUniqueId());
 
             this.addon.logWarning("Data for challenge `" + challenge.getUniqueId() + "` is not valid. It could be NULL element in item-stack!");
 
@@ -297,44 +286,38 @@ public class ChallengesManager
             challenge.setDeployed(false);
         }
 
-        if (this.challengeCacheData.containsKey(challenge.getUniqueId()))
-        {
-            if (!overwrite)
-            {
-                if (!silent)
-                {
-                    Utils.sendMessage(user,
-                        world,
-                        Constants.MESSAGES + "load-skipping",
-                        Constants.PARAMETER_VALUE, challenge.getFriendlyName());
-                }
+        boolean exists = this.challengeCacheData.containsKey(challenge.getUniqueId());
 
-                return false;
-            }
-            else
-            {
-                if (!silent)
-                {
-                    Utils.sendMessage(user,
-                        world,
-                        Constants.MESSAGES + "load-overwriting",
-                        Constants.PARAMETER_VALUE, challenge.getFriendlyName());
-                }
-            }
-        }
-        else
+        if (exists && !overwrite)
         {
-            if (!silent)
-            {
-                Utils.sendMessage(user,
-                    world,
-                    Constants.MESSAGES + "load-add",
-                    Constants.PARAMETER_VALUE, challenge.getFriendlyName());
-            }
+            this.notifyUser(silent, user, world, Constants.MESSAGES + "load-skipping",
+                Constants.PARAMETER_VALUE, challenge.getFriendlyName());
+            return false;
         }
+
+        this.notifyUser(silent, user, world, Constants.MESSAGES + (exists ? "load-overwriting" : "load-add"),
+            Constants.PARAMETER_VALUE, challenge.getFriendlyName());
 
         this.challengeCacheData.put(challenge.getUniqueId(), challenge);
         return true;
+    }
+
+
+    /**
+     * Sends the message to the user, unless it must be silent.
+     *
+     * @param silent - if true, no message is sent
+     * @param user - user who receives the message
+     * @param world - world where the message belongs to
+     * @param message - translation key
+     * @param parameters - translation parameters
+     */
+    private void notifyUser(boolean silent, User user, World world, String message, String... parameters)
+    {
+        if (!silent)
+        {
+            Utils.sendMessage(user, world, message, parameters);
+        }
     }
 
 
@@ -369,26 +352,14 @@ public class ChallengesManager
         // null as input.
         if (level == null)
         {
-            if (!silent)
-            {
-                Utils.sendMessage(user,
-                    world,
-                    Constants.LOAD_ERROR,
-                    Constants.PARAMETER_VALUE, "NULL");
-            }
+            this.notifyUser(silent, user, world, Constants.LOAD_ERROR, Constants.PARAMETER_VALUE, "NULL");
 
             return false;
         }
 
         if (!level.isValid())
         {
-            if (!silent)
-            {
-                Utils.sendMessage(user,
-                    world,
-                    Constants.ERRORS + "invalid-level",
-                    "[level]", level.getUniqueId());
-            }
+            this.notifyUser(silent, user, world, Constants.ERRORS + "invalid-level", "[level]", level.getUniqueId());
 
             this.addon.logWarning("Data for level `" + level.getUniqueId() + "` is not valid. It could be NULL element in item-stack!");
             return false;
@@ -411,41 +382,17 @@ public class ChallengesManager
             return false;
         }
 
-        if (this.levelCacheData.containsKey(level.getUniqueId()))
-        {
-            if (!overwrite)
-            {
-                if (!silent)
-                {
-                    Utils.sendMessage(user,
-                        world,
-                        Constants.MESSAGES + "load-skipping",
-                        Constants.PARAMETER_VALUE, level.getFriendlyName());
-                }
+        boolean exists = this.levelCacheData.containsKey(level.getUniqueId());
 
-                return false;
-            }
-            else
-            {
-                if (!silent)
-                {
-                    Utils.sendMessage(user,
-                        world,
-                        Constants.MESSAGES + "load-overwriting",
-                        Constants.PARAMETER_VALUE, level.getFriendlyName());
-                }
-            }
-        }
-        else
+        if (exists && !overwrite)
         {
-            if (!silent)
-            {
-                Utils.sendMessage(user,
-                    world,
-                    Constants.MESSAGES + "load-add",
-                    Constants.PARAMETER_VALUE, level.getFriendlyName());
-            }
+            this.notifyUser(silent, user, world, Constants.MESSAGES + "load-skipping",
+                Constants.PARAMETER_VALUE, level.getFriendlyName());
+            return false;
         }
+
+        this.notifyUser(silent, user, world, Constants.MESSAGES + (exists ? "load-overwriting" : "load-add"),
+            Constants.PARAMETER_VALUE, level.getFriendlyName());
 
         this.levelCacheData.put(level.getUniqueId(), level);
         return true;

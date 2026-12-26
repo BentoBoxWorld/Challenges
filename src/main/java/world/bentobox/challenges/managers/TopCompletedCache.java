@@ -167,39 +167,19 @@ public class TopCompletedCache
         Map<UUID, Long> counts = new HashMap<>();
 
         records.forEach((id, data) -> {
-            UUID player = null;
-            long count = 0;
+            UUID player = islandData ? this.getIslandOwner(world, id) : toUUID(id);
 
-            if (islandData)
+            if (player != null)
             {
-                // Everything for an island is in its own record
-                Island island = this.addon.getIslands().getIslandById(id).orElse(null);
+                long count = islandData ?
+                    // Everything for an island is in its own record
+                    challenges.stream().filter(c -> data.getTimes(c.getUniqueId()) > 0).count() :
+                    this.countForPlayer(world, player, data, challenges, records);
 
-                if (island != null && island.getOwner() != null && Util.sameWorld(world, island.getWorld()))
+                if (count > 0)
                 {
-                    player = island.getOwner();
-                    count = challenges.stream().filter(c -> data.getTimes(c.getUniqueId()) > 0).count();
+                    counts.merge(player, count, Math::max);
                 }
-            }
-            else
-            {
-                player = toUUID(id);
-
-                if (player != null)
-                {
-                    // Team challenges are kept in the island's record, the rest in the player's
-                    Island island = this.addon.getIslands().getIsland(world, player);
-                    ChallengesPlayerData teamData = island == null ? null : records.get(island.getUniqueId());
-                    count = challenges.stream().filter(c -> {
-                        ChallengesPlayerData source = c.isTeamChallenge() && island != null ? teamData : data;
-                        return source != null && source.getTimes(c.getUniqueId()) > 0;
-                    }).count();
-                }
-            }
-
-            if (player != null && count > 0)
-            {
-                counts.merge(player, count, Math::max);
             }
         });
 
@@ -224,6 +204,37 @@ public class TopCompletedCache
         }
 
         return List.copyOf(entries);
+    }
+
+
+    /**
+     * @return owner of the island with the given id, or null if it is not an island in this world
+     */
+    @Nullable
+    private UUID getIslandOwner(World world, String id)
+    {
+        Island island = this.addon.getIslands().getIslandById(id).orElse(null);
+
+        return island != null && Util.sameWorld(world, island.getWorld()) ? island.getOwner() : null;
+    }
+
+
+    /**
+     * Team challenges are kept in the island's record, the rest in the player's.
+     */
+    private long countForPlayer(World world,
+        UUID player,
+        ChallengesPlayerData data,
+        List<Challenge> challenges,
+        Map<String, ChallengesPlayerData> records)
+    {
+        Island island = this.addon.getIslands().getIsland(world, player);
+        ChallengesPlayerData teamData = island == null ? data : records.get(island.getUniqueId());
+
+        return challenges.stream().filter(c -> {
+            ChallengesPlayerData source = c.isTeamChallenge() ? teamData : data;
+            return source != null && source.getTimes(c.getUniqueId()) > 0;
+        }).count();
     }
 
 

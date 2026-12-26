@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
@@ -207,88 +208,88 @@ public class ListUsersPanel extends CommonPagedPanel<OfflinePlayer>
             clickHandler((panel, user1, clickType, i) -> {
                 switch (this.operationMode)
                 {
-                    case COMPLETE -> {
-                        // Get all challenge that is in current level.
-                        List<Challenge> challengeList = this.manager.getAllChallenges(this.world);
-
-                        // Generate descriptions for these challenges
-                        Map<Challenge, List<String>> challengeDescriptionMap = challengeList.stream().
-                            filter(challenge -> !this.manager.isChallengeComplete(player.getUniqueId(), this.world, challenge)).
-                            collect(Collectors.toMap(challenge -> challenge,
-                                challenge -> this.generateChallengeDescription(challenge, User.getInstance(player)),
-                                (a, b) -> b,
-                                () -> LinkedHashMap.newLinkedHashMap(challengeList.size())));
-
-                        // Open select gui
-                        ChallengeSelector.open(this.user,
-                            Material.LIME_STAINED_GLASS_PANE,
-                            challengeDescriptionMap,
-                            (status, valueSet) -> {
-                                if (Boolean.TRUE.equals(status))
-                                {
-                                    valueSet.forEach(challenge -> {
-                                        manager.setChallengeComplete(player.getUniqueId(),
-                                            this.world,
-                                            challenge,
-                                            this.user.getUniqueId());
-                                        // Try to complete the level if all challenges are done
-                                        manager.tryCompleteLevelAdmin(User.getInstance(player.getUniqueId()),
-                                            this.world,
-                                            challenge);
-                                    });
-                                }
-
-                            this.build();
-                        });
-                    }
-                    case RESET -> {
-                        // Get all challenge that is in current level.
-                        List<Challenge> challengeList = this.manager.getAllChallenges(this.world);
-
-                        // Generate descriptions for these challenges
-                        Map<Challenge, List<String>> challengeDescriptionMap = challengeList.stream().
-                            filter(challenge -> this.manager.isChallengeComplete(player.getUniqueId(), this.world, challenge)).
-                            collect(Collectors.toMap(challenge -> challenge,
-                                challenge -> this.generateChallengeDescription(challenge, User.getInstance(player)),
-                                (a, b) -> b,
-                                () -> LinkedHashMap.newLinkedHashMap(challengeList.size())));
-
-                        // Open select gui
-                        ChallengeSelector.open(this.user,
-                            Material.ORANGE_STAINED_GLASS_PANE,
-                            challengeDescriptionMap,
-                            (status, valueSet) -> {
-                                if (Boolean.TRUE.equals(status))
-                                {
-                                    valueSet.forEach(challenge ->
-                                        this.manager.resetChallenge(player.getUniqueId(),
-                                            this.world,
-                                            challenge,
-                                            this.user.getUniqueId()));
-                                }
-
-                            this.build();
-                        });
-                    }
-                    case RESET_ALL -> {
-                        if (!player.getUniqueId().equals(this.selectedPlayer))
-                        {
-                            // The first click on a player picks them, the second is to be sure.
-                            this.selectedPlayer = player.getUniqueId();
-                        }
-                        else
-                        {
-                            this.manager.resetAllChallenges(player.getUniqueId(), this.world, this.user.getUniqueId());
-                            this.selectedPlayer = null;
-                        }
-
-                        this.build();
-                    }
+                    case COMPLETE -> this.selectChallenges(player, Material.LIME_STAINED_GLASS_PANE, false,
+                        challenge -> this.completeChallenge(player, challenge));
+                    case RESET -> this.selectChallenges(player, Material.ORANGE_STAINED_GLASS_PANE, true,
+                        challenge -> this.manager.resetChallenge(player.getUniqueId(),
+                            this.world,
+                            challenge,
+                            this.user.getUniqueId()));
+                    case RESET_ALL -> this.resetAllChallenges(player);
                 }
 
                 return true;
             }).
             build();
+    }
+
+
+    /**
+     * Opens a GUI with the challenges of the player and processes the selected ones.
+     * @param player Player whose challenges are shown.
+     * @param border Material of the GUI border.
+     * @param completed true to show completed challenges, false to show the others.
+     * @param action Action for each selected challenge.
+     */
+    private void selectChallenges(OfflinePlayer player, Material border, boolean completed, Consumer<Challenge> action)
+    {
+        List<Challenge> challengeList = this.manager.getAllChallenges(this.world);
+
+        // Generate descriptions for these challenges
+        Map<Challenge, List<String>> challengeDescriptionMap = challengeList.stream().
+            filter(challenge ->
+                this.manager.isChallengeComplete(player.getUniqueId(), this.world, challenge) == completed).
+            collect(Collectors.toMap(challenge -> challenge,
+                challenge -> this.generateChallengeDescription(challenge, User.getInstance(player)),
+                (a, b) -> b,
+                () -> LinkedHashMap.newLinkedHashMap(challengeList.size())));
+
+        // Open select gui
+        ChallengeSelector.open(this.user,
+            border,
+            challengeDescriptionMap,
+            (status, valueSet) -> {
+                if (Boolean.TRUE.equals(status))
+                {
+                    valueSet.forEach(action);
+                }
+
+                this.build();
+            });
+    }
+
+
+    /**
+     * Completes the challenge for the player.
+     * @param player Player whose challenge is completed.
+     * @param challenge Challenge that is completed.
+     */
+    private void completeChallenge(OfflinePlayer player, Challenge challenge)
+    {
+        this.manager.setChallengeComplete(player.getUniqueId(), this.world, challenge, this.user.getUniqueId());
+        // Try to complete the level if all challenges are done
+        this.manager.tryCompleteLevelAdmin(User.getInstance(player.getUniqueId()), this.world, challenge);
+    }
+
+
+    /**
+     * Resets all challenges of the player on the second click.
+     * @param player Player whose challenges are reset.
+     */
+    private void resetAllChallenges(OfflinePlayer player)
+    {
+        if (!player.getUniqueId().equals(this.selectedPlayer))
+        {
+            // The first click on a player picks them, the second is to be sure.
+            this.selectedPlayer = player.getUniqueId();
+        }
+        else
+        {
+            this.manager.resetAllChallenges(player.getUniqueId(), this.world, this.user.getUniqueId());
+            this.selectedPlayer = null;
+        }
+
+        this.build();
     }
 
 

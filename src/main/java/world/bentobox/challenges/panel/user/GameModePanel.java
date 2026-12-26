@@ -164,24 +164,9 @@ public class GameModePanel extends CommonPanel
 
         // Add Click handler
         builder.clickHandler((panel, user, clickType, i) -> {
-            for (ItemTemplateRecord.ActionRecords action : template.actions())
-            {
-                if (clickType == action.clickType())
-                {
-                    if (this.adminMode)
-                    {
-                        gameModeAddon.getAdminCommand().ifPresent(compositeCommand ->
-                            user.performCommand(compositeCommand.getTopLabel() + " " +
-                                this.addon.getChallengesSettings().getAdminMainCommand().split(" ")[0]));
-                    }
-                    else
-                    {
-                        gameModeAddon.getPlayerCommand().ifPresent(compositeCommand ->
-                            user.performCommand(compositeCommand.getTopLabel() + " " +
-                                this.addon.getChallengesSettings().getPlayerMainCommand().split(" ")[0]));
-                    }
-                }
-            }
+            template.actions().stream().
+                filter(action -> clickType == action.clickType()).
+                forEach(action -> this.openGameMode(user, gameModeAddon));
 
             return true;
         });
@@ -206,6 +191,28 @@ public class GameModePanel extends CommonPanel
 
         // Click Handlers are managed by custom addon buttons.
         return builder.build();
+    }
+
+
+    /**
+     * Runs the challenges command of the game mode.
+     * @param user User who runs the command.
+     * @param gameModeAddon Game mode that must be opened.
+     */
+    private void openGameMode(User user, GameModeAddon gameModeAddon)
+    {
+        if (this.adminMode)
+        {
+            gameModeAddon.getAdminCommand().ifPresent(compositeCommand ->
+                user.performCommand(compositeCommand.getTopLabel() + " " +
+                    this.addon.getChallengesSettings().getAdminMainCommand().split(" ")[0]));
+        }
+        else
+        {
+            gameModeAddon.getPlayerCommand().ifPresent(compositeCommand ->
+                user.performCommand(compositeCommand.getTopLabel() + " " +
+                    this.addon.getChallengesSettings().getPlayerMainCommand().split(" ")[0]));
+        }
     }
 
 

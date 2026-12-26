@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import org.bukkit.ChatColor;
@@ -83,52 +83,41 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
      */
     private String pickInitialLanguage()
     {
-        if (this.availableLanguages.isEmpty())
-        {
-            return null;
-        }
-
         Locale locale = this.user.getLocale();
+        String language = null;
+
         if (locale != null)
         {
             String tag = locale.toLanguageTag();
-            for (String lang : this.availableLanguages)
-            {
-                if (lang.equalsIgnoreCase(tag))
-                {
-                    return lang;
-                }
-            }
+            String code = locale.getLanguage();
 
-            String language = locale.getLanguage();
-            if (language != null && !language.isEmpty())
+            language = this.findLanguage(lang -> lang.equalsIgnoreCase(tag));
+
+            if (language == null && code != null && !code.isEmpty())
             {
-                for (String lang : this.availableLanguages)
+                language = this.findLanguage(lang -> lang.equalsIgnoreCase(code));
+
+                if (language == null)
                 {
-                    if (lang.equalsIgnoreCase(language))
-                    {
-                        return lang;
-                    }
-                }
-                for (String lang : this.availableLanguages)
-                {
-                    if (lang.toLowerCase(Locale.ROOT).startsWith(language.toLowerCase(Locale.ROOT)))
-                    {
-                        return lang;
-                    }
+                    language = this.findLanguage(lang ->
+                        lang.toLowerCase(Locale.ROOT).startsWith(code.toLowerCase(Locale.ROOT)));
                 }
             }
         }
 
-        for (String lang : this.availableLanguages)
-        {
-            if (lang.equalsIgnoreCase("en") || lang.toLowerCase(Locale.ROOT).startsWith("en"))
-            {
-                return lang;
-            }
-        }
+        return language != null ? language :
+            this.findLanguage(lang -> lang.toLowerCase(Locale.ROOT).startsWith("en"));
+    }
 
-        return null;
+
+    /**
+     * Finds the first available language that matches.
+     * @param filter Language filter.
+     * @return the language or {@code null} if there is none.
+     */
+    private String findLanguage(Predicate<String> filter)
+    {
+        return this.availableLanguages.stream().filter(filter).findFirst().orElse(null);
     }
 
 
@@ -367,27 +356,7 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
             }
             else
             {
-                // Cycle order: [current lang] -> next lang -> ... -> null (All) -> first lang
-                if (this.selectedLanguage == null)
-                {
-                    this.selectedLanguage = this.availableLanguages.getFirst();
-                }
-                else
-                {
-                    int index = -1;
-                    for (int i = 0; i < this.availableLanguages.size(); i++)
-                    {
-                        if (this.availableLanguages.get(i).equalsIgnoreCase(this.selectedLanguage))
-                        {
-                            index = i;
-                            break;
-                        }
-                    }
-                    int next = index + 1;
-                    this.selectedLanguage = next >= this.availableLanguages.size()
-                        ? null
-                        : this.availableLanguages.get(next);
-                }
+                this.selectedLanguage = this.getNextLanguage();
             }
 
             this.updateFilters();
@@ -396,6 +365,35 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
         });
 
         return itemBuilder.build();
+    }
+
+
+    /**
+     * Cycle order: [current lang] -> next lang -> ... -> null (All) -> first lang
+     * @return language after the selected one, or {@code null} for all languages.
+     */
+    private String getNextLanguage()
+    {
+        if (this.selectedLanguage == null)
+        {
+            return this.availableLanguages.getFirst();
+        }
+
+        int index = 0;
+
+        while (index < this.availableLanguages.size() &&
+            !this.availableLanguages.get(index).equalsIgnoreCase(this.selectedLanguage))
+        {
+            index++;
+        }
+
+        if (index == this.availableLanguages.size())
+        {
+            // The selected language is not in the list, start from the beginning.
+            return this.availableLanguages.isEmpty() ? null : this.availableLanguages.getFirst();
+        }
+
+        return index + 1 < this.availableLanguages.size() ? this.availableLanguages.get(index + 1) : null;
     }
 
 
@@ -436,44 +434,7 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
         {
             if (Boolean.TRUE.equals(value))
             {
-                switch (this.mode)
-                {
-                    case TEMPLATE -> {
-                        this.addon.getImportManager().importFile(this.user,
-                            this.world,
-                            libraryEntry.name());
-
-                        CommonPanel.reopen(this.parentPanel != null ? this.parentPanel : this);
-                    }
-                    case DATABASE -> {
-                        this.addon.getImportManager().importDatabaseFile(this.user,
-                            this.world,
-                            libraryEntry.name());
-
-                        CommonPanel.reopen(this.parentPanel != null ? this.parentPanel : this);
-                    }
-                    case WEB -> {
-                        if (!this.blockedForDownland)
-                        {
-                            this.blockedForDownland = true;
-
-                            Utils.sendMessage(this.user,
-                                this.world,
-                                Constants.MESSAGES + "start-downloading");
-
-                            // Run download task after 5 ticks.
-                            this.updateTask = this.addon.getPlugin().getServer().getScheduler().
-                                runTaskLaterAsynchronously(
-                                    this.addon.getPlugin(),
-                                    () -> this.addon.getWebManager().requestEntryGitHubData(this.user,
-                                        this.world,
-                                        libraryEntry),
-                                    5L);
-                        }
-
-                        CommonPanel.reopen(this.parentPanel != null ? this.parentPanel : this);
-                    }
-                }
+                this.importEntry(libraryEntry);
             }
 
             if (this.mode.equals(Library.WEB) || this.libraryEntries.size() > 1)
@@ -489,6 +450,45 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
                 Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
             this.user.getTranslation(Constants.CONVERSATIONS + "new-challenges-imported",
                 Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
+    }
+
+
+    /**
+     * Imports the entry, or starts to download it, and opens the previous panel.
+     * @param libraryEntry Entry that must be processed.
+     */
+    private void importEntry(LibraryEntry libraryEntry)
+    {
+        switch (this.mode)
+        {
+            case TEMPLATE -> this.addon.getImportManager().importFile(this.user,
+                    this.world,
+                    libraryEntry.name());
+            case DATABASE -> this.addon.getImportManager().importDatabaseFile(this.user,
+                    this.world,
+                    libraryEntry.name());
+            case WEB -> {
+                if (!this.blockedForDownland)
+                {
+                    this.blockedForDownland = true;
+
+                    Utils.sendMessage(this.user,
+                        this.world,
+                        Constants.MESSAGES + "start-downloading");
+
+                    // Run download task after 5 ticks.
+                    this.updateTask = this.addon.getPlugin().getServer().getScheduler().
+                        runTaskLaterAsynchronously(
+                            this.addon.getPlugin(),
+                            () -> this.addon.getWebManager().requestEntryGitHubData(this.user,
+                                this.world,
+                                libraryEntry),
+                            5L);
+                }
+            }
+        }
+
+        CommonPanel.reopen(this.parentPanel != null ? this.parentPanel : this);
     }
 
 
