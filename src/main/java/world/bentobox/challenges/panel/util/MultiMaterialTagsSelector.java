@@ -56,8 +56,9 @@ public class MultiMaterialTagsSelector extends UnifiedMultiSelector<Tag<Material
      */
     private MultiMaterialTagsSelector(User user, Mode mode, Set<Tag<Material>> excluded,
             BiConsumer<Boolean, Collection<Tag<Material>>> consumer) {
-        super(user, mode, consumer);
+        // Must be set before the super constructor, as that calls getElements()
         this.excluded = excluded;
+        super(user, mode, consumer);
     }
 
     /**

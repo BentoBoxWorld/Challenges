@@ -40,8 +40,9 @@ public class MultiEntityTypeTagsSelector extends UnifiedMultiSelector<Tag<Entity
      */
     private MultiEntityTypeTagsSelector(User user, Mode mode, Set<Tag<EntityType>> excluded,
             BiConsumer<Boolean, java.util.Collection<Tag<EntityType>>> consumer) {
-        super(user, mode, consumer);
+        // Must be set before the super constructor, as that calls getElements()
         this.excluded = excluded;
+        super(user, mode, consumer);
     }
 
     /**

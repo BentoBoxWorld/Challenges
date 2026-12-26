@@ -1396,13 +1396,13 @@ public class TryToComplete
 
         // For Material tags
         if (result.isMeetsRequirements() && !requirements.getRequiredMaterialTags().isEmpty()) {
-            result = searchForTags(requirements.getRequiredMaterialTags(), factor, boundingBox, Tag::isTagged,
+            result = searchForTags(requirements.getRequiredMaterialTags(), result.getFactor(), boundingBox, Tag::isTagged,
                     (world, x, y, z) -> world.getBlockAt(x, y, z).getType());
         }
 
         // For EntityType tags
         if (result.isMeetsRequirements() && !requirements.getRequiredEntityTypeTags().isEmpty()) {
-            result = searchForTags(requirements.getRequiredEntityTypeTags(), factor, boundingBox, Tag::isTagged,
+            result = searchForTags(requirements.getRequiredEntityTypeTags(), result.getFactor(), boundingBox, Tag::isTagged,
                     (world, x, y, z) -> {
                         Collection<Entity> entities = world.getNearbyEntities(new Location(world, x, y, z), 1, 1, 1);
                         return entities.isEmpty() ? null : entities.iterator().next().getType();
@@ -1525,8 +1525,7 @@ public class TryToComplete
      */
     private static <K> void countFound(K key, Map<K, Integer> found, Map<K, Integer> missing)
     {
-        found.putIfAbsent(key, 1);
-        found.computeIfPresent(key, (k, amount) -> amount + 1);
+        found.merge(key, 1, Integer::sum);
 
         // Remove one
         missing.computeIfPresent(key, (k, amount) -> amount - 1);
@@ -1715,8 +1714,7 @@ public class TryToComplete
             {
                 entityQueue.add(entity);
 
-                entitiesFound.putIfAbsent(entity.getType(), 1);
-                entitiesFound.computeIfPresent(entity.getType(), (reqEntity, amount) -> amount + 1);
+                entitiesFound.merge(entity.getType(), 1, Integer::sum);
 
                 // Look through all the nearby Entities, filtering by type
                 minimalRequirements.computeIfPresent(entity.getType(), (reqEntity, amount) -> amount - 1);

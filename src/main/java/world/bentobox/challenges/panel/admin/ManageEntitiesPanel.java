@@ -138,7 +138,7 @@ public class ManageEntitiesPanel extends AbstractManageEnumPanel<EntityType> {
             icon = new ItemStack(Material.BUCKET);
             clickHandler = (panel, user, clickType, slot) -> {
                 // Open a multi-selection tool to add new entities.
-                MultiEntitySelector.open(this.user, UnifiedMultiSelector.Mode.ALIVE, this.itemsMap.keySet(),
+                MultiEntitySelector.open(this.user, UnifiedMultiSelector.Mode.ANY, this.itemsMap.keySet(),
                         (status, entities) -> {
                             if (Boolean.TRUE.equals(status)) {
                                 // For each selected entity, add it to the map with a default count.

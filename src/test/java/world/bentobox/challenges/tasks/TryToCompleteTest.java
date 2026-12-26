@@ -17,6 +17,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -32,6 +33,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Statistic;
+import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.World.Environment;
 import org.bukkit.NamespacedKey;
@@ -1668,5 +1670,104 @@ class TryToCompleteTest extends AbstractChallengesTest {
         List<ItemStack> grouped = Utils.groupEqualItems(Arrays.asList(clean, anvil), Set.of());
         assertEquals(1, grouped.size());
         assertEquals(2, grouped.get(0).getAmount());
+    }
+
+    // -------------------------------------------------------------------------
+    // Completing island challenges several times at once
+    // -------------------------------------------------------------------------
+
+    /**
+     * Sets up an unlimited island challenge whose search area is a row of blocks.
+     * @param stones number of stone blocks at the start of the row
+     * @param length length of the row; the rest is air
+     */
+    private IslandRequirements setupStoneRow(int stones, int length) {
+        challenge.setChallengeType(ChallengeType.ISLAND_TYPE);
+        challenge.setMaxTimes(0);
+        IslandRequirements req = new IslandRequirements();
+        req.setSearchRadius(10);
+        challenge.setRequirements(req);
+
+        when(bb.getMaxX()).thenReturn(length - 1D);
+        when(world.getBlockAt(anyInt(), anyInt(), anyInt())).thenAnswer(inv -> {
+            Block block = mock(Block.class);
+            Location location = mock(Location.class);
+            when(block.getLocation()).thenReturn(location);
+            when(block.getType()).thenReturn(inv.getArgument(0, Integer.class) < stones ? Material.STONE : Material.AIR);
+            return block;
+        });
+        return req;
+    }
+
+    private void setupGhasts(int count) {
+        List<Entity> ghasts = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            Entity ghast = mock(Entity.class);
+            when(ghast.getType()).thenReturn(EntityType.GHAST);
+            Location location = mock(Location.class);
+            when(ghast.getLocation()).thenReturn(location);
+            ghasts.add(ghast);
+        }
+        when(world.getNearbyEntities(any(BoundingBox.class))).thenReturn(ghasts);
+    }
+
+    private int completionTimes(int wanted) {
+        ChallengeResult result = new TryToComplete(addon, user, challenge, world, topLabel, permissionPrefix).build(wanted);
+        assertTrue(result.isMeetsRequirements());
+        return result.getFactor();
+    }
+
+    @Test
+    void testIslandBlocksOneShortOfTwoCompletions() {
+        setupStoneRow(7, 10).setRequiredBlocks(Map.of(Material.STONE, 4));
+        assertEquals(1, completionTimes(5));
+    }
+
+    @Test
+    void testIslandBlocksExactlyTwoCompletions() {
+        setupStoneRow(8, 10).setRequiredBlocks(Map.of(Material.STONE, 4));
+        assertEquals(2, completionTimes(5));
+    }
+
+    @Test
+    void testIslandEntitiesOneShortOfTwoCompletions() {
+        setupStoneRow(0, 1).setRequiredEntities(Map.of(EntityType.GHAST, 4));
+        setupGhasts(7);
+        assertEquals(1, completionTimes(5));
+    }
+
+    @Test
+    void testIslandEntitiesExactlyTwoCompletions() {
+        setupStoneRow(0, 1).setRequiredEntities(Map.of(EntityType.GHAST, 4));
+        setupGhasts(8);
+        assertEquals(2, completionTimes(5));
+    }
+
+    /**
+     * A tag that matches only stone.
+     */
+    @SuppressWarnings("unchecked")
+    private Tag<Material> stoneTag() {
+        Tag<Material> tag = mock(Tag.class);
+        when(tag.isTagged(any())).thenAnswer(inv -> inv.getArgument(0) == Material.STONE);
+        return tag;
+    }
+
+    @Test
+    void testIslandTagsOneShortOfTwoCompletions() {
+        setupStoneRow(7, 10).setRequiredMaterialTags(Map.of(stoneTag(), 4));
+        assertEquals(1, completionTimes(5));
+    }
+
+    /**
+     * There are blocks for five completions, but entities for only one.
+     */
+    @Test
+    void testIslandTagsKeepTheEntityLimit() {
+        IslandRequirements req = setupStoneRow(10, 10);
+        req.setRequiredEntities(Map.of(EntityType.GHAST, 1));
+        req.setRequiredMaterialTags(Map.of(stoneTag(), 2));
+        setupGhasts(1);
+        assertEquals(1, completionTimes(5));
     }
 }

@@ -31,8 +31,9 @@ public class MultiBiomeSelector extends UnifiedMultiSelector<Biome> {
 
     private MultiBiomeSelector(User user, Set<Biome> excluded,
             BiConsumer<Boolean, Collection<Biome>> consumer) {
-        super(user, Mode.ANY, consumer);
+        // Must be set before the super constructor, as that calls getElements()
         this.excluded = excluded;
+        super(user, Mode.ANY, consumer);
     }
 
     /**
