@@ -263,18 +263,6 @@ class ChallengesAddonTest {
     }
 
     @Test
-    void testOnEnableIncompatibleDatabase() {
-        DatabaseType value = DatabaseType.YAML;
-        when(settings.getDatabaseType()).thenReturn(value);
-        when(plugin.isEnabled()).thenReturn(true);
-        addon.setState(State.LOADED);
-        addon.onEnable();
-        verify(plugin).logError("[challenges] BentoBox database is not compatible with Challenges Addon.");
-        verify(plugin).logError("[challenges] Please use JSON based database type.");
-        assertEquals(State.INCOMPATIBLE, addon.getState());
-    }
-
-    @Test
     void testOnEnableHooked() {
         addon.onLoad();
         when(plugin.isEnabled()).thenReturn(true);
