@@ -12,7 +12,6 @@ import world.bentobox.bentobox.api.addons.Addon;
 import world.bentobox.bentobox.api.addons.GameModeAddon;
 import world.bentobox.bentobox.api.configuration.Config;
 import world.bentobox.bentobox.api.flags.Flag;
-import world.bentobox.bentobox.database.DatabaseSetup.DatabaseType;
 import world.bentobox.bentobox.hooks.VaultHook;
 import world.bentobox.bentobox.managers.RanksManager;
 import world.bentobox.challenges.commands.ChallengesGlobalPlayerCommand;
@@ -150,14 +149,6 @@ public class ChallengesAddon extends Addon {
         if (this.getState().equals(State.DISABLED))
         {
             this.logError("Challenges Addon is not available or disabled!");
-            return;
-        }
-
-        if (this.isInCompatibleDatabase())
-        {
-            this.logError("BentoBox database is not compatible with Challenges Addon.");
-            this.logError("Please use JSON based database type.");
-            this.setState(State.INCOMPATIBLE);
             return;
         }
 
@@ -330,16 +321,6 @@ public class ChallengesAddon extends Addon {
         // Save template
         this.saveResource("template.yml",false);
         this.saveResource("default.json",false);
-    }
-
-
-    /**
-     * This method checks if database is compatible with Challenges addon.
-     * @return {@code true} if database type is YAML, {@code false} - otherwise.
-     */
-    private boolean isInCompatibleDatabase()
-    {
-        return this.getPlugin().getSettings().getDatabaseType().equals(DatabaseType.YAML);
     }
 
 
