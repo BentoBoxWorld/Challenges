@@ -1699,7 +1699,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
         return req;
     }
 
-    private void setupGhasts(int count) {
+    private List<Entity> setupGhasts(int count) {
         List<Entity> ghasts = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             Entity ghast = mock(Entity.class);
@@ -1709,6 +1709,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
             ghasts.add(ghast);
         }
         when(world.getNearbyEntities(any(BoundingBox.class))).thenReturn(ghasts);
+        return ghasts;
     }
 
     private int completionTimes(int wanted) {
@@ -1769,5 +1770,76 @@ class TryToCompleteTest extends AbstractChallengesTest {
         req.setRequiredMaterialTags(Map.of(stoneTag(), 2));
         setupGhasts(1);
         assertEquals(1, completionTimes(5));
+    }
+
+    // -------------------------------------------------------------------------
+    // Entities together with other island requirements
+    // -------------------------------------------------------------------------
+
+    private boolean complete() {
+        return TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix);
+    }
+
+    @Test
+    void testEntitiesAreRemovedWhenBlocksAreRequiredToo() {
+        IslandRequirements req = setupStoneRow(1, 1);
+        req.setRequiredEntities(Map.of(EntityType.GHAST, 1));
+        req.setRequiredBlocks(Map.of(Material.STONE, 1));
+        req.setRemoveEntities(true);
+        List<Entity> ghasts = setupGhasts(1);
+
+        assertTrue(complete());
+        verify(ghasts.getFirst()).remove();
+    }
+
+    @Test
+    void testEntitiesAreRemovedWhenTagsAreRequiredToo() {
+        IslandRequirements req = setupStoneRow(1, 1);
+        req.setRequiredEntities(Map.of(EntityType.GHAST, 1));
+        req.setRequiredMaterialTags(Map.of(stoneTag(), 1));
+        req.setRemoveEntities(true);
+        List<Entity> ghasts = setupGhasts(1);
+
+        assertTrue(complete());
+        verify(ghasts.getFirst()).remove();
+    }
+
+    @Test
+    void testEntitiesStayWhenBlocksAreMissing() {
+        IslandRequirements req = setupStoneRow(0, 1);
+        req.setRequiredEntities(Map.of(EntityType.GHAST, 1));
+        req.setRequiredBlocks(Map.of(Material.STONE, 1));
+        req.setRemoveEntities(true);
+        List<Entity> ghasts = setupGhasts(1);
+
+        assertFalse(complete());
+        verify(ghasts.getFirst(), never()).remove();
+    }
+
+    /**
+     * Sets up a challenge that needs three entities with a tag that only ghasts have.
+     */
+    @SuppressWarnings("unchecked")
+    private void setupEntityTag(int ghasts) {
+        Tag<EntityType> tag = mock(Tag.class);
+        when(tag.isTagged(any())).thenAnswer(inv -> inv.getArgument(0) == EntityType.GHAST);
+        when(tag.getKey()).thenReturn(NamespacedKey.minecraft("ghasts"));
+        setupStoneRow(0, 3).setRequiredEntityTypeTags(Map.of(tag, 3));
+        List<Entity> entities = setupGhasts(ghasts);
+        // Each entity is close to every position of the row
+        when(world.getNearbyEntities(any(Location.class), Mockito.anyDouble(), Mockito.anyDouble(),
+            Mockito.anyDouble())).thenReturn(entities);
+    }
+
+    @Test
+    void testEntityTagsCountEachEntityOnce() {
+        setupEntityTag(1);
+        assertFalse(complete());
+    }
+
+    @Test
+    void testEntityTagsSeveralCompletions() {
+        setupEntityTag(8);
+        assertEquals(2, completionTimes(5));
     }
 }
