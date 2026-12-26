@@ -307,7 +307,7 @@ public class EditSettingsPanel extends CommonPanel
                 icon = new ItemStack(Material.GRASS_BLOCK);
                 clickHandler = (panel, user1, clickType, i) -> {
                     this.settings.setStoreAsIslandData(!this.settings.isStoreAsIslandData());
-                    // TODO: Migration
+                    // Existing data is not migrated.
                     panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
                     this.addon.saveSettings();
                     return true;

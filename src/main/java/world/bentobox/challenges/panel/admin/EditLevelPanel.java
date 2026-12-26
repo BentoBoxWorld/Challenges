@@ -36,6 +36,7 @@ import world.bentobox.challenges.panel.ConversationUtils;
 import world.bentobox.challenges.panel.util.ChallengeSelector;
 import world.bentobox.challenges.panel.util.ItemSelector;
 import world.bentobox.challenges.panel.util.MultiBlockSelector;
+import world.bentobox.challenges.panel.util.UnifiedMultiSelector;
 import world.bentobox.challenges.utils.Constants;
 import world.bentobox.challenges.utils.Utils;
 
@@ -226,7 +227,7 @@ public class EditLevelPanel extends CommonPagedPanel<Challenge>
                 challenge.getFriendlyName().toLowerCase().contains(this.searchString.toLowerCase()) ||
                 challenge.getUniqueId().toLowerCase().contains(this.searchString.toLowerCase()) ||
                 challenge.getChallengeType().name().toLowerCase().contains(this.searchString)).
-            collect(Collectors.toList());
+            toList();
 
         this.populateElements(panelBuilder, challengeList);
 
@@ -603,7 +604,7 @@ public class EditLevelPanel extends CommonPagedPanel<Challenge>
                     }
 
                     MultiBlockSelector.open(this.user,
-                        MultiBlockSelector.Mode.ANY,
+                        UnifiedMultiSelector.Mode.ANY,
                         collection,
                         (status, materials) ->
                         {
@@ -637,7 +638,7 @@ public class EditLevelPanel extends CommonPagedPanel<Challenge>
                     collection.removeAll(this.challengeLevel.getIgnoreRewardMetaData());
 
                     MultiBlockSelector.open(this.user,
-                        MultiBlockSelector.Mode.ANY,
+                        UnifiedMultiSelector.Mode.ANY,
                         collection,
                         (status, materials) ->
                         {
@@ -831,7 +832,7 @@ public class EditLevelPanel extends CommonPagedPanel<Challenge>
                         collect(Collectors.toMap(challenge -> challenge,
                             challenge -> this.generateChallengeDescription(challenge, null),
                             (a, b) -> b,
-                            () -> new LinkedHashMap<>(challengeList.size())));
+                            () -> LinkedHashMap.newLinkedHashMap(challengeList.size())));
 
                     // Open select gui
                     ChallengeSelector.open(this.user,
@@ -867,7 +868,7 @@ public class EditLevelPanel extends CommonPagedPanel<Challenge>
                         collect(Collectors.toMap(challenge -> challenge,
                             challenge -> this.generateChallengeDescription(challenge, null),
                             (a, b) -> b,
-                            () -> new LinkedHashMap<>(challengeList.size())));
+                            () -> LinkedHashMap.newLinkedHashMap(challengeList.size())));
 
                     // Open select gui
                     ChallengeSelector.open(this.user,

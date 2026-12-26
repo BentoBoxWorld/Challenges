@@ -81,7 +81,7 @@ public class WebManager
 				{
 					catalogContent = gitHubWebAPI.getRepository("BentoBoxWorld", "weblink").
 						getContent("challenges/catalog.json").
-						getContent().replaceAll("\\n", "");
+						getContent().replace("\n", "");
 				}
 				catch (Exception e)
 				{
@@ -164,7 +164,7 @@ public class WebManager
 				challengeLibrary = gitHubWebAPI.getRepository("BentoBoxWorld", "weblink").
 					getContent("challenges/library/" + entry.repository() + ".json").
 					getContent().
-					replaceAll("\\n", "");
+					replace("\n", "");
 			}
 			catch (Exception e)
 			{

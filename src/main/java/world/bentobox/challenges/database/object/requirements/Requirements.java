@@ -21,7 +21,7 @@ public abstract class Requirements
 	/**
 	 * Constructor Requirements creates a new Requirements instance.
 	 */
-	public Requirements()
+	protected Requirements()
 	{
 		// Empty Constructor
 	}

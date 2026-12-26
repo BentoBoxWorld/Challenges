@@ -152,7 +152,8 @@ class ChallengesAddonTest {
         Server server = mock(Server.class);
         mockedBukkit.when(Bukkit::getServer).thenReturn(server);
         mockedBukkit.when(Bukkit::getLogger).thenReturn(Logger.getAnonymousLogger());
-        mockedBukkit.when(Bukkit::getPluginManager).thenReturn(mock(PluginManager.class));
+        PluginManager pluginManager = mock(PluginManager.class);
+        mockedBukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
 
         // Addon
         addon = new ChallengesAddon();

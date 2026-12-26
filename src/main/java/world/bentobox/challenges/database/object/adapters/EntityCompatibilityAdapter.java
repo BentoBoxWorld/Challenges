@@ -67,7 +67,7 @@ public class EntityCompatibilityAdapter implements
 				EntityType entityType = EntityType.valueOf(entrySet.getKey());
 				map.put(entityType, entrySet.getValue().getAsInt());
 			}
-			catch (IllegalArgumentException e)
+			catch (IllegalArgumentException _)
 			{
 				if (entrySet.getKey().equals("PIG_ZOMBIE"))
 				{

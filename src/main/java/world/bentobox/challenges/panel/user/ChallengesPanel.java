@@ -86,7 +86,6 @@ public class ChallengesPanel extends CommonPanel
         // Create lists for builder.
         this.updateFreeChallengeList();
         this.updateChallengeList();
-        // this.updateLevelList();
 
         // Start building panel.
         TemplatedPanelBuilder panelBuilder = new TemplatedPanelBuilder();
@@ -315,7 +314,6 @@ public class ChallengesPanel extends CommonPanel
 
         if (template.description() != null && !template.description().isBlank())
         {
-            // TODO: adding parameters could be useful.
             builder.description(this.user.getTranslation(this.world, template.description()));
         }
         else
@@ -562,12 +560,10 @@ public class ChallengesPanel extends CommonPanel
 
         if (template.description() != null && !template.description().isBlank())
         {
-            // TODO: adding parameters could be useful.
             builder.description(this.user.getTranslation(this.world, template.description()));
         }
         else
         {
-            // TODO: Complete description generate.
             builder.description(this.generateLevelDescription(level, this.user));
         }
 

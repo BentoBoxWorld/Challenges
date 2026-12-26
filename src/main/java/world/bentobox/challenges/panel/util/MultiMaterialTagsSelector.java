@@ -56,7 +56,7 @@ public class MultiMaterialTagsSelector extends UnifiedMultiSelector<Tag<Material
      */
     private MultiMaterialTagsSelector(User user, Mode mode, Set<Tag<Material>> excluded,
             BiConsumer<Boolean, Collection<Tag<Material>>> consumer) {
-        super(user, Mode.ANY, consumer);
+        super(user, mode, consumer);
         this.excluded = excluded;
     }
 
@@ -120,7 +120,7 @@ public class MultiMaterialTagsSelector extends UnifiedMultiSelector<Tag<Material
 
         // Remove specific known tags.
         list.remove(Tag.BLOCKS_WIND_CHARGE_EXPLOSIONS);
-        list.remove(Tag.CONVERTABLE_TO_MUD);
+        list.remove(Tag.CONVERTIBLE_TO_MUD);
         list.remove(Tag.DAMPENS_VIBRATIONS);
         list.remove(Tag.DOES_NOT_BLOCK_HOPPERS);
         list.remove(Tag.ENCHANTMENT_POWER_PROVIDER);

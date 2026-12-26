@@ -31,6 +31,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
@@ -379,14 +381,23 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testSaveChallenge() throws InterruptedException {
+    void testSaveChallenge() {
         cm.saveChallenge(challenge);
-        Thread.sleep(500);
         File chDir = new File(database, "Challenge");
-        assertTrue(chDir.exists());
         File check = new File(chDir, cName + ".json");
-        assertTrue(check.exists());
+        assertTrue(waitForFile(check));
         removeLine(check);
+    }
+
+    /**
+     * Objects are saved asynchronously, so wait for the file to show up.
+     */
+    private boolean waitForFile(File file) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (file.length() == 0 && System.nanoTime() < deadline) {
+            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(10));
+        }
+        return file.length() > 0;
     }
 
     private void removeLine(File inputFile) {
@@ -411,13 +422,11 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testSaveLevel() throws InterruptedException {
+    void testSaveLevel() {
         cm.saveLevel(level);
-        Thread.sleep(500);
         File chDir = new File(database, "ChallengeLevel");
-        assertTrue(chDir.exists());
         File check = new File(chDir, GAME_MODE_NAME + "_novice.json");
-        assertTrue(check.exists());
+        assertTrue(waitForFile(check));
         removeLine(check);
     }
 
@@ -551,7 +560,8 @@ class ChallengesManagerTest {
     void testResetChallengeForEveryoneWithoutHistory() throws Exception {
         this.runTasksNow();
         settings.setStoreHistory(false);
-        when(addon.getIslands()).thenReturn(mock(IslandsManager.class));
+        IslandsManager islandsManager = mock(IslandsManager.class);
+        when(addon.getIslands()).thenReturn(islandsManager);
         ChallengesPlayerData offline = new ChallengesPlayerData(UUID.randomUUID().toString());
         offline.addChallengeDone(cName, 1);
         when(this.mockPlayersDatabase().loadObjects()).thenReturn(List.of(offline));

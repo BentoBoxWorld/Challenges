@@ -105,8 +105,8 @@ public class MultiplePanel
 
         // Collect tooltips.
         List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(action.tooltip())).
+            filter(entry -> entry.tooltip() != null).
+            map(entry -> this.user.getTranslation(entry.tooltip())).
             filter(text -> !text.isBlank()).
             collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
 
@@ -159,8 +159,8 @@ public class MultiplePanel
 
         // Collect tooltips.
         List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(action.tooltip())).
+            filter(entry -> entry.tooltip() != null).
+            map(entry -> this.user.getTranslation(entry.tooltip())).
             filter(text -> !text.isBlank()).
             collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
 
@@ -239,8 +239,8 @@ public class MultiplePanel
 
         // Collect tooltips.
         List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(action.tooltip())).
+            filter(entry -> entry.tooltip() != null).
+            map(entry -> this.user.getTranslation(entry.tooltip())).
             filter(text -> !text.isBlank()).
             collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
 

@@ -24,13 +24,18 @@ import world.bentobox.challenges.utils.Utils;
 public class ResetCommand extends ConfirmableCommand
 {
     /**
+     * Command label, permission and message key.
+     */
+    private static final String RESET = "reset";
+
+    /**
      * Default constructor for Composite Command.
      * @param addon Challenges addon.
      * @param cmd Parent Command.
      */
     public ResetCommand(Addon addon, CompositeCommand cmd)
     {
-        super(addon, cmd, "reset");
+        super(addon, cmd, RESET);
         this.addon = (ChallengesAddon) addon;
     }
 
@@ -41,7 +46,7 @@ public class ResetCommand extends ConfirmableCommand
     @Override
     public void setup()
     {
-        this.setPermission("reset");
+        this.setPermission(RESET);
         this.setParametersHelp("challenges.commands.admin.reset.parameters");
         this.setDescription("challenges.commands.admin.reset.description");
     }
@@ -145,7 +150,7 @@ public class ResetCommand extends ConfirmableCommand
                         {
                             Utils.sendMessage(user,
                                 this.getWorld(),
-                                Constants.MESSAGES + "reset",
+                                Constants.MESSAGES + RESET,
                                 Constants.PARAMETER_NAME, challenge.getFriendlyName(),
                                 Constants.PARAMETER_PLAYER, target.getName());
                         }

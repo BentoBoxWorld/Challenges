@@ -116,7 +116,12 @@ public class TryToComplete
     // ---------------------------------------------------------------------
 
 
-    @Deprecated
+    /**
+     * @param user User who completes the challenge.
+     * @return this object.
+     * @deprecated Use {@link #complete} or the full constructor.
+     */
+    @Deprecated(since = "0.5.0")
     public TryToComplete user(User user)
     {
         this.user = user;
@@ -124,7 +129,11 @@ public class TryToComplete
     }
 
 
-    @Deprecated
+    /**
+     * @param addon Challenges addon.
+     * @deprecated Use {@link #complete} or the full constructor.
+     */
+    @Deprecated(since = "0.5.0")
     public TryToComplete(ChallengesAddon addon)
     {
         this.addon = addon;
@@ -958,7 +967,7 @@ public class TryToComplete
 
         if (self)
         {
-            this.addon.getLogger().info("Running command '" + cmd + "' as " + recipient.getName());
+            this.addon.log("Running command '" + cmd + "' as " + recipient.getName());
             cmd = cmd.substring(6);
         }
 
@@ -979,7 +988,7 @@ public class TryToComplete
                 this.showError(parsed);
             }
         }
-        catch (Exception e)
+        catch (Exception _)
         {
             this.showError(parsed);
         }

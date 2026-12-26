@@ -271,7 +271,8 @@ class ResetCommandTest extends AdminCommandTestBase {
         when(user.getTranslation(any(World.class), anyString(), any(String[].class))).thenReturn("Are you sure?");
         BukkitScheduler scheduler = mock(BukkitScheduler.class);
         mockedBukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
-        when(scheduler.runTaskLater(any(), any(Runnable.class), anyLong())).thenReturn(mock(BukkitTask.class));
+        BukkitTask task = mock(BukkitTask.class);
+        when(scheduler.runTaskLater(any(), any(Runnable.class), anyLong())).thenReturn(task);
 
         assertTrue(rc.execute(user, "reset", List.of("*", "mychal")));
         verify(chm, never()).resetChallengeForEveryone(any(), any());

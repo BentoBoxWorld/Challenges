@@ -123,7 +123,7 @@ public class ListUsersPanel extends CommonPagedPanel<OfflinePlayer>
                     // If element name is set and name contains search field, then do not filter out.
                     this.getName(element).toLowerCase().contains(this.searchString.toLowerCase())).
                 distinct().
-                collect(Collectors.toList());
+                toList();
         }
     }
 
@@ -316,7 +316,7 @@ public class ListUsersPanel extends CommonPagedPanel<OfflinePlayer>
                 filter(player -> this.addon.getIslands().getIsland(this.world, player.getPlayerUUID()) != null).
                 // Those who are offline too, so not Players#getPlayer, which is null for them.
                 map(player -> Bukkit.getOfflinePlayer(player.getPlayerUUID())).
-                collect(Collectors.toList());
+                toList();
             default -> new ArrayList<>(this.world.getPlayers());
         };
     }

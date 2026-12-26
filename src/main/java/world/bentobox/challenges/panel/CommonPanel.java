@@ -589,7 +589,7 @@ public abstract class CommonPanel {
         }
             };
 
-            String warning = s.reduceStatistic() ? this.user.getTranslationOrNothing(reference + "warning")
+            String warning = Boolean.TRUE.equals(s.reduceStatistic()) ? this.user.getTranslationOrNothing(reference + "warning")
                     : "";
             statistics.append(this.user.getTranslationOrNothing(reference + "lore", Constants.PARAMETER_STATISTIC, statistic, "[warning]",
                     warning));
@@ -845,7 +845,7 @@ public abstract class CommonPanel {
         // Remove empty lines and returns as a list.
 
         return Arrays.stream(returnString.replaceAll(Constants.BLANK_LINE_REGEX, "").split("\n"))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     /**
@@ -877,7 +877,7 @@ public abstract class CommonPanel {
                         : this.user.getTranslationOrNothing(reference + "waiver", Constants.PARAMETER_NUMBER,
                                 String.valueOf(waiverAdd));
         // Get rewards in single string
-        String rewards = !levelStatus.isUnlocked() ? "" : this.generateReward(level);
+        String rewards = levelStatus.isUnlocked() ? this.generateReward(level) : "";
 
         String description = this.user
                 .getTranslationOrNothing("challenges.levels." + level.getUniqueId() + ".description");
@@ -894,7 +894,7 @@ public abstract class CommonPanel {
         // Remove empty lines and returns as a list.
 
         return Arrays.stream(returnString.replaceAll(Constants.BLANK_LINE_REGEX, "").split("\n"))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     /**

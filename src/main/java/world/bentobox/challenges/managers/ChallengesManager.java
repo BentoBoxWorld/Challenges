@@ -1,8 +1,8 @@
 package world.bentobox.challenges.managers;
 
 
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -463,7 +463,7 @@ public class ChallengesManager
 
         this.savePlayerData(playerID.toString());
 
-        // TODO: It would be necessary to remove also data, if they stores islands.
+        // Data that is stored per island is not removed.
         // Unfortunately, I do not know all worlds. Checking everything would be bad. Probably, I could
         // add extra map that links players with their cached island data?
     }
@@ -526,14 +526,12 @@ public class ChallengesManager
 
         for (String uniqueID : level.getChallenges())
         {
-            if (!this.challengeCacheData.containsKey(uniqueID))
+            if (!this.challengeCacheData.containsKey(uniqueID) &&
+                (!this.challengeDatabase.objectExists(uniqueID) ||
+                    !this.loadChallenge(this.challengeDatabase.loadObject(uniqueID), Bukkit.getWorld(level.getWorld()), false, null, true)))
             {
-                if (!this.challengeDatabase.objectExists(uniqueID) ||
-                    !this.loadChallenge(this.challengeDatabase.loadObject(uniqueID), Bukkit.getWorld(level.getWorld()), false, null, true))
-                {
-                    this.addon.logError("Cannot find " + uniqueID + " challenge for " + level.getUniqueId());
-                    return false;
-                }
+                this.addon.logError("Cannot find " + uniqueID + " challenge for " + level.getUniqueId());
+                return false;
             }
         }
 
@@ -954,9 +952,7 @@ public class ChallengesManager
 
             if (this.settings.getLifeSpan() > 0)
             {
-                Calendar calendar = Calendar.getInstance();
-                calendar.add(Calendar.DAY_OF_YEAR, -this.settings.getLifeSpan());
-                long survivalTime = calendar.getTimeInMillis();
+                long survivalTime = ZonedDateTime.now().minusDays(this.settings.getLifeSpan()).toInstant().toEpochMilli();
 
                 Iterator<LogEntry> entryIterator = cachedData.getHistory().iterator();
 
@@ -2097,12 +2093,12 @@ public class ChallengesManager
      */
     public List<String> getAllChallengesNames(@NonNull World world)
     {
-        return this.islandWorldManager.getAddon(world).map(gameMode ->
+        return this.islandWorldManager.getAddon(world).<List<String>>map(gameMode ->
             this.challengeCacheData.values().stream().
                 filter(challenge -> challenge.matchGameMode(gameMode.getDescription().getName())).
                 sorted(this.challengeComparator).
                 map(Challenge::getUniqueId).
-                collect(Collectors.toList())).
+                collect(Collectors.toCollection(ArrayList::new))).
             orElse(Collections.emptyList());
     }
 
@@ -2115,11 +2111,11 @@ public class ChallengesManager
      */
     public List<Challenge> getAllChallenges(@NonNull World world)
     {
-        return this.islandWorldManager.getAddon(world).map(gameMode ->
+        return this.islandWorldManager.getAddon(world).<List<Challenge>>map(gameMode ->
             this.challengeCacheData.values().stream().
                 filter(challenge -> challenge.matchGameMode(gameMode.getDescription().getName())).
                 sorted(this.challengeComparator).
-                collect(Collectors.toList())).
+                collect(Collectors.toCollection(ArrayList::new))).
             orElse(Collections.emptyList());
     }
 
@@ -2132,12 +2128,12 @@ public class ChallengesManager
     public List<Challenge> getFreeChallenges(@NonNull World world)
     {
         // Free Challenges hides under FREE level.
-        return this.islandWorldManager.getAddon(world).map(gameMode ->
+        return this.islandWorldManager.getAddon(world).<List<Challenge>>map(gameMode ->
             this.challengeCacheData.values().stream().
                 filter(challenge -> challenge.getLevel().equals(FREE) &&
                     challenge.matchGameMode(gameMode.getDescription().getName())).
                 sorted(Comparator.comparing(Challenge::getOrder)).
-                collect(Collectors.toList())).
+                collect(Collectors.toCollection(ArrayList::new))).
                 orElse(Collections.emptyList());
     }
 
@@ -2167,7 +2163,7 @@ public class ChallengesManager
                 filter(Objects::nonNull).
                 filter(challenge -> includeUndeployed || challenge.isDeployed()).
                 sorted(Comparator.comparing(Challenge::getOrder)).
-                collect(Collectors.toList());
+                collect(Collectors.toCollection(ArrayList::new));
     }
 
 
@@ -2250,7 +2246,7 @@ public class ChallengesManager
 
     /**
      * This method removes challenge from cache and memory.
-     * TODO: This will not remove challenge from user data. Probably should do it.
+     * The challenge is not removed from user data.
      * @param challenge that must be removed.
      */
     public void deleteChallenge(Challenge challenge)
@@ -2358,11 +2354,11 @@ public class ChallengesManager
      */
     private List<ChallengeLevel> getLevels(String gameMode)
     {
-        // TODO: Probably need to check also database.
+        // Only levels that are loaded in the cache are returned.
         return this.levelCacheData.values().stream().
             sorted(ChallengeLevel::compareTo).
             filter(level -> level.matchGameMode(gameMode)).
-            collect(Collectors.toList());
+            collect(Collectors.toCollection(ArrayList::new));
     }
 
 
@@ -2373,12 +2369,12 @@ public class ChallengesManager
      */
     public List<String> getLevelNames(@NonNull World world)
     {
-        return this.islandWorldManager.getAddon(world).map(gameMode ->
+        return this.islandWorldManager.getAddon(world).<List<String>>map(gameMode ->
             this.levelCacheData.values().stream().
                 sorted(ChallengeLevel::compareTo).
                 filter(level -> level.matchGameMode(gameMode.getDescription().getName())).
                 map(ChallengeLevel::getUniqueId).
-                collect(Collectors.toList())).
+                collect(Collectors.toCollection(ArrayList::new))).
             orElse(Collections.emptyList());
     }
 
@@ -2552,7 +2548,7 @@ public class ChallengesManager
 
     /**
      * This method removes challenge level from cache and memory.
-     * TODO: This will not remove level from user data. Probably should do it.
+     * The level is not removed from user data.
      * @param challengeLevel Level that must be removed.
      */
     public void deleteChallengeLevel(ChallengeLevel challengeLevel)

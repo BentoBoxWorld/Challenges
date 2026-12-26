@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -185,7 +186,7 @@ class EditPanelsTest {
         var ctor = type.getDeclaredConstructor(ChallengesAddon.class, User.class, World.class, String.class,
             String.class, edited.getClass());
         ctor.setAccessible(true);
-        CommonPanel panel = Mockito.spy(ctor.newInstance(addon, user, world, "island", "bskyblock.", edited));
+        CommonPanel panel = spy(ctor.newInstance(addon, user, world, "island", "bskyblock.", edited));
         var build = CommonPanel.class.getDeclaredMethod("build");
         build.setAccessible(true);
         build.invoke(Mockito.doNothing().when(panel));

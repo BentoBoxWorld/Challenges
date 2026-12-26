@@ -64,7 +64,7 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
                 filter(lang -> lang != null && !lang.isBlank()).
                 distinct().
                 sorted(String.CASE_INSENSITIVE_ORDER).
-                collect(Collectors.toList());
+                toList();
             this.selectedLanguage = this.pickInitialLanguage();
         }
         else
@@ -169,7 +169,7 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
             map(file -> LibraryEntry.fromTemplate(
                 file.getName().substring(0, file.getName().length() - 5),
                 Material.PAPER)).
-            collect(Collectors.toList());
+            toList();
     }
 
 
@@ -196,7 +196,7 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
             map(file -> LibraryEntry.fromTemplate(
                 file.getName().substring(0, file.getName().length() - 4),
                 Material.PAPER)).
-            collect(Collectors.toList());
+            toList();
     }
 
 
@@ -229,7 +229,7 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
                 element.language().toLowerCase().contains(query));
         }
 
-        this.filterElements = stream.distinct().collect(Collectors.toList());
+        this.filterElements = stream.distinct().toList();
     }
 
 

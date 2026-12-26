@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -53,7 +54,7 @@ public class TopCompletedCache
     /**
      * Game mode name to its ranking, best first. Replaced as a whole on each rebuild.
      */
-    private volatile Map<String, List<Entry>> rankings = Map.of();
+    private final AtomicReference<Map<String, List<Entry>>> rankings = new AtomicReference<>(Map.of());
 
     private volatile boolean loading;
 
@@ -151,7 +152,7 @@ public class TopCompletedCache
         Map<String, List<Entry>> result = new HashMap<>();
         this.gameModes.forEach(gameMode ->
             result.put(gameMode.getDescription().getName(), this.rank(gameMode.getOverWorld(), records)));
-        this.rankings = result;
+        this.rankings.set(Map.copyOf(result));
     }
 
 
@@ -216,7 +217,7 @@ public class TopCompletedCache
 
             String name = this.addon.getPlayers().getName(e.getKey());
 
-            if (name != null && !name.isBlank())
+            if (!name.isBlank())
             {
                 entries.add(new Entry(name, e.getValue()));
             }
@@ -233,7 +234,7 @@ public class TopCompletedCache
         {
             return UUID.fromString(id);
         }
-        catch (IllegalArgumentException e)
+        catch (IllegalArgumentException _)
         {
             // An island record
             return null;
@@ -249,7 +250,7 @@ public class TopCompletedCache
     @Nullable
     public Entry get(String gameMode, int place)
     {
-        List<Entry> ranking = this.rankings.getOrDefault(gameMode, List.of());
+        List<Entry> ranking = this.rankings.get().getOrDefault(gameMode, List.of());
         return place < 1 || place > ranking.size() ? null : ranking.get(place - 1);
     }
 }

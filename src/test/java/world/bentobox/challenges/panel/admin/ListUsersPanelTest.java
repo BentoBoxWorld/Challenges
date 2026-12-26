@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -114,7 +115,7 @@ class ListUsersPanelTest {
         var ctor = ListUsersPanel.class.getDeclaredConstructor(ChallengesAddon.class, User.class, World.class,
                 String.class, String.class, ListUsersPanel.Mode.class);
         ctor.setAccessible(true);
-        ListUsersPanel panel = Mockito.spy(ctor.newInstance(addon, user, world, "island", "bskyblock.", mode));
+        ListUsersPanel panel = spy(ctor.newInstance(addon, user, world, "island", "bskyblock.", mode));
         Mockito.doNothing().when(panel).build();
         return panel;
     }
@@ -149,9 +150,9 @@ class ListUsersPanelTest {
     @Test
     void testPlayersWithIslandsIncludesOfflinePlayers() throws Exception {
         UUID uuid = UUID.randomUUID();
-        Players record = mock(Players.class);
-        when(record.getPlayerUUID()).thenReturn(uuid);
-        when(players.getPlayers()).thenReturn(List.of(record));
+        Players storedPlayer = mock(Players.class);
+        when(storedPlayer.getPlayerUUID()).thenReturn(uuid);
+        when(players.getPlayers()).thenReturn(List.of(storedPlayer));
         OfflinePlayer offline = mock(OfflinePlayer.class);
         when(offline.getUniqueId()).thenReturn(uuid);
         when(players.getName(uuid)).thenReturn("carla");

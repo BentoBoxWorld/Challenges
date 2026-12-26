@@ -65,10 +65,13 @@ class CommonPagedPanelTest {
         }
 
         @Override
-        protected void build() { }
+        protected void build() {
+            // Not needed for tests
+        }
 
         @Override
         protected void updateFilters() {
+            // Not needed for tests
         }
 
         @Override

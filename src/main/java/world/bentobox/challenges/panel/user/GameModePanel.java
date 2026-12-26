@@ -155,7 +155,6 @@ public class GameModePanel extends CommonPanel
 
         if (template.description() != null && !template.description().isBlank())
         {
-            // TODO: adding parameters could be useful.
             builder.description(this.user.getTranslation(this.world, template.description()));
         }
         else

@@ -9,7 +9,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.Statistic;
@@ -114,7 +113,7 @@ public class ManageStatisticsPanel extends CommonPagedPanel<StatisticRec>
                     element.statistic().getKey().getKey().toLowerCase(Locale.ENGLISH)
                                 .contains(this.searchString.toLowerCase(Locale.ENGLISH))).
 				distinct().
-				collect(Collectors.toList());
+				toList();
 		}
 	}
 
@@ -266,7 +265,7 @@ public class ManageStatisticsPanel extends CommonPagedPanel<StatisticRec>
         // Removal
         description.add(this.user.getTranslation(reference + "remove.name", "[value]",
                 this.user.getTranslation(reference + "remove.value."
-                        + (Objects.requireNonNullElse(rec.reduceStatistic(), false) ? "enabled" : "disabled"))));
+                        + (Boolean.TRUE.equals(rec.reduceStatistic()) ? "enabled" : "disabled"))));
 
         if (this.selectedStats.contains(rec))
 		{
@@ -403,7 +402,7 @@ public class ManageStatisticsPanel extends CommonPagedPanel<StatisticRec>
         case WALK_ONE_CM -> new ItemStack(Material.LEATHER_BOOTS);
         case WALK_ON_WATER_ONE_CM -> new ItemStack(Material.LILY_PAD);
         case WALK_UNDER_WATER_ONE_CM -> new ItemStack(Material.WATER_BUCKET);
-        default -> new ItemStack(Material.PAPER);
+        case null, default -> new ItemStack(Material.PAPER);
 
         };
     }
@@ -507,14 +506,14 @@ public class ManageStatisticsPanel extends CommonPagedPanel<StatisticRec>
             description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
         }
         case REMOVE_STATISTIC -> {
-            description.add(this.user.getTranslation(reference + (req.reduceStatistic() ? "enabled" : "disabled")));
+            description.add(this.user.getTranslation(reference + (Boolean.TRUE.equals(req.reduceStatistic()) ? "enabled" : "disabled")));
 
             icon = new ItemStack(Material.LEVER);
             clickHandler = (panel, user, clickType, slot) -> {
                 // Replace the old with the new
                 statisticsList.removeIf(sr -> sr.equals(req));
                 statisticsList.add(new StatisticRec(req.statistic(), req.entity(), req.material(), req.amount(),
-                        !req.reduceStatistic()));
+                        !Boolean.TRUE.equals(req.reduceStatistic())));
 
                 this.build();
                 return true;

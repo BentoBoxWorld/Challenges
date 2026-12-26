@@ -157,7 +157,7 @@ public class MultiEntityTypeTagsSelector extends UnifiedMultiSelector<Tag<Entity
                 String eggName = entType.getKey().getKey().toUpperCase(Locale.ENGLISH) + "_SPAWN_EGG";
                 try {
                     iconMaterial = Material.valueOf(eggName);
-                } catch (Exception e) {
+                } catch (Exception _) {
                     iconMaterial = Material.PAPER;
                 }
             } else {

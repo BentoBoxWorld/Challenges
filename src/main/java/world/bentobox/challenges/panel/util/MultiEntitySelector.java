@@ -6,7 +6,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
@@ -68,7 +67,7 @@ public class MultiEntitySelector extends UnifiedMultiSelector<EntityType> {
     protected List<EntityType> getElements() {
         return Arrays.stream(EntityType.values()).filter(entity -> excluded == null || !excluded.contains(entity))
                 .filter(entity -> !SingleEntitySelector.NON_ENTITIES.contains(entity))
-                .sorted(Comparator.comparing(EntityType::name)).collect(Collectors.toList());
+                .sorted(Comparator.comparing(EntityType::name)).toList();
     }
 
     /**

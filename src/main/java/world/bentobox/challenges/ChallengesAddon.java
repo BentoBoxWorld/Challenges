@@ -126,7 +126,7 @@ public class ChallengesAddon extends Addon {
         // Load the plugin's config
         this.loadSettings();
 
-        if (this.settings.isUseCommonGUI())
+        if (this.settings != null && this.settings.isUseCommonGUI())
         {
             new ChallengesGlobalPlayerCommand(this, this.hookedGameModes);
             new ChallengesGlobalAdminCommand(this, this.hookedGameModes);
@@ -216,7 +216,7 @@ public class ChallengesAddon extends Addon {
             {
                 Bukkit.getScheduler().runTaskTimerAsynchronously(
                     this.getPlugin(),
-                    bukkitTask -> ChallengesAddon.this.challengesManager.save(),
+                    bukkitTask -> this.challengesManager.save(),
                     this.settings.getAutoSaveTimer() * 60 * 20,
                     this.settings.getAutoSaveTimer() * 60 * 20
                 );

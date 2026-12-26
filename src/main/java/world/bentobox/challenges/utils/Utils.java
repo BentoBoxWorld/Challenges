@@ -35,6 +35,12 @@ import world.bentobox.bentobox.util.Util;
  */
 public class Utils
 {
+	private Utils()
+	{
+		// Utility class
+	}
+
+
 	/**
 	 * This method checks if 2 given item stacks are similar without durability check.
 	 * @param input First item.
@@ -421,9 +427,6 @@ public class Utils
 			return translation;
 		}
 
-		// Lang Utils do not have Environment :(
-		//LangUtilsHook.getEnvrionmentName(object, user);
-
 		// Nothing was found. Use just a prettify text function.
 		return Util.prettifyText(object.name());
 	}
@@ -727,8 +730,7 @@ public class Utils
 			return translation;
 		}
 
-		// Use Lang Utils Hook to translate material
-		//return LangUtilsHook.getStatisticName(object, user);
+		// Nothing was found. Use just a prettify text function.
 		return Util.prettifyText(object.name());
 	}
 

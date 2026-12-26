@@ -41,6 +41,7 @@ import world.bentobox.challenges.panel.util.EnvironmentSelector;
 import world.bentobox.challenges.panel.util.ItemSelector;
 import world.bentobox.challenges.panel.util.MultiBiomeSelector;
 import world.bentobox.challenges.panel.util.MultiBlockSelector;
+import world.bentobox.challenges.panel.util.UnifiedMultiSelector;
 import world.bentobox.challenges.utils.Constants;
 import world.bentobox.challenges.utils.Utils;
 
@@ -1156,7 +1157,7 @@ public class EditChallengePanel extends CommonPanel {
                     return true;
                 }
 
-                MultiBlockSelector.open(this.user, MultiBlockSelector.Mode.ANY, collection, (status, materials) -> {
+                MultiBlockSelector.open(this.user, UnifiedMultiSelector.Mode.ANY, collection, (status, materials) -> {
                     if (Boolean.TRUE.equals(status)) {
                         materials.addAll(requirements.getIgnoreMetaData());
                         requirements.setIgnoreMetaData(new HashSet<>(materials));
@@ -1184,7 +1185,7 @@ public class EditChallengePanel extends CommonPanel {
                 Set<Material> collection = Arrays.stream(Material.values()).collect(Collectors.toSet());
                 collection.removeAll(requirements.getIgnoreMetaData());
 
-                MultiBlockSelector.open(this.user, MultiBlockSelector.Mode.ANY, collection, (status, materials) -> {
+                MultiBlockSelector.open(this.user, UnifiedMultiSelector.Mode.ANY, collection, (status, materials) -> {
                     if (Boolean.TRUE.equals(status)) {
                         requirements.getIgnoreMetaData().removeAll(materials);
                     }
@@ -1867,7 +1868,7 @@ public class EditChallengePanel extends CommonPanel {
                     return true;
                 }
 
-                MultiBlockSelector.open(this.user, MultiBlockSelector.Mode.ANY, collection, (status, materials) -> {
+                MultiBlockSelector.open(this.user, UnifiedMultiSelector.Mode.ANY, collection, (status, materials) -> {
                     if (Boolean.TRUE.equals(status)) {
                         materials.addAll(this.challenge.getIgnoreRewardMetaData());
                         this.challenge.setIgnoreRewardMetaData(new HashSet<>(materials));
@@ -1895,7 +1896,7 @@ public class EditChallengePanel extends CommonPanel {
                 Set<Material> collection = Arrays.stream(Material.values()).collect(Collectors.toSet());
                 collection.removeAll(this.challenge.getIgnoreRewardMetaData());
 
-                MultiBlockSelector.open(this.user, MultiBlockSelector.Mode.ANY, collection, (status, materials) -> {
+                MultiBlockSelector.open(this.user, UnifiedMultiSelector.Mode.ANY, collection, (status, materials) -> {
                     if (Boolean.TRUE.equals(status)) {
                         this.challenge.getIgnoreRewardMetaData().removeAll(materials);
                     }
