@@ -7,8 +7,12 @@ bot that runs commands and clicks GUIs, then asserts on what the bot sees.
 
 It is a **separate Gradle sidecar** — it does not touch the Maven build. It deploys *prebuilt* jars:
 
-- **BentoBox 3.14.0** and **BSkyBlock 1.20.0** are downloaded (cached in `.deps/`).
-- The **Challenges** jar is taken from `../target/` (build it first with `mvn -DskipTests package`).
+- **BentoBox 3.26.0** and **BSkyBlock 1.21.1** are downloaded (cached in `.deps/`).
+- The **Challenges** jar is built from this checkout with the Maven wrapper.
+- `src/test/fixtures/` holds challenges for the tests, which are placed in the BentoBox database, and
+  a BSkyBlock config that turns the nether and end off.
+
+The server runs Minecraft **26.1.2**, the newest version that Mineflayer supports.
 
 > **Gotcha that cost most of the spike:** BentoBox *addons* (BSkyBlock, Challenges) must be staged
 > into `plugins/BentoBox/addons/`, **not** `plugins/`. In `plugins/` they load as bare Paper plugins
@@ -18,27 +22,31 @@ It is a **separate Gradle sidecar** — it does not touch the Maven build. It de
 ## Running locally
 
 ```bash
-# 1. Build the Challenges jar (Maven)
-mvn -DskipTests package
-
-# 2. Run the E2E tests (needs Java 21, Node 18+)
+# Needs Java 25+ and Node 22+. Port 25565 must be free.
 cd e2e
-JAVA_HOME=/path/to/jdk-21 ./gradlew plugwrightTest
+JAVA_HOME=/path/to/jdk-25 ./gradlew plugwrightTest
+
+# Only some of the tests
+./gradlew plugwrightTest -PtestNames="#462,#461"
 
 # add PLUGWRIGHT_DEBUG=1 to see every message the bot receives
 ```
 
-First run downloads Paper 1.21.11 (~50 MB) and the plugin jars; later runs reuse them
-(`run/server.jar`, `.deps/`). A full run is ~30–40s (server boot + world gen dominate).
+The first run downloads Paper and the plugin jars; later runs reuse them (`run/server.jar`, `.deps/`).
+A full run takes about a minute.
 
-## What the tests cover (`src/test/e2e/challenges.spec.ts`)
+> After changing `minecraftVersion`, delete `run/server.jar`, `run/cache`, `run/libraries` and
+> `run/versions`. Plugwright keeps using the old server otherwise.
 
-- **`bot can interact with the server`** — smoke test: bot joins Paper 1.21.11, ops, runs a command,
-  receives the reply. Proves the whole stack (BentoBox 3.14.0 + BSkyBlock + Challenges 1.8.0) loads
+## What the tests cover
+
+### `src/test/e2e/challenges.spec.ts`
+
+- **`bot can interact with the server`** — smoke test: bot joins Paper, ops, runs a command,
+  receives the reply. Proves the whole stack (BentoBox + BSkyBlock + Challenges) loads
   and is drivable.
-- **`confirmation prompts tell the player how to answer (#329)`** — opens the Challenges admin GUI,
-  clicks "Challenge Wipe", and asserts the bot receives the confirmation instruction line
-  ("Type 'confirm' ... or 'cancel' ...") added in #415. A real in-game validation of a 1.8.0 feature.
+- **`wiping the challenges asks for confirmation in a dialog (#329)`** — opens the Challenges admin
+  GUI, clicks "Challenge Wipe", and asserts that the server shows the bot a confirmation dialog.
 - **`open-anywhere setting toggles in the admin settings GUI (#349)`** — opens admin → Settings,
   finds the new "Open GUI Anywhere" (Elytra) toggle, clicks it and asserts the Enabled/Disabled
   lore flips, then clicks again to restore it. Proves the full config → Settings → panel button →
@@ -49,9 +57,18 @@ First run downloads Paper 1.21.11 (~50 MB) and the plugin jars; later runs reuse
 Both toggle tests are self-restoring (they read the current state, flip it, assert, then flip back),
 so they don't depend on the persisted run-dir config or the order the tests run in.
 
+### `src/test/e2e/island-requirements.spec.ts`
+
+Each test makes a new island with a new bot, and completes island challenges on it.
+
+- **`required goats are removed when blocks are required too (#462)`** — this used to fail with an error.
+- **`required goats stay when the blocks are missing (#462)`**
+- **`one mob counts once for an entity tag (#462)`** — one bee is not enough for a challenge that needs
+  three arthropods, three bees are.
+- **`blocks are not counted twice for several completions (#461)`** — 7 blocks are enough for one
+  completion of a challenge that needs 4, and 8 for two.
+
 ## Notes / next steps
 
-- Tests requiring an **island** (block/biome/completion flows) still need island bootstrap — either
-  a bot-driven `/island create` (blueprint GUI) or a pre-staged world via `writeFiles`.
 - In CI this runs via `.github/workflows/e2e.yml` (manual `workflow_dispatch` for now — advisory,
   not a required check).
