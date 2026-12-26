@@ -45,7 +45,7 @@ class EditLevelPanelTest extends AbstractPanelTest {
 
     @Override
     @BeforeEach
-    protected void setUp() throws Exception {
+    protected void setUp() {
         super.setUp();
         level = new ChallengeLevel();
         level.setUniqueId("bskyblock_level");

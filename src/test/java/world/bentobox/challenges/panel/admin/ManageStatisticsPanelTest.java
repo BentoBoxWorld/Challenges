@@ -5,10 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.mock;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,7 +17,6 @@ import org.bukkit.Statistic;
 import org.bukkit.UnsafeValues;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.inventory.ClickType;
-import org.bukkit.material.MaterialData;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,13 +39,12 @@ class ManageStatisticsPanelTest extends AbstractPanelTest {
     @Override
     @BeforeEach
     @SuppressWarnings("deprecation")
-    protected void setUp() throws Exception {
+    protected void setUp() {
         super.setUp();
         // MockBukkit does not know the legacy materials, and skips tests that need them
-        UnsafeValues unsafe = spy(server.getUnsafe());
-        doReturn(Material.AIR).when(unsafe).fromLegacy(any(Material.class));
-        doReturn(Material.AIR).when(unsafe).fromLegacy(any(MaterialData.class));
-        doReturn(Material.AIR).when(unsafe).fromLegacy(any(MaterialData.class), anyBoolean());
+        UnsafeValues real = server.getUnsafe();
+        UnsafeValues unsafe = mock(UnsafeValues.class, inv -> inv.getMethod().getName().equals("fromLegacy")
+            ? Material.AIR : inv.getMethod().invoke(real, inv.getArguments()));
         mockedBukkit = Mockito.mockStatic(Bukkit.class, Mockito.CALLS_REAL_METHODS);
         mockedBukkit.when(Bukkit::getUnsafe).thenReturn(unsafe);
     }

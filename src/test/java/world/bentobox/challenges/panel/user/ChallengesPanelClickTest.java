@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -56,7 +55,7 @@ class ChallengesPanelClickTest extends AbstractPanelTest {
 
     @Override
     @BeforeEach
-    protected void setUp() throws Exception {
+    protected void setUp() {
         super.setUp();
         completions = Mockito.mockStatic(TryToComplete.class);
         challenge = challenge("free");
@@ -131,7 +130,7 @@ class ChallengesPanelClickTest extends AbstractPanelTest {
 
         assertNothingOpened();
         verify(addon).logError("There are no challenges set up!");
-        verify(user).getTranslation(eq(world), eq("challenges.errors.no-challenges"));
+        verify(user).getTranslation(world, "challenges.errors.no-challenges");
     }
 
     @Test

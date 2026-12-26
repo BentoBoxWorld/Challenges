@@ -58,7 +58,7 @@ class LibraryPanelTest extends AbstractPanelTest {
 
     @Override
     @BeforeEach
-    protected void setUp() throws Exception {
+    protected void setUp() {
         super.setUp();
         when(addon.getWebManager()).thenReturn(webManager);
         when(addon.getImportManager()).thenReturn(importManager);
@@ -92,7 +92,7 @@ class LibraryPanelTest extends AbstractPanelTest {
         open(mode);
 
         assertNothingOpened();
-        verify(user).getTranslation(eq(world), eq("challenges.errors.no-library-entries"));
+        verify(user).getTranslation(world, "challenges.errors.no-library-entries");
     }
 
     /**

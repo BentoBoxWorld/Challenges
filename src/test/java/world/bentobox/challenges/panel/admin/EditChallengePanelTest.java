@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -61,7 +60,7 @@ class EditChallengePanelTest extends AbstractPanelTest {
 
     @Override
     @BeforeEach
-    protected void setUp() throws Exception {
+    protected void setUp() {
         super.setUp();
         challenge = challenge("test");
         setRequirements(ChallengeType.OTHER_TYPE, new OtherRequirements());
@@ -237,8 +236,8 @@ class EditChallengePanelTest extends AbstractPanelTest {
 
         assertFalse(challenge.isDeployed());
         assertFalse(challenge.isHideRewardItems());
-        verify(user).getTranslation(eq(world), eq("challenges.conversations.invalid-challenge"),
-            eq("[challenge]"), eq("Name of test"));
+        verify(user).getTranslation(world, "challenges.conversations.invalid-challenge",
+            "[challenge]", "Name of test");
     }
 
     /* ---- Icon and environment ---- */

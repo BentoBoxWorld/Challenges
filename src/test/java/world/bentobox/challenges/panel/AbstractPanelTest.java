@@ -79,7 +79,7 @@ public abstract class AbstractPanelTest {
     private AutoCloseable closeable;
 
     @BeforeEach
-    protected void setUp() throws Exception {
+    protected void setUp() {
         closeable = MockitoAnnotations.openMocks(this);
         server = MockBukkit.mock();
         PanelTestHelper.primeBukkitRegistry();

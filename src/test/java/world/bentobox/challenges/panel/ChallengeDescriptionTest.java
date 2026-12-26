@@ -57,7 +57,7 @@ class ChallengeDescriptionTest extends AbstractPanelTest {
 
     @Override
     @BeforeEach
-    protected void setUp() throws Exception {
+    protected void setUp() {
         super.setUp();
         challenge = challenge("test");
     }

@@ -32,7 +32,7 @@ class EditSettingsPanelTest extends AbstractPanelTest {
 
     @Override
     @BeforeEach
-    protected void setUp() throws Exception {
+    protected void setUp() {
         super.setUp();
         settings.setShowCompletionTitle(true);
         settings.setStoreHistory(true);

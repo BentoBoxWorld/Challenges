@@ -62,7 +62,7 @@ class WebManagerTest {
              "slot": 1, "for": "BSkyBlock", "author": "Me", "version": "1"}""".formatted(name, repository);
     }
 
-    private void content(String path, String content) throws Exception {
+    private void content(String path, String content) {
         // GitHub sends Base64 in several lines
         String encoded = Base64.getMimeEncoder(20, new byte[] {'\n'}).
             encodeToString(content.getBytes(StandardCharsets.UTF_8));
@@ -78,7 +78,7 @@ class WebManagerTest {
     }
 
     @Test
-    void testDownloadOnce() throws Exception {
+    void testDownloadOnce() {
         when(settings.isGithubDownloadData()).thenReturn(true);
         content("challenges/catalog.json", "{\"challenges\": [" + entry("One", "one") + "]}");
         WebManager webManager = new WebManager(addon);
@@ -94,7 +94,7 @@ class WebManagerTest {
      * GitHub is asked once an hour at most.
      */
     @Test
-    void testDownloadInterval() throws Exception {
+    void testDownloadInterval() {
         when(settings.isGithubDownloadData()).thenReturn(true);
         content("challenges/catalog.json", "{\"challenges\": [" + entry("One", "one") + "]}");
         when(settings.getGithubConnectionInterval()).thenReturn(5);
@@ -111,7 +111,7 @@ class WebManagerTest {
     }
 
     @Test
-    void testBadEntriesAreSkipped() throws Exception {
+    void testBadEntriesAreSkipped() {
         when(settings.isLogGithubDownloadData()).thenReturn(true);
         content("challenges/catalog.json", "{\"challenges\": [" + entry("One", "one") + "," + entry("No repository", "")
             + ", {\"name\": \"Broken\"}]}");
@@ -131,7 +131,7 @@ class WebManagerTest {
     }
 
     @Test
-    void testFailedDownload() throws Exception {
+    void testFailedDownload() {
         WebManager webManager = new WebManager(addon);
         doThrow(new IllegalStateException("No connection")).when(gitHub).getRepository(anyString(), anyString());
 
@@ -143,7 +143,7 @@ class WebManagerTest {
     }
 
     @Test
-    void testDownloadEntry() throws Exception {
+    void testDownloadEntry() {
         ChallengesImportManager importManager = mock(ChallengesImportManager.class);
         when(addon.getImportManager()).thenReturn(importManager);
         content("challenges/library/one.json", "{\"challenges\": []}");

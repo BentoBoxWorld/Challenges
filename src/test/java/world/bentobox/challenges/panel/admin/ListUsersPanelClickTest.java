@@ -39,7 +39,7 @@ class ListUsersPanelClickTest extends AbstractPanelTest {
 
     @Override
     @BeforeEach
-    protected void setUp() throws Exception {
+    protected void setUp() {
         super.setUp();
         User.setPlugin(plugin);
         when(addon.getPlayers()).thenReturn(players);

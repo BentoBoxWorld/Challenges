@@ -32,7 +32,7 @@ class PagedSelectorTest extends AbstractPanelTest {
 
     @Override
     @BeforeEach
-    protected void setUp() throws Exception {
+    protected void setUp() {
         super.setUp();
         // Two full pages and one with three
         open(45);

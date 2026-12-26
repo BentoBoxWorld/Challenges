@@ -74,27 +74,27 @@ public class TryToComplete
     /**
      * Challenges manager for addon.
      */
-    private ChallengesManager manager;
+    private final ChallengesManager manager;
 
     /**
      * World where all checks are necessary.
      */
-    private World world;
+    private final World world;
 
     /**
      * User who is completing challenge.
      */
-    private User user;
+    private final User user;
 
     /**
      * Permission prefix string.
      */
-    private String permissionPrefix;
+    private final String permissionPrefix;
 
     /**
      * Challenge that should be completed.
      */
-    private Challenge challenge;
+    private final Challenge challenge;
 
     /**
      * Variable that will be used to avoid multiple empty object generation.
