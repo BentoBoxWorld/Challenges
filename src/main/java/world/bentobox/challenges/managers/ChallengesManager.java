@@ -1,6 +1,7 @@
 package world.bentobox.challenges.managers;
 
 
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -899,7 +900,8 @@ public class ChallengesManager
 
             if (this.settings.getLifeSpan() > 0)
             {
-                long survivalTime = ZonedDateTime.now().minusDays(this.settings.getLifeSpan()).toInstant().toEpochMilli();
+                long survivalTime = ZonedDateTime.now(ZoneId.systemDefault()).
+                    minusDays(this.settings.getLifeSpan()).toInstant().toEpochMilli();
 
                 Iterator<LogEntry> entryIterator = cachedData.getHistory().iterator();
 

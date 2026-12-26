@@ -467,28 +467,36 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
             case DATABASE -> this.addon.getImportManager().importDatabaseFile(this.user,
                     this.world,
                     libraryEntry.name());
-            case WEB -> {
-                if (!this.blockedForDownland)
-                {
-                    this.blockedForDownland = true;
-
-                    Utils.sendMessage(this.user,
-                        this.world,
-                        Constants.MESSAGES + "start-downloading");
-
-                    // Run download task after 5 ticks.
-                    this.updateTask = this.addon.getPlugin().getServer().getScheduler().
-                        runTaskLaterAsynchronously(
-                            this.addon.getPlugin(),
-                            () -> this.addon.getWebManager().requestEntryGitHubData(this.user,
-                                this.world,
-                                libraryEntry),
-                            5L);
-                }
-            }
+            case WEB -> this.startDownload(libraryEntry);
         }
 
         CommonPanel.reopen(this.parentPanel != null ? this.parentPanel : this);
+    }
+
+
+    /**
+     * Starts to download the entry, if a download is not started already.
+     * @param libraryEntry Entry that must be downloaded.
+     */
+    private void startDownload(LibraryEntry libraryEntry)
+    {
+        if (!this.blockedForDownland)
+        {
+            this.blockedForDownland = true;
+
+            Utils.sendMessage(this.user,
+                this.world,
+                Constants.MESSAGES + "start-downloading");
+
+            // Run download task after 5 ticks.
+            this.updateTask = this.addon.getPlugin().getServer().getScheduler().
+                runTaskLaterAsynchronously(
+                    this.addon.getPlugin(),
+                    () -> this.addon.getWebManager().requestEntryGitHubData(this.user,
+                        this.world,
+                        libraryEntry),
+                    5L);
+        }
     }
 
 

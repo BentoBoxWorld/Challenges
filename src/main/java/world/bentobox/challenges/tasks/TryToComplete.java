@@ -234,13 +234,6 @@ public class TryToComplete
             return result;
         }
 
-        if (this.user.getLocation() == null || this.user.getInventory() == null)
-        {
-            // This is just a cleaning check. There is no situations where location or inventory
-            // could be null at this point of code.
-            return result;
-        }
-
         this.fullFillRequirements(result);
 
         // Validation to avoid rewarding if something goes wrong in removing requirements.
@@ -855,8 +848,7 @@ public class TryToComplete
             error = "general.errors.wrong-world";
         }
         // Player is not on island
-        else if (this.user.getLocation() == null ||
-                ChallengesAddon.CHALLENGES_WORLD_PROTECTION.isSetForWorld(this.world) &&
+        else if (ChallengesAddon.CHALLENGES_WORLD_PROTECTION.isSetForWorld(this.world) &&
                 !this.addon.getIslands().locationIsOnIsland(this.user.getPlayer(), this.user.getLocation()))
         {
             error = Constants.ERRORS + "not-on-island";
