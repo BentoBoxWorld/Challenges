@@ -15,6 +15,7 @@ import world.bentobox.bentobox.api.panels.builders.PanelItemBuilder;
 import world.bentobox.challenges.panel.CommonPanel;
 import world.bentobox.challenges.panel.util.MultiEntitySelector;
 import world.bentobox.challenges.panel.util.SingleEntitySelector;
+import world.bentobox.challenges.panel.util.UnifiedMultiSelector;
 import world.bentobox.challenges.utils.Constants;
 import world.bentobox.challenges.utils.Utils;
 
@@ -137,7 +138,7 @@ public class ManageEntitiesPanel extends AbstractManageEnumPanel<EntityType> {
             icon = new ItemStack(Material.BUCKET);
             clickHandler = (panel, user, clickType, slot) -> {
                 // Open a multi-selection tool to add new entities.
-                MultiEntitySelector.open(this.user, MultiEntitySelector.Mode.ALIVE, this.itemsMap.keySet(),
+                MultiEntitySelector.open(this.user, UnifiedMultiSelector.Mode.ALIVE, this.itemsMap.keySet(),
                         (status, entities) -> {
                             if (Boolean.TRUE.equals(status)) {
                                 // For each selected entity, add it to the map with a default count.

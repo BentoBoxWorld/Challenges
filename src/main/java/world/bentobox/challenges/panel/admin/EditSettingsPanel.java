@@ -3,6 +3,7 @@ package world.bentobox.challenges.panel.admin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 import org.bukkit.Material;
@@ -150,6 +151,27 @@ public class EditSettingsPanel extends CommonPanel
     }
 
 
+    /**
+     * Fills a button that switches a boolean setting. Only the clicked icon is updated.
+     */
+    private void fillSetting(PanelItemBuilder builder,
+        List<String> description,
+        Button button,
+        Material icon,
+        BooleanSupplier getter,
+        Consumer<Boolean> setter)
+    {
+        this.fillToggle(builder, description, Constants.BUTTON + button.name().toLowerCase() + ".", icon, getter, setter);
+
+        builder.clickHandler((panel, clicker, clickType, slot) -> {
+            setter.accept(!getter.getAsBoolean());
+            panel.getInventory().setItem(slot, this.getSettingsButton(button).getItem());
+            this.addon.saveSettings();
+            return true;
+        });
+    }
+
+
     private PanelItem getSettingsButton(Button button)
     {
         final String reference = Constants.BUTTON + button.name().toLowerCase() + ".";
@@ -158,365 +180,262 @@ public class EditSettingsPanel extends CommonPanel
         final List<String> description = new ArrayList<>(3);
         description.add(this.user.getTranslation(reference + "description"));
 
-        ItemStack icon;
-        boolean glow;
-        PanelItem.ClickHandler clickHandler;
+        PanelItemBuilder builder = new PanelItemBuilder().name(name);
 
         switch (button)
         {
-            case RESET_ON_NEW -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isResetChallenges() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-                icon = new ItemStack(Material.LAVA_BUCKET);
-                clickHandler = (panel, user1, clickType, i) -> {
-                    this.settings.setResetChallenges(!this.settings.isResetChallenges());
-                    panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = this.settings.isResetChallenges();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-            }
-            case BROADCAST -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isBroadcastMessages() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-                icon = new ItemStack(Material.JUKEBOX);
-                clickHandler = (panel, user1, clickType, i) -> {
-                    this.settings.setBroadcastMessages(!this.settings.isBroadcastMessages());
-                    panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = this.settings.isBroadcastMessages();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-            }
-            case REMOVE_COMPLETED -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isRemoveCompleteOneTimeChallenges() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-                icon = new ItemStack(Material.MAGMA_BLOCK);
-                clickHandler = (panel, user1, clickType, i) -> {
-                    this.settings.setRemoveCompleteOneTimeChallenges(!this.settings.isRemoveCompleteOneTimeChallenges());
-                    panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = this.settings.isRemoveCompleteOneTimeChallenges();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-            }
-            case ACTIVE_WORLD_LIST -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.getUserGuiMode().equals(GuiMode.GAMEMODE_LIST) ?
-                        Constants.DISABLED_KEY : Constants.ENABLED_KEY)));
-
-                icon = new ItemStack(Material.STONE_BUTTON);
-                clickHandler = (panel, user1, clickType, i) -> {
-                    if (this.settings.getUserGuiMode().equals(GuiMode.GAMEMODE_LIST))
-                    {
-                        this.settings.setUserGuiMode(GuiMode.CURRENT_WORLD);
-                    }
-                    else
-                    {
-                        this.settings.setUserGuiMode(GuiMode.GAMEMODE_LIST);
-                    }
-
-                    this.addon.saveSettings();
-                    panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
-                    return true;
-                };
-                glow = this.settings.getUserGuiMode().equals(GuiMode.GAMEMODE_LIST);
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-            }
-            case GAMEMODE_GUI -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isUseCommonGUI() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-                icon = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
-                clickHandler = (panel, user1, clickType, i) -> {
-                    this.settings.setUseCommonGUI(!this.settings.isUseCommonGUI());
-                    // Need to rebuild more icons
-                    this.build();
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = this.settings.isUseCommonGUI();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-            }
-            case STORE_HISTORY -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isStoreHistory() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-                icon = new ItemStack(Material.WRITTEN_BOOK);
-                clickHandler = (panel, user1, clickType, i) -> {
-                    this.settings.setStoreHistory(!this.settings.isStoreHistory());
-                    panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = this.settings.isStoreHistory();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-            }
-            case PURGE_HISTORY -> {
-                description.add(this.user.getTranslation(reference + "value",
-                    Constants.PARAMETER_NUMBER, String.valueOf(this.settings.getLifeSpan())));
-
-                icon = new ItemStack(Material.FLINT_AND_STEEL, Math.max(1, this.settings.getLifeSpan()));
-                clickHandler = (panel, user, clickType, i) -> {
-                    Consumer<Number> numberConsumer = number -> {
-                        if (number != null)
-                        {
-                            this.settings.setLifeSpan(number.intValue());
-                            this.addon.saveSettings();
-                        }
-
-                        // reopen panel
-                        this.build();
-                    };
-
-                    ConversationUtils.createNumericInput(numberConsumer,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "input-number"),
-                        0,
-                        2000);
-
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-            }
-            case DATA_PER_ISLAND -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isStoreAsIslandData() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-                icon = new ItemStack(Material.GRASS_BLOCK);
-                clickHandler = (panel, user1, clickType, i) -> {
-                    this.settings.setStoreAsIslandData(!this.settings.isStoreAsIslandData());
-                    // TODO: Migration
-                    panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = this.settings.isStoreAsIslandData();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-            }
-            case GLOW_COMPLETED -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isAddCompletedGlow() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-                icon = new ItemStack(Material.GLOWSTONE);
-                clickHandler = (panel, user1, clickType, i) -> {
-                    this.settings.setAddCompletedGlow(!this.settings.isAddCompletedGlow());
-                    panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = this.settings.isAddCompletedGlow();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-            }
-            case GLOW_COMPLETED_LEVELS -> {
-                description.add(this.user.getTranslation(reference +
-                        (this.settings.isAddCompletedLevelGlow() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-                icon = new ItemStack(Material.GLOWSTONE);
-                clickHandler = (panel, user1, clickType, i) -> {
-                    this.settings.setAddCompletedLevelGlow(!this.settings.isAddCompletedLevelGlow());
-                    panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = this.settings.isAddCompletedLevelGlow();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-            }
-            case LOCKED_LEVEL_ICON -> {
-                icon = this.settings.getLockedLevelIcon();
-
-                clickHandler = (panel, user, clickType, i) ->
-                {
-                    if (this.selectedButton != null)
-                    {
-                        this.selectedButton = null;
-                    }
-                    else
-                    {
-                        this.selectedButton = button;
-                    }
-
-                    panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
-                    return true;
-                };
-
-                if (this.selectedButton != button)
-                {
-                    description.add("");
-                    description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-                }
-                else
-                {
-                    description.add("");
-                    description.add(this.user.getTranslation(Constants.TIPS + "click-on-item"));
-                }
-
-                glow = this.selectedButton == button;
-            }
-            case SHOW_TITLE -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isShowCompletionTitle() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-                icon = new ItemStack(Material.OAK_SIGN);
-                clickHandler = (panel, user1, clickType, i) -> {
-                    this.settings.setShowCompletionTitle(!this.settings.isShowCompletionTitle());
-                    panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = this.settings.isShowCompletionTitle();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-            }
-            case TITLE_SHOWTIME -> {
-                description.add(this.user.getTranslation(reference + "value",
-                    Constants.PARAMETER_NUMBER, String.valueOf(this.settings.getTitleShowtime())));
-
-                icon = new ItemStack(Material.CLOCK, Math.max(1, this.settings.getTitleShowtime()));
-                clickHandler = (panel, user, clickType, i) -> {
-                    Consumer<Number> numberConsumer = number -> {
-                        if (number != null)
-                        {
-                            this.settings.setTitleShowtime(number.intValue());
-                            this.addon.saveSettings();
-                        }
-
-                        // reopen panel
-                        this.build();
-                    };
-
-                    ConversationUtils.createNumericInput(numberConsumer,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "input-number"),
-                        0,
-                        2000);
-
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-            }
-            case VISIBILITY_MODE -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.getVisibilityMode().equals(VisibilityMode.VISIBLE) ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)) +
-                    this.user.getTranslation(reference + "visible"));
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.getVisibilityMode().equals(VisibilityMode.HIDDEN) ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)) +
-                    this.user.getTranslation(reference + "hidden"));
-
-                if (this.settings.getVisibilityMode().equals(VisibilityMode.VISIBLE))
-                {
-                    icon = new ItemStack(Material.OAK_PLANKS);
-                }
-                else if (this.settings.getVisibilityMode().equals(VisibilityMode.HIDDEN))
-                {
-                    icon = new ItemStack(Material.OAK_SLAB);
-                }
-                else
-                {
-                    icon = new ItemStack(Material.OAK_BUTTON);
-                }
-
-                clickHandler = (panel, user, clickType, slot) -> {
-                    if (clickType.isRightClick())
-                    {
-                        this.settings.setVisibilityMode(Utils.getPreviousValue(VisibilityMode.values(),
-                            this.settings.getVisibilityMode()));
-                    }
-                    else
-                    {
-                        this.settings.setVisibilityMode(Utils.getNextValue(VisibilityMode.values(),
-                            this.settings.getVisibilityMode()));
-                    }
-
-                    // Rebuild just this icon
-                    panel.getInventory().setItem(slot, this.getSettingsButton(button).getItem());
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "left-click-to-cycle"));
-                description.add(this.user.getTranslation(Constants.TIPS + "right-click-to-cycle"));
-            }
-            case INCLUDE_UNDEPLOYED -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isIncludeUndeployed() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-                icon = new ItemStack(Material.BARREL);
-                clickHandler = (panel, user1, clickType, i) -> {
-                    this.settings.setIncludeUndeployed(!this.settings.isIncludeUndeployed());
-                    panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = this.settings.isIncludeUndeployed();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-            }
-            case OPEN_ANYWHERE -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isOpenAnywhere() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-                icon = new ItemStack(Material.ELYTRA);
-                clickHandler = (panel, user1, clickType, i) -> {
-                    this.settings.setOpenAnywhere(!this.settings.isOpenAnywhere());
-                    panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = this.settings.isOpenAnywhere();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-            }
-            default -> {
-                icon = new ItemStack(Material.PAPER);
-                clickHandler = null;
-                glow = false;
-            }
+            case RESET_ON_NEW -> this.fillSetting(builder, description, button,
+                Material.LAVA_BUCKET,
+                this.settings::isResetChallenges, this.settings::setResetChallenges);
+            case BROADCAST -> this.fillSetting(builder, description, button,
+                Material.JUKEBOX,
+                this.settings::isBroadcastMessages, this.settings::setBroadcastMessages);
+            case REMOVE_COMPLETED -> this.fillSetting(builder, description, button,
+                Material.MAGMA_BLOCK,
+                this.settings::isRemoveCompleteOneTimeChallenges, this.settings::setRemoveCompleteOneTimeChallenges);
+            case ACTIVE_WORLD_LIST -> this.fillActiveWorldListButton(builder, description, reference, button);
+            case GAMEMODE_GUI -> this.fillGamemodeGuiButton(builder, description, reference);
+            case STORE_HISTORY -> this.fillSetting(builder, description, button,
+                Material.WRITTEN_BOOK,
+                this.settings::isStoreHistory, this.settings::setStoreHistory);
+            case PURGE_HISTORY -> this.fillPurgeHistoryButton(builder, description, reference);
+            case DATA_PER_ISLAND -> this.fillSetting(builder, description, button,
+                Material.GRASS_BLOCK,
+                this.settings::isStoreAsIslandData, this.settings::setStoreAsIslandData);
+            case GLOW_COMPLETED -> this.fillSetting(builder, description, button,
+                Material.GLOWSTONE,
+                this.settings::isAddCompletedGlow, this.settings::setAddCompletedGlow);
+            case GLOW_COMPLETED_LEVELS -> this.fillSetting(builder, description, button,
+                Material.GLOWSTONE,
+                this.settings::isAddCompletedLevelGlow, this.settings::setAddCompletedLevelGlow);
+            case LOCKED_LEVEL_ICON -> this.fillLockedLevelIconButton(builder, description, button);
+            case SHOW_TITLE -> this.fillSetting(builder, description, button,
+                Material.OAK_SIGN,
+                this.settings::isShowCompletionTitle, this.settings::setShowCompletionTitle);
+            case TITLE_SHOWTIME -> this.fillTitleShowtimeButton(builder, description, reference);
+            case VISIBILITY_MODE -> this.fillVisibilityModeButton(builder, description, reference, button);
+            case INCLUDE_UNDEPLOYED -> this.fillSetting(builder, description, button,
+                Material.BARREL,
+                this.settings::isIncludeUndeployed, this.settings::setIncludeUndeployed);
+            case OPEN_ANYWHERE -> this.fillSetting(builder, description, button,
+                Material.ELYTRA,
+                this.settings::isOpenAnywhere, this.settings::setOpenAnywhere);
+            default -> builder.icon(new ItemStack(Material.PAPER));
         }
 
-        return new PanelItemBuilder().
-            icon(icon).
-            name(name).
-            description(description).
-            glow(glow).
-            clickHandler(clickHandler).
-            build();
+        return builder.description(description).build();
     }
+
+
+    /**
+     * Fills the ACTIVE_WORLD_LIST button.
+     */
+    private void fillActiveWorldListButton(PanelItemBuilder builder, List<String> description, String reference, Button button)
+    {
+        description.add(this.user.getTranslation(reference +
+            (this.settings.getUserGuiMode().equals(GuiMode.GAMEMODE_LIST) ?
+                Constants.DISABLED_KEY : Constants.ENABLED_KEY)));
+
+        builder.icon(new ItemStack(Material.STONE_BUTTON));
+        builder.clickHandler((panel, user1, clickType, i) -> {
+            if (this.settings.getUserGuiMode().equals(GuiMode.GAMEMODE_LIST))
+            {
+                this.settings.setUserGuiMode(GuiMode.CURRENT_WORLD);
+            }
+            else
+            {
+                this.settings.setUserGuiMode(GuiMode.GAMEMODE_LIST);
+            }
+
+            this.addon.saveSettings();
+            panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
+            return true;
+        });
+        builder.glow(this.settings.getUserGuiMode().equals(GuiMode.GAMEMODE_LIST));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the GAMEMODE_GUI button.
+     */
+    private void fillGamemodeGuiButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference +
+            (this.settings.isUseCommonGUI() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
+
+        builder.icon(new ItemStack(Material.BLACK_STAINED_GLASS_PANE));
+        builder.clickHandler((panel, user1, clickType, i) -> {
+            this.settings.setUseCommonGUI(!this.settings.isUseCommonGUI());
+            // Need to rebuild more icons
+            this.build();
+            this.addon.saveSettings();
+            return true;
+        });
+        builder.glow(this.settings.isUseCommonGUI());
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
+    }
+
+
+    /**
+     * Fills the PURGE_HISTORY button.
+     */
+    private void fillPurgeHistoryButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference + "value",
+            Constants.PARAMETER_NUMBER, String.valueOf(this.settings.getLifeSpan())));
+
+        builder.icon(new ItemStack(Material.FLINT_AND_STEEL, Math.max(1, this.settings.getLifeSpan())));
+        builder.clickHandler((panel, user, clickType, i) -> {
+            Consumer<Number> numberConsumer = number -> {
+                if (number != null)
+                {
+                    this.settings.setLifeSpan(number.intValue());
+                    this.addon.saveSettings();
+                }
+
+                // reopen panel
+                this.build();
+            };
+
+            ConversationUtils.createNumericInput(numberConsumer,
+                this.user,
+                this.user.getTranslation(Constants.CONVERSATIONS + "input-number"),
+                0,
+                2000);
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the LOCKED_LEVEL_ICON button.
+     */
+    private void fillLockedLevelIconButton(PanelItemBuilder builder, List<String> description, Button button)
+    {
+        builder.icon(this.settings.getLockedLevelIcon());
+
+        builder.clickHandler((panel, user, clickType, i) ->
+        {
+            if (this.selectedButton != null)
+            {
+                this.selectedButton = null;
+            }
+            else
+            {
+                this.selectedButton = button;
+            }
+
+            panel.getInventory().setItem(i, this.getSettingsButton(button).getItem());
+            return true;
+        });
+
+        if (this.selectedButton != button)
+        {
+            description.add("");
+            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+        }
+        else
+        {
+            description.add("");
+            description.add(this.user.getTranslation(Constants.TIPS + "click-on-item"));
+        }
+
+        builder.glow(this.selectedButton == button);
+    }
+
+
+    /**
+     * Fills the TITLE_SHOWTIME button.
+     */
+    private void fillTitleShowtimeButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference + "value",
+            Constants.PARAMETER_NUMBER, String.valueOf(this.settings.getTitleShowtime())));
+
+        builder.icon(new ItemStack(Material.CLOCK, Math.max(1, this.settings.getTitleShowtime())));
+        builder.clickHandler((panel, user, clickType, i) -> {
+            Consumer<Number> numberConsumer = number -> {
+                if (number != null)
+                {
+                    this.settings.setTitleShowtime(number.intValue());
+                    this.addon.saveSettings();
+                }
+
+                // reopen panel
+                this.build();
+            };
+
+            ConversationUtils.createNumericInput(numberConsumer,
+                this.user,
+                this.user.getTranslation(Constants.CONVERSATIONS + "input-number"),
+                0,
+                2000);
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the VISIBILITY_MODE button.
+     */
+    private void fillVisibilityModeButton(PanelItemBuilder builder, List<String> description, String reference, Button button)
+    {
+        description.add(this.user.getTranslation(reference +
+            (this.settings.getVisibilityMode().equals(VisibilityMode.VISIBLE) ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)) +
+            this.user.getTranslation(reference + "visible"));
+        description.add(this.user.getTranslation(reference +
+            (this.settings.getVisibilityMode().equals(VisibilityMode.HIDDEN) ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)) +
+            this.user.getTranslation(reference + "hidden"));
+
+        if (this.settings.getVisibilityMode().equals(VisibilityMode.VISIBLE))
+        {
+            builder.icon(new ItemStack(Material.OAK_PLANKS));
+        }
+        else if (this.settings.getVisibilityMode().equals(VisibilityMode.HIDDEN))
+        {
+            builder.icon(new ItemStack(Material.OAK_SLAB));
+        }
+        else
+        {
+            builder.icon(new ItemStack(Material.OAK_BUTTON));
+        }
+
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            if (clickType.isRightClick())
+            {
+                this.settings.setVisibilityMode(Utils.getPreviousValue(VisibilityMode.values(),
+                    this.settings.getVisibilityMode()));
+            }
+            else
+            {
+                this.settings.setVisibilityMode(Utils.getNextValue(VisibilityMode.values(),
+                    this.settings.getVisibilityMode()));
+            }
+
+            // Rebuild just this icon
+            panel.getInventory().setItem(slot, this.getSettingsButton(button).getItem());
+            this.addon.saveSettings();
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "left-click-to-cycle"));
+        description.add(this.user.getTranslation(Constants.TIPS + "right-click-to-cycle"));
+    }
+
 
 
     // ---------------------------------------------------------------------
@@ -540,22 +459,18 @@ public class EditSettingsPanel extends CommonPanel
         public void onInventoryClick(User user, InventoryClickEvent event)
         {
             // Handle icon changing
-            if (EditSettingsPanel.this.selectedButton != null &&
+            if (EditSettingsPanel.this.selectedButton == Button.LOCKED_LEVEL_ICON &&
                 event.getCurrentItem() != null &&
                 !event.getCurrentItem().getType().equals(Material.AIR) &&
                 event.getRawSlot() > 44)
             {
                 // set material and amount only. Other data should be removed.
+                EditSettingsPanel.this.settings.setLockedLevelIcon(event.getCurrentItem().clone());
+                EditSettingsPanel.this.addon.saveSettings();
 
-                if (EditSettingsPanel.this.selectedButton == Button.LOCKED_LEVEL_ICON)
-                {
-                    EditSettingsPanel.this.settings.setLockedLevelIcon(event.getCurrentItem().clone());
-                    EditSettingsPanel.this.addon.saveSettings();
-
-                    // Deselect icon
-                    EditSettingsPanel.this.selectedButton = null;
-                    EditSettingsPanel.this.build();
-                }
+                // Deselect icon
+                EditSettingsPanel.this.selectedButton = null;
+                EditSettingsPanel.this.build();
             }
         }
 

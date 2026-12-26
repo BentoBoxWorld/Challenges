@@ -41,6 +41,7 @@ import world.bentobox.challenges.panel.util.EnvironmentSelector;
 import world.bentobox.challenges.panel.util.ItemSelector;
 import world.bentobox.challenges.panel.util.MultiBiomeSelector;
 import world.bentobox.challenges.panel.util.MultiBlockSelector;
+import world.bentobox.challenges.panel.util.UnifiedMultiSelector;
 import world.bentobox.challenges.utils.Constants;
 import world.bentobox.challenges.utils.Utils;
 
@@ -368,322 +369,311 @@ public class EditChallengePanel extends CommonPanel {
         final List<String> description = new ArrayList<>(3);
         description.add(this.user.getTranslation(reference + Constants.DESCRIPTION_KEY));
 
-        ItemStack icon;
-        boolean glow;
-        PanelItem.ClickHandler clickHandler;
+        PanelItemBuilder builder = new PanelItemBuilder().name(name);
 
-        switch (button) {
-        case NAME -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NAME,
-                    this.challenge.getFriendlyName()));
-
-            icon = new ItemStack(Material.NAME_TAG);
-
-            clickHandler = (panel, user, clickType, i) -> {
-                // Create consumer that process description change
-                Consumer<String> consumer = value -> {
-                    if (value != null) {
-                        this.challenge.setFriendlyName(value);
-                    }
-
-                    this.build();
-                };
-
-                // start conversation
-                ConversationUtils.createStringInput(consumer, user,
-                        user.getTranslation(Constants.CONVERSATIONS + "write-name"),
-                        user.getTranslation(Constants.CONVERSATIONS + "name-changed"),
-                        this.challenge.getFriendlyName());
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case HIDE_REWARD_ITEMS -> {
-            description.add(this.user
-                    .getTranslation(reference + (this.challenge.isHideRewardItems() ? "hide" : "show")));
-
-            icon = new ItemStack(Material.LEVER);
-            clickHandler = (panel, user, clickType, slot) -> {
-                if (this.challenge.isValid()) {
-                    this.challenge.setHideRewardItems(!challenge.isHideRewardItems()); // Toggle
-                } else {
-                    Utils.sendMessage(this.user, this.world, Constants.CONVERSATIONS + "invalid-challenge",
-                            Constants.PARAMETER_CHALLENGE, this.challenge.getFriendlyName());
-                    this.challenge.setDeployed(false);
-                }
-
-                this.build();
-                return true;
-            };
-            glow = this.challenge.isDeployed();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-
+        switch (button)
+        {
+            case NAME -> this.fillNameButton(builder, description, reference);
+            case HIDE_REWARD_ITEMS -> this.fillHideRewardItemsButton(builder, description, reference);
+            case DEPLOYED -> this.fillDeployedButton(builder, description, reference);
+            case ICON -> this.fillIconButton(builder, description, button);
+            case DESCRIPTION -> this.fillDescriptionButton(builder, description, reference);
+            case ORDER -> this.fillOrderButton(builder, description, reference);
+            case ENVIRONMENT -> this.fillEnvironmentButton(builder, description, reference);
+            case REMOVE_ON_COMPLETE -> this.fillRemoveOnCompleteButton(builder, description, reference);
+            case TEAM_CHALLENGE -> this.fillToggle(builder, description, reference,
+                Material.PLAYER_HEAD,
+                this.challenge::isTeamChallenge, this.challenge::setTeamChallenge);
+            case TEAM_PRESENCE -> this.fillTeamPresenceButton(builder, description, reference);
+            case AGGREGATE_TEAM -> this.fillAggregateTeamButton(builder, description, reference);
+            case PER_MEMBER -> this.fillPerMemberButton(builder, description, reference);
+            case HIDE_IF_NO_TEAM -> this.fillToggle(builder, description, reference,
+                Material.BARRIER,
+                this.challenge::isHideIfNoTeam, this.challenge::setHideIfNoTeam);
+            default -> builder.icon(new ItemStack(Material.PAPER));
         }
 
-        case DEPLOYED -> {
-            description
-                    .add(this.user.getTranslation(reference + (this.challenge.isDeployed() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-            icon = new ItemStack(Material.LEVER);
-            clickHandler = (panel, user, clickType, slot) -> {
-                if (this.challenge.isValid()) {
-                    this.challenge.setDeployed(!this.challenge.isDeployed());
-                } else {
-                    Utils.sendMessage(this.user, this.world, Constants.CONVERSATIONS + "invalid-challenge",
-                            Constants.PARAMETER_CHALLENGE, this.challenge.getFriendlyName());
-                    this.challenge.setDeployed(false);
-                }
-
-                this.build();
-                return true;
-            };
-            glow = this.challenge.isDeployed();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-        }
-        case ICON -> {
-            icon = this.challenge.getIcon();
-            clickHandler = (panel, user, clickType, i) -> {
-                this.selectedButton = button;
-                this.build();
-                return true;
-            };
-            glow = this.selectedButton == button;
-
-            if (this.selectedButton != button) {
-                description.add("");
-                description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-            } else {
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-on-item"));
-            }
-        }
-        case DESCRIPTION -> {
-            icon = new ItemStack(Material.WRITTEN_BOOK);
-
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY));
-            this.challenge.getDescription().forEach(line -> description.add(Util.translateColorCodes(line)));
-
-            clickHandler = (panel, user, clickType, i) -> {
-                // Create consumer that process description change
-                Consumer<List<String>> consumer = value -> {
-                    if (value != null) {
-                        this.challenge.setDescription(value);
-                    }
-
-                    this.build();
-                };
-
-                if (!this.challenge.getDescription().isEmpty() && clickType.isShiftClick()) {
-                    // Reset to the empty value
-                    consumer.accept(Collections.emptyList());
-                } else {
-                    // start conversation
-                    ConversationUtils.createStringListInput(consumer, user,
-                            user.getTranslation(Constants.CONVERSATIONS + "write-description"),
-                            user.getTranslation(Constants.CONVERSATIONS + "description-changed"),
-                            this.challenge.getDescription());
-                }
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-
-            if (!this.challenge.getDescription().isEmpty()) {
-                description.add(this.user.getTranslation(Constants.SHIFT_CLICK_TO_RESET));
-            }
-        }
-        case ORDER -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    String.valueOf(this.challenge.getOrder())));
-
-            icon = new ItemStack(Material.HOPPER, Math.max(1, this.challenge.getOrder()));
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        this.challenge.setOrder(number.intValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 0, 2000);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case ENVIRONMENT -> {
-            description.add(this.user.getTranslation(
-                    this.challenge.getEnvironment().contains(World.Environment.NORMAL) ? reference + Constants.ENABLED_KEY
-                            : reference + Constants.DISABLED_KEY)
-                    + Utils.prettifyObject(World.Environment.NORMAL, this.user));
-            description.add(this.user.getTranslation(
-                    this.challenge.getEnvironment().contains(World.Environment.NETHER) ? reference + Constants.ENABLED_KEY
-                            : reference + Constants.DISABLED_KEY)
-                    + Utils.prettifyObject(World.Environment.NETHER, this.user));
-            description.add(this.user.getTranslation(
-                    this.challenge.getEnvironment().contains(World.Environment.THE_END) ? reference + Constants.ENABLED_KEY
-                            : reference + Constants.DISABLED_KEY)
-                    + Utils.prettifyObject(World.Environment.THE_END, this.user));
-
-            icon = new ItemStack(Material.DROPPER);
-            clickHandler = (panel, user, clickType, slot) -> {
-                EnvironmentSelector.open(this.user, this.challenge.getEnvironment(), (status, value) -> {
-                    if (Boolean.TRUE.equals(status)) {
-                        this.challenge.setEnvironment(value);
-                    }
-
-                    this.build();
-                });
-
-                return true;
-            };
-            glow = false;
-        }
-        case REMOVE_ON_COMPLETE -> {
-            description.add(this.user
-                    .getTranslation(reference + (this.challenge.isRemoveWhenCompleted() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-            if (this.challenge.isRemoveWhenCompleted()) {
-                icon = new ItemStack(Material.LAVA_BUCKET);
-            } else {
-                icon = new ItemStack(Material.BUCKET);
-            }
-
-            clickHandler = (panel, user, clickType, slot) -> {
-                this.challenge.setRemoveWhenCompleted(!this.challenge.isRemoveWhenCompleted());
-                this.build();
-
-                return true;
-            };
-            glow = this.challenge.isRemoveWhenCompleted();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-        }
-        case TEAM_CHALLENGE -> {
-            description.add(this.user.getTranslation(reference +
-                    (this.challenge.isTeamChallenge() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-            icon = new ItemStack(Material.PLAYER_HEAD);
-            clickHandler = (panel, user, clickType, slot) -> {
-                this.challenge.setTeamChallenge(!this.challenge.isTeamChallenge());
-                this.build();
-                return true;
-            };
-            glow = this.challenge.isTeamChallenge();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-        }
-        case TEAM_PRESENCE -> {
-            int percent = (int) Math.round(this.challenge.getTeamPresence() * 100);
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY,
-                    Constants.PARAMETER_NUMBER, String.valueOf(percent)));
-
-            icon = new ItemStack(Material.COMPASS);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        this.challenge.setTeamPresence(Math.clamp(number.intValue(), 0, 100) / 100.0);
-                    }
-
-                    this.build();
-                };
-
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 0, 100);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case AGGREGATE_TEAM -> {
-            description.add(this.user.getTranslation(reference +
-                    (this.challenge.isAggregateTeam() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-            icon = new ItemStack(Material.CHEST);
-            clickHandler = (panel, user, clickType, slot) -> {
-                this.challenge.setAggregateTeam(!this.challenge.isAggregateTeam());
-
-                if (this.challenge.isAggregateTeam()) {
-                    // Aggregate and per-member are mutually exclusive.
-                    this.challenge.setPerMember(false);
-                }
-
-                this.build();
-                return true;
-            };
-            glow = this.challenge.isAggregateTeam();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-        }
-        case PER_MEMBER -> {
-            description.add(this.user.getTranslation(reference +
-                    (this.challenge.isPerMember() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-            icon = new ItemStack(Material.PLAYER_HEAD);
-            clickHandler = (panel, user, clickType, slot) -> {
-                this.challenge.setPerMember(!this.challenge.isPerMember());
-
-                if (this.challenge.isPerMember()) {
-                    // Aggregate and per-member are mutually exclusive.
-                    this.challenge.setAggregateTeam(false);
-                }
-
-                this.build();
-                return true;
-            };
-            glow = this.challenge.isPerMember();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-        }
-        case HIDE_IF_NO_TEAM -> {
-            description.add(this.user.getTranslation(reference +
-                    (this.challenge.isHideIfNoTeam() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-            icon = new ItemStack(Material.BARRIER);
-            clickHandler = (panel, user, clickType, slot) -> {
-                this.challenge.setHideIfNoTeam(!this.challenge.isHideIfNoTeam());
-                this.build();
-                return true;
-            };
-            glow = this.challenge.isHideIfNoTeam();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-        }
-        default -> {
-            icon = new ItemStack(Material.PAPER);
-            clickHandler = null;
-            glow = false;
-        }
-        }
-
-        return new PanelItemBuilder().icon(icon).name(name).description(description).glow(glow)
-                .clickHandler(clickHandler).build();
+        return builder.description(description).build();
     }
+
+
+    /**
+     * Fills the NAME button.
+     */
+    private void fillNameButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NAME,
+                this.challenge.getFriendlyName()));
+
+        builder.icon(new ItemStack(Material.NAME_TAG));
+
+        builder.clickHandler((panel, user, clickType, i) -> {
+            // Create consumer that process description change
+            Consumer<String> consumer = value -> {
+                if (value != null) {
+                    this.challenge.setFriendlyName(value);
+                }
+
+                this.build();
+            };
+
+            // start conversation
+            ConversationUtils.createStringInput(consumer, user,
+                    user.getTranslation(Constants.CONVERSATIONS + "write-name"),
+                    user.getTranslation(Constants.CONVERSATIONS + "name-changed"),
+                    this.challenge.getFriendlyName());
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the HIDE_REWARD_ITEMS button.
+     */
+    private void fillHideRewardItemsButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user
+                .getTranslation(reference + (this.challenge.isHideRewardItems() ? "hide" : "show")));
+
+        builder.icon(new ItemStack(Material.LEVER));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            if (this.challenge.isValid()) {
+                this.challenge.setHideRewardItems(!challenge.isHideRewardItems()); // Toggle
+            } else {
+                Utils.sendMessage(this.user, this.world, Constants.CONVERSATIONS + "invalid-challenge",
+                        Constants.PARAMETER_CHALLENGE, this.challenge.getFriendlyName());
+                this.challenge.setDeployed(false);
+            }
+
+            this.build();
+            return true;
+        });
+        builder.glow(this.challenge.isDeployed());
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
+    }
+
+
+    /**
+     * Fills the DEPLOYED button.
+     */
+    private void fillDeployedButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description
+                .add(this.user.getTranslation(reference + (this.challenge.isDeployed() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
+
+        builder.icon(new ItemStack(Material.LEVER));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            if (this.challenge.isValid()) {
+                this.challenge.setDeployed(!this.challenge.isDeployed());
+            } else {
+                Utils.sendMessage(this.user, this.world, Constants.CONVERSATIONS + "invalid-challenge",
+                        Constants.PARAMETER_CHALLENGE, this.challenge.getFriendlyName());
+                this.challenge.setDeployed(false);
+            }
+
+            this.build();
+            return true;
+        });
+        builder.glow(this.challenge.isDeployed());
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
+    }
+
+
+    /**
+     * Fills the ICON button.
+     */
+    private void fillIconButton(PanelItemBuilder builder, List<String> description, Button button)
+    {
+        builder.icon(this.challenge.getIcon());
+        builder.clickHandler(this.changeAndRebuild(() -> this.selectedButton = button));
+        builder.glow(this.selectedButton == button);
+
+        if (this.selectedButton != button) {
+            description.add("");
+            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+        } else {
+            description.add("");
+            description.add(this.user.getTranslation(Constants.TIPS + "click-on-item"));
+        }
+    }
+
+
+    /**
+     * Fills the DESCRIPTION button.
+     */
+    private void fillDescriptionButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        builder.icon(new ItemStack(Material.WRITTEN_BOOK));
+
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY));
+        this.challenge.getDescription().forEach(line -> description.add(Util.translateColorCodes(line)));
+
+        builder.clickHandler(this.listInput(this.challenge::getDescription, this.challenge::setDescription,
+                Constants.CONVERSATIONS + "write-description", Constants.CONVERSATIONS + "description-changed"));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+
+        if (!this.challenge.getDescription().isEmpty()) {
+            description.add(this.user.getTranslation(Constants.SHIFT_CLICK_TO_RESET));
+        }
+    }
+
+
+    /**
+     * Fills the ORDER button.
+     */
+    private void fillOrderButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                String.valueOf(this.challenge.getOrder())));
+
+        builder.icon(new ItemStack(Material.HOPPER, Math.max(1, this.challenge.getOrder())));
+        builder.clickHandler(this.numberInput(
+            number -> this.challenge.setOrder(number.intValue()),
+            Constants.INPUT_NUMBER, 0, 2000));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the ENVIRONMENT button.
+     */
+    private void fillEnvironmentButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(
+                this.challenge.getEnvironment().contains(World.Environment.NORMAL) ? reference + Constants.ENABLED_KEY
+                        : reference + Constants.DISABLED_KEY)
+                + Utils.prettifyObject(World.Environment.NORMAL, this.user));
+        description.add(this.user.getTranslation(
+                this.challenge.getEnvironment().contains(World.Environment.NETHER) ? reference + Constants.ENABLED_KEY
+                        : reference + Constants.DISABLED_KEY)
+                + Utils.prettifyObject(World.Environment.NETHER, this.user));
+        description.add(this.user.getTranslation(
+                this.challenge.getEnvironment().contains(World.Environment.THE_END) ? reference + Constants.ENABLED_KEY
+                        : reference + Constants.DISABLED_KEY)
+                + Utils.prettifyObject(World.Environment.THE_END, this.user));
+
+        builder.icon(new ItemStack(Material.DROPPER));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            EnvironmentSelector.open(this.user, this.challenge.getEnvironment(), (status, value) -> {
+                if (Boolean.TRUE.equals(status)) {
+                    this.challenge.setEnvironment(value);
+                }
+
+                this.build();
+            });
+
+            return true;
+        });
+    }
+
+
+    /**
+     * Fills the REMOVE_ON_COMPLETE button.
+     */
+    private void fillRemoveOnCompleteButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user
+                .getTranslation(reference + (this.challenge.isRemoveWhenCompleted() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
+
+        if (this.challenge.isRemoveWhenCompleted()) {
+            builder.icon(new ItemStack(Material.LAVA_BUCKET));
+        } else {
+            builder.icon(new ItemStack(Material.BUCKET));
+        }
+
+        builder.clickHandler(this.changeAndRebuild(
+            () -> this.challenge.setRemoveWhenCompleted(!this.challenge.isRemoveWhenCompleted())));
+        builder.glow(this.challenge.isRemoveWhenCompleted());
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
+    }
+
+
+    /**
+     * Fills the TEAM_PRESENCE button.
+     */
+    private void fillTeamPresenceButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        int percent = (int) Math.round(this.challenge.getTeamPresence() * 100);
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY,
+                Constants.PARAMETER_NUMBER, String.valueOf(percent)));
+
+        builder.icon(new ItemStack(Material.COMPASS));
+        builder.clickHandler(this.numberInput(
+            number -> this.challenge.setTeamPresence(Math.clamp(number.intValue(), 0, 100) / 100.0),
+            Constants.INPUT_NUMBER, 0, 100));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the AGGREGATE_TEAM button.
+     */
+    private void fillAggregateTeamButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference +
+                (this.challenge.isAggregateTeam() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
+
+        builder.icon(new ItemStack(Material.CHEST));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            this.challenge.setAggregateTeam(!this.challenge.isAggregateTeam());
+
+            if (this.challenge.isAggregateTeam()) {
+                // Aggregate and per-member are mutually exclusive.
+                this.challenge.setPerMember(false);
+            }
+
+            this.build();
+            return true;
+        });
+        builder.glow(this.challenge.isAggregateTeam());
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
+    }
+
+
+    /**
+     * Fills the PER_MEMBER button.
+     */
+    private void fillPerMemberButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference +
+                (this.challenge.isPerMember() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
+
+        builder.icon(new ItemStack(Material.PLAYER_HEAD));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            this.challenge.setPerMember(!this.challenge.isPerMember());
+
+            if (this.challenge.isPerMember()) {
+                // Aggregate and per-member are mutually exclusive.
+                this.challenge.setAggregateTeam(false);
+            }
+
+            this.build();
+            return true;
+        });
+        builder.glow(this.challenge.isPerMember());
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
+    }
+
 
     /**
      * This method creates buttons for requirements menu.
@@ -787,165 +777,163 @@ public class EditChallengePanel extends CommonPanel {
         final List<String> description = new ArrayList<>(3);
         description.add(this.user.getTranslation(reference + Constants.DESCRIPTION_KEY));
 
-        ItemStack icon;
-        boolean glow;
-        PanelItem.ClickHandler clickHandler;
+        PanelItemBuilder builder = new PanelItemBuilder().name(name);
 
         final IslandRequirements requirements = this.challenge.getRequirements();
 
-        switch (button) {
-        case REQUIRED_ENTITIES -> {
-            if (requirements.getRequiredEntities().isEmpty()) {
-                description.add(this.user.getTranslation(reference + "none"));
-            } else {
-                description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
-
-                requirements.getRequiredEntities().forEach(
-                        (entity, count) -> description.add(this.user.getTranslation(reference + "list", "[entity]",
-                                Utils.prettifyObject(entity, this.user), Constants.PARAMETER_NUMBER, String.valueOf(count))));
-            }
-
-            icon = new ItemStack(Material.CREEPER_HEAD);
-            clickHandler = (panel, user, clickType, slot) -> {
-                ManageEntitiesPanel.open(this, requirements.getRequiredEntities());
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+        switch (button)
+        {
+            case REQUIRED_ENTITIES -> this.fillIslandRequiredEntitiesButton(builder, description, reference, requirements);
+            case REMOVE_ENTITIES -> this.fillToggle(builder, description, reference,
+                Material.LEVER,
+                requirements::isRemoveEntities, requirements::setRemoveEntities);
+            case REQUIRED_MATERIALTAGS -> this.fillIslandRequiredMaterialtagsButton(builder, description, reference, requirements);
+            case REQUIRED_ENTITYTAGS -> this.fillIslandRequiredEntitytagsButton(builder, description, reference, requirements);
+            case REQUIRED_BLOCKS -> this.fillIslandRequiredBlocksButton(builder, description, reference, requirements);
+            case REMOVE_BLOCKS -> this.fillToggle(builder, description, reference,
+                Material.LEVER,
+                requirements::isRemoveBlocks, requirements::setRemoveBlocks);
+            case SEARCH_RADIUS -> this.fillIslandSearchRadiusButton(builder, description, reference, requirements);
+            default -> builder.icon(new ItemStack(Material.PAPER));
         }
-        case REMOVE_ENTITIES -> {
-            description.add(
-                    this.user.getTranslation(reference + (requirements.isRemoveEntities() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-            icon = new ItemStack(Material.LEVER);
-            clickHandler = (panel, user, clickType, slot) -> {
-                requirements.setRemoveEntities(!requirements.isRemoveEntities());
-                this.build();
-                return true;
-            };
-            glow = requirements.isRemoveEntities();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-        }
-
-        case REQUIRED_MATERIALTAGS -> {
-            if (requirements.getRequiredMaterialTags().isEmpty()) {
-                description.add(this.user.getTranslation(reference + "none"));
-            } else {
-                description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
-                // Add Material Tags only
-                requirements.getRequiredMaterialTags()
-                        .forEach((block, count) -> description.add(this.user.getTranslation(reference + "list", "[tag]",
-                                Utils.prettifyObject(block, this.user), Constants.PARAMETER_NUMBER, String.valueOf(count))));
-            }
-
-            icon = new ItemStack(Material.STONE_BRICKS);
-            clickHandler = (panel, user, clickType, slot) -> {
-                ManageBlockGroupsPanel.open(this, requirements.getRequiredMaterialTags());
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-
-        case REQUIRED_ENTITYTAGS -> {
-            if (requirements.getRequiredEntityTypeTags().isEmpty()) {
-                description.add(this.user.getTranslation(reference + "none"));
-            } else {
-                description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
-                // Add Material Tags only
-                requirements.getRequiredEntityTypeTags()
-                        .forEach((block, count) -> description.add(this.user.getTranslation(reference + "list", "[tag]",
-                                Utils.prettifyObject(block, this.user), Constants.PARAMETER_NUMBER, String.valueOf(count))));
-            }
-
-            icon = new ItemStack(Material.ZOMBIE_HEAD);
-            clickHandler = (panel, user, clickType, slot) -> {
-                ManageEntityGroupsPanel.open(this, requirements.getRequiredEntityTypeTags());
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-
-        case REQUIRED_BLOCKS -> {
-            if (requirements.getRequiredBlocks().isEmpty()) {
-                description.add(this.user.getTranslation(reference + "none"));
-            } else {
-                description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
-                requirements.getRequiredBlocks()
-                        .forEach((block, count) -> description.add(this.user.getTranslation(reference + "list",
-                                "[block]", Utils.prettifyObject(block, this.user), Constants.PARAMETER_NUMBER, String.valueOf(count))));
-            }
-
-            icon = new ItemStack(Material.STONE);
-            clickHandler = (panel, user, clickType, slot) -> {
-                ManageBlocksPanel.open(this, requirements.getRequiredBlocks());
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REMOVE_BLOCKS -> {
-            description.add(
-                    this.user.getTranslation(reference + (requirements.isRemoveBlocks() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-            icon = new ItemStack(Material.LEVER);
-            clickHandler = (panel, user, clickType, slot) -> {
-                requirements.setRemoveBlocks(!requirements.isRemoveBlocks());
-                this.build();
-                return true;
-            };
-            glow = requirements.isRemoveBlocks();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-        }
-        case SEARCH_RADIUS -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    String.valueOf(requirements.getSearchRadius())));
-            icon = new ItemStack(Material.COBBLESTONE_WALL);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        requirements.setSearchRadius(number.intValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-
-                int maxSearchDistance = this.addon.getPlugin().getIWM().getAddon(this.world)
-                        .map(gameModeAddon -> gameModeAddon.getWorldSettings().getIslandDistance()).orElse(100);
-
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 1, maxSearchDistance);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        default -> {
-            icon = new ItemStack(Material.PAPER);
-            clickHandler = null;
-            glow = false;
-        }
-        }
-        return new PanelItemBuilder().icon(icon).name(name).description(description).glow(glow)
-                .clickHandler(clickHandler).build();
+        return builder.description(description).build();
     }
+
+
+    /**
+     * Fills the REQUIRED_ENTITIES button.
+     */
+    private void fillIslandRequiredEntitiesButton(PanelItemBuilder builder, List<String> description, String reference, IslandRequirements requirements)
+    {
+        if (requirements.getRequiredEntities().isEmpty()) {
+            description.add(this.user.getTranslation(reference + "none"));
+        } else {
+            description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
+
+            requirements.getRequiredEntities().forEach(
+                    (entity, count) -> description.add(this.user.getTranslation(reference + "list", "[entity]",
+                            Utils.prettifyObject(entity, this.user), Constants.PARAMETER_NUMBER, String.valueOf(count))));
+        }
+
+        builder.icon(new ItemStack(Material.CREEPER_HEAD));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            ManageEntitiesPanel.open(this, requirements.getRequiredEntities());
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REQUIRED_MATERIALTAGS button.
+     */
+    private void fillIslandRequiredMaterialtagsButton(PanelItemBuilder builder, List<String> description, String reference, IslandRequirements requirements)
+    {
+        if (requirements.getRequiredMaterialTags().isEmpty()) {
+            description.add(this.user.getTranslation(reference + "none"));
+        } else {
+            description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
+            // Add Material Tags only
+            requirements.getRequiredMaterialTags()
+                    .forEach((block, count) -> description.add(this.user.getTranslation(reference + "list", "[tag]",
+                            Utils.prettifyObject(block, this.user), Constants.PARAMETER_NUMBER, String.valueOf(count))));
+        }
+
+        builder.icon(new ItemStack(Material.STONE_BRICKS));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            ManageBlockGroupsPanel.open(this, requirements.getRequiredMaterialTags());
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REQUIRED_ENTITYTAGS button.
+     */
+    private void fillIslandRequiredEntitytagsButton(PanelItemBuilder builder, List<String> description, String reference, IslandRequirements requirements)
+    {
+        if (requirements.getRequiredEntityTypeTags().isEmpty()) {
+            description.add(this.user.getTranslation(reference + "none"));
+        } else {
+            description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
+            // Add Material Tags only
+            requirements.getRequiredEntityTypeTags()
+                    .forEach((block, count) -> description.add(this.user.getTranslation(reference + "list", "[tag]",
+                            Utils.prettifyObject(block, this.user), Constants.PARAMETER_NUMBER, String.valueOf(count))));
+        }
+
+        builder.icon(new ItemStack(Material.ZOMBIE_HEAD));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            ManageEntityGroupsPanel.open(this, requirements.getRequiredEntityTypeTags());
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REQUIRED_BLOCKS button.
+     */
+    private void fillIslandRequiredBlocksButton(PanelItemBuilder builder, List<String> description, String reference, IslandRequirements requirements)
+    {
+        if (requirements.getRequiredBlocks().isEmpty()) {
+            description.add(this.user.getTranslation(reference + "none"));
+        } else {
+            description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
+            requirements.getRequiredBlocks()
+                    .forEach((block, count) -> description.add(this.user.getTranslation(reference + "list",
+                            "[block]", Utils.prettifyObject(block, this.user), Constants.PARAMETER_NUMBER, String.valueOf(count))));
+        }
+
+        builder.icon(new ItemStack(Material.STONE));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            ManageBlocksPanel.open(this, requirements.getRequiredBlocks());
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the SEARCH_RADIUS button.
+     */
+    private void fillIslandSearchRadiusButton(PanelItemBuilder builder, List<String> description, String reference, IslandRequirements requirements)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                String.valueOf(requirements.getSearchRadius())));
+        builder.icon(new ItemStack(Material.COBBLESTONE_WALL));
+        builder.clickHandler((panel, user, clickType, i) -> {
+            Consumer<Number> numberConsumer = number -> {
+                if (number != null) {
+                    requirements.setSearchRadius(number.intValue());
+                }
+
+                // reopen panel
+                this.build();
+            };
+
+            int maxSearchDistance = this.addon.getPlugin().getIWM().getAddon(this.world)
+                    .map(gameModeAddon -> gameModeAddon.getWorldSettings().getIslandDistance()).orElse(100);
+
+            ConversationUtils.createNumericInput(numberConsumer, this.user,
+                    this.user.getTranslation(Constants.INPUT_NUMBER), 1, maxSearchDistance);
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
 
 
     /**
@@ -1076,137 +1064,138 @@ public class EditChallengePanel extends CommonPanel {
         final List<String> description = new ArrayList<>(3);
         description.add(this.user.getTranslation(reference + Constants.DESCRIPTION_KEY));
 
-        ItemStack icon;
-        boolean glow;
-        PanelItem.ClickHandler clickHandler;
+        PanelItemBuilder builder = new PanelItemBuilder().name(name);
 
         final InventoryRequirements requirements = this.challenge.getRequirements();
 
-        switch (button) {
-        case REQUIRED_ITEMS -> {
-            if (requirements.getRequiredItems().isEmpty()) {
-                description.add(this.user.getTranslation(reference + "none"));
-            } else {
-                description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
-
-                Utils.groupEqualItems(requirements.getRequiredItems(), requirements.getIgnoreMetaData()).stream()
-                        .sorted(Comparator.comparing(ItemStack::getType))
-                        .forEach(itemStack -> description.add(this.user.getTranslationOrNothing(reference + "list",
-                                Constants.PARAMETER_NUMBER, String.valueOf(itemStack.getAmount()), Constants.PARAMETER_ITEM,
-                                Utils.prettifyObject(itemStack, this.user))));
-            }
-
-            icon = new ItemStack(Material.CHEST);
-            clickHandler = (panel, user, clickType, slot) -> {
-                ItemSelector.open(this.user, requirements.getRequiredItems(), (status, value) -> {
-                    if (Boolean.TRUE.equals(status)) {
-                        requirements.setRequiredItems(value);
-                    }
-
-                    this.build();
-                });
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+        switch (button)
+        {
+            case REQUIRED_ITEMS -> this.fillInventoryRequiredItemsButton(builder, description, reference, requirements);
+            case REMOVE_ITEMS -> this.fillToggle(builder, description, reference,
+                Material.LEVER,
+                requirements::isTakeItems, requirements::setTakeItems);
+            case ADD_IGNORED_META -> this.fillInventoryAddIgnoredMetaButton(builder, description, reference, requirements);
+            case REMOVE_IGNORED_META -> this.fillInventoryRemoveIgnoredMetaButton(builder, description, requirements);
+            default -> builder.icon(new ItemStack(Material.PAPER));
         }
-        case REMOVE_ITEMS -> {
-            description
-                    .add(this.user.getTranslation(reference + (requirements.isTakeItems() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-            icon = new ItemStack(Material.LEVER);
-            clickHandler = (panel, user, clickType, slot) -> {
-                requirements.setTakeItems(!requirements.isTakeItems());
-                this.build();
-                return true;
-            };
-            glow = requirements.isTakeItems();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-        }
-        case ADD_IGNORED_META -> {
-            if (requirements.getIgnoreMetaData().isEmpty()) {
-                description.add(this.user.getTranslation(reference + "none"));
-            } else {
-                description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
-
-                requirements.getIgnoreMetaData().stream().sorted(Comparator.comparing(Material::name))
-                        .forEach(itemStack -> description.add(this.user.getTranslationOrNothing(reference + "list",
-                                Constants.PARAMETER_ITEM, Utils.prettifyObject(itemStack, this.user))));
-            }
-
-            icon = new ItemStack(Material.GREEN_SHULKER_BOX);
-
-            clickHandler = (panel, user, clickType, slot) -> {
-                if (requirements.getRequiredItems().isEmpty()) {
-                    // Do nothing if no requirements are set.
-                    return true;
-                }
-
-                // Allow choosing only from inventory items.
-                Set<Material> collection = Arrays.stream(Material.values()).collect(Collectors.toSet());
-                requirements.getRequiredItems().stream().map(ItemStack::getType).forEach(collection::remove);
-                collection.addAll(requirements.getIgnoreMetaData());
-
-                if (Material.values().length == collection.size()) {
-                    // If there are no items anymore, then do not allow opening gui.
-                    return true;
-                }
-
-                MultiBlockSelector.open(this.user, MultiBlockSelector.Mode.ANY, collection, (status, materials) -> {
-                    if (Boolean.TRUE.equals(status)) {
-                        materials.addAll(requirements.getIgnoreMetaData());
-                        requirements.setIgnoreMetaData(new HashSet<>(materials));
-                    }
-
-                    this.build();
-                });
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_ADD));
-        }
-        case REMOVE_IGNORED_META -> {
-            icon = new ItemStack(Material.RED_SHULKER_BOX);
-
-            clickHandler = (panel, user, clickType, slot) -> {
-                if (requirements.getIgnoreMetaData().isEmpty()) {
-                    // Do nothing if no requirements are set.
-                    return true;
-                }
-
-                // Allow choosing only from inventory items.
-                Set<Material> collection = Arrays.stream(Material.values()).collect(Collectors.toSet());
-                collection.removeAll(requirements.getIgnoreMetaData());
-
-                MultiBlockSelector.open(this.user, MultiBlockSelector.Mode.ANY, collection, (status, materials) -> {
-                    if (Boolean.TRUE.equals(status)) {
-                        requirements.getIgnoreMetaData().removeAll(materials);
-                    }
-
-                    this.build();
-                });
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.TIPS + "click-to-remove"));
-        }
-        default -> {
-            icon = new ItemStack(Material.PAPER);
-            clickHandler = null;
-            glow = false;
-        }
-        }
-        return new PanelItemBuilder().icon(icon).name(name).description(description).glow(glow)
-                .clickHandler(clickHandler).build();
+        return builder.description(description).build();
     }
+
+
+    /**
+     * Fills the REQUIRED_ITEMS button.
+     */
+    private void fillInventoryRequiredItemsButton(PanelItemBuilder builder, List<String> description, String reference, InventoryRequirements requirements)
+    {
+        if (requirements.getRequiredItems().isEmpty()) {
+            description.add(this.user.getTranslation(reference + "none"));
+        } else {
+            description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
+
+            Utils.groupEqualItems(requirements.getRequiredItems(), requirements.getIgnoreMetaData()).stream()
+                    .sorted(Comparator.comparing(ItemStack::getType))
+                    .forEach(itemStack -> description.add(this.user.getTranslationOrNothing(reference + "list",
+                            Constants.PARAMETER_NUMBER, String.valueOf(itemStack.getAmount()), Constants.PARAMETER_ITEM,
+                            Utils.prettifyObject(itemStack, this.user))));
+        }
+
+        builder.icon(new ItemStack(Material.CHEST));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            ItemSelector.open(this.user, requirements.getRequiredItems(), (status, value) -> {
+                if (Boolean.TRUE.equals(status)) {
+                    requirements.setRequiredItems(value);
+                }
+
+                this.build();
+            });
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the ADD_IGNORED_META button.
+     */
+    private void fillInventoryAddIgnoredMetaButton(PanelItemBuilder builder, List<String> description, String reference, InventoryRequirements requirements)
+    {
+        if (requirements.getIgnoreMetaData().isEmpty()) {
+            description.add(this.user.getTranslation(reference + "none"));
+        } else {
+            description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
+
+            requirements.getIgnoreMetaData().stream().sorted(Comparator.comparing(Material::name))
+                    .forEach(itemStack -> description.add(this.user.getTranslationOrNothing(reference + "list",
+                            Constants.PARAMETER_ITEM, Utils.prettifyObject(itemStack, this.user))));
+        }
+
+        builder.icon(new ItemStack(Material.GREEN_SHULKER_BOX));
+
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            if (requirements.getRequiredItems().isEmpty()) {
+                // Do nothing if no requirements are set.
+                return true;
+            }
+
+            // Allow choosing only from inventory items.
+            Set<Material> collection = Arrays.stream(Material.values()).collect(Collectors.toSet());
+            requirements.getRequiredItems().stream().map(ItemStack::getType).forEach(collection::remove);
+            collection.addAll(requirements.getIgnoreMetaData());
+
+            if (Material.values().length == collection.size()) {
+                // If there are no items anymore, then do not allow opening gui.
+                return true;
+            }
+
+            MultiBlockSelector.open(this.user, UnifiedMultiSelector.Mode.ANY, collection, (status, materials) -> {
+                if (Boolean.TRUE.equals(status)) {
+                    materials.addAll(requirements.getIgnoreMetaData());
+                    requirements.setIgnoreMetaData(new HashSet<>(materials));
+                }
+
+                this.build();
+            });
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_ADD));
+    }
+
+
+    /**
+     * Fills the REMOVE_IGNORED_META button.
+     */
+    private void fillInventoryRemoveIgnoredMetaButton(PanelItemBuilder builder, List<String> description, InventoryRequirements requirements)
+    {
+        builder.icon(new ItemStack(Material.RED_SHULKER_BOX));
+
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            if (requirements.getIgnoreMetaData().isEmpty()) {
+                // Do nothing if no requirements are set.
+                return true;
+            }
+
+            // Allow choosing only from inventory items.
+            Set<Material> collection = Arrays.stream(Material.values()).collect(Collectors.toSet());
+            collection.removeAll(requirements.getIgnoreMetaData());
+
+            MultiBlockSelector.open(this.user, UnifiedMultiSelector.Mode.ANY, collection, (status, materials) -> {
+                if (Boolean.TRUE.equals(status)) {
+                    requirements.getIgnoreMetaData().removeAll(materials);
+                }
+
+                this.build();
+            });
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "click-to-remove"));
+    }
+
 
     /**
      * This method creates buttons for other requirements menu.
@@ -1221,165 +1210,133 @@ public class EditChallengePanel extends CommonPanel {
         final List<String> description = new ArrayList<>(3);
         description.add(this.user.getTranslation(reference + Constants.DESCRIPTION_KEY));
 
-        ItemStack icon;
-        boolean glow;
-        PanelItem.ClickHandler clickHandler;
+        PanelItemBuilder builder = new PanelItemBuilder().name(name);
 
         final OtherRequirements requirements = this.challenge.getRequirements();
 
-        switch (button) {
-        case REQUIRED_EXPERIENCE -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    String.valueOf(requirements.getRequiredExperience())));
-            icon = new ItemStack(Material.EXPERIENCE_BOTTLE);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        requirements.setRequiredExperience(number.intValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 0, Integer.MAX_VALUE);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+        switch (button)
+        {
+            case REQUIRED_EXPERIENCE -> this.fillOtherRequiredExperienceButton(builder, description, reference, requirements);
+            case REMOVE_EXPERIENCE -> this.fillToggle(builder, description, reference,
+                Material.LEVER,
+                requirements::isTakeExperience, requirements::setTakeExperience);
+            case REQUIRED_LEVEL -> this.fillOtherRequiredLevelButton(builder, description, reference, requirements);
+            case REQUIRED_PAPI -> this.fillOtherRequiredPapiButton(builder, description, reference, requirements);
+            case REQUIRED_ADVANCEMENTS -> this.fillOtherRequiredAdvancementsButton(builder, description, reference, requirements);
+            case REQUIRED_MONEY -> this.fillOtherRequiredMoneyButton(builder, description, reference, requirements);
+            case REMOVE_MONEY -> this.fillToggle(builder, description, reference,
+                this.addon.isEconomyProvided() ? Material.LEVER : Material.BARRIER,
+                requirements::isTakeMoney, requirements::setTakeMoney);
+            default -> builder.icon(new ItemStack(Material.PAPER));
         }
-        case REMOVE_EXPERIENCE -> {
-            description.add(
-                    this.user.getTranslation(reference + (requirements.isTakeExperience() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-            icon = new ItemStack(Material.LEVER);
-            clickHandler = (panel, user, clickType, slot) -> {
-                requirements.setTakeExperience(!requirements.isTakeExperience());
-                this.build();
-                return true;
-            };
-            glow = requirements.isTakeExperience();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-        }
-        case REQUIRED_LEVEL -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    String.valueOf(requirements.getRequiredIslandLevel())));
-            icon = new ItemStack(this.addon.isLevelProvided() ? Material.BEACON : Material.BARRIER);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        requirements.setRequiredIslandLevel(number.longValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 0, Integer.MAX_VALUE);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REQUIRED_PAPI -> {
-            if (!requirements.getPapiString().isEmpty()) {
-                description
-                        .add(this.user.getTranslation(reference + Constants.VALUE_KEY, "[formula]", requirements.getPapiString()));
-            }
-            icon = new ItemStack(
-                    this.addon.getPlugin().getHooks().getHook("PlaceholderAPI").isPresent() ? Material.PAPER
-                            : Material.BARRIER);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<String> stringConsumer = string -> {
-                    if (string != null) {
-                        requirements.setPapiString(string);
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createStringInput(stringConsumer, user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "enter-formula"), "",
-                        requirements.getPapiString());
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REQUIRED_ADVANCEMENTS -> {
-            requirements.getAdvancements().forEach(adv -> description
-                    .add(this.user.getTranslation(reference + "list", "[name]", PlainTextComponentSerializer.plainText().serialize(adv.getDisplay().title()))));
-
-            icon = new ItemStack(Material.CYAN_BANNER);
-            clickHandler = (panel, user, clickType, i) -> {
-                // Deal with adding and removing statistics in the ManageAdvancementsPanel class
-                ManageAdvancementsPanel.open(this, requirements.getAdvancements());
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REQUIRED_MONEY -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    String.valueOf(requirements.getRequiredMoney())));
-            icon = new ItemStack(this.addon.isEconomyProvided() ? Material.GOLD_INGOT : Material.BARRIER);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        requirements.setRequiredMoney(number.doubleValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 0, Double.MAX_VALUE);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REMOVE_MONEY -> {
-            description
-                    .add(this.user.getTranslation(reference + (requirements.isTakeMoney() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-            icon = new ItemStack(this.addon.isEconomyProvided() ? Material.LEVER : Material.BARRIER);
-            clickHandler = (panel, user, clickType, slot) -> {
-                requirements.setTakeMoney(!requirements.isTakeMoney());
-                this.build();
-                return true;
-            };
-            glow = requirements.isTakeMoney();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-        }
-        default -> {
-            icon = new ItemStack(Material.PAPER);
-            clickHandler = null;
-            glow = false;
-        }
-        }
-        return new PanelItemBuilder().icon(icon).name(name).description(description).glow(glow)
-                .clickHandler(clickHandler).build();
+        return builder.description(description).build();
     }
+
+
+    /**
+     * Fills the REQUIRED_EXPERIENCE button.
+     */
+    private void fillOtherRequiredExperienceButton(PanelItemBuilder builder, List<String> description, String reference, OtherRequirements requirements)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                String.valueOf(requirements.getRequiredExperience())));
+        builder.icon(new ItemStack(Material.EXPERIENCE_BOTTLE));
+        builder.clickHandler(this.numberInput(
+            number -> requirements.setRequiredExperience(number.intValue()),
+            Constants.INPUT_NUMBER, 0, Integer.MAX_VALUE));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REQUIRED_LEVEL button.
+     */
+    private void fillOtherRequiredLevelButton(PanelItemBuilder builder, List<String> description, String reference, OtherRequirements requirements)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                String.valueOf(requirements.getRequiredIslandLevel())));
+        builder.icon(new ItemStack(this.addon.isLevelProvided() ? Material.BEACON : Material.BARRIER));
+        builder.clickHandler(this.numberInput(
+            number -> requirements.setRequiredIslandLevel(number.longValue()),
+            Constants.INPUT_NUMBER, 0, Integer.MAX_VALUE));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REQUIRED_PAPI button.
+     */
+    private void fillOtherRequiredPapiButton(PanelItemBuilder builder, List<String> description, String reference, OtherRequirements requirements)
+    {
+        if (!requirements.getPapiString().isEmpty()) {
+            description
+                    .add(this.user.getTranslation(reference + Constants.VALUE_KEY, "[formula]", requirements.getPapiString()));
+        }
+        builder.icon(new ItemStack(
+                this.addon.getPlugin().getHooks().getHook("PlaceholderAPI").isPresent() ? Material.PAPER
+                        : Material.BARRIER));
+        builder.clickHandler((panel, user, clickType, i) -> {
+            Consumer<String> stringConsumer = string -> {
+                if (string != null) {
+                    requirements.setPapiString(string);
+                }
+
+                // reopen panel
+                this.build();
+            };
+            ConversationUtils.createStringInput(stringConsumer, user,
+                    this.user.getTranslation(Constants.CONVERSATIONS + "enter-formula"), "",
+                    requirements.getPapiString());
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REQUIRED_ADVANCEMENTS button.
+     */
+    private void fillOtherRequiredAdvancementsButton(PanelItemBuilder builder, List<String> description, String reference, OtherRequirements requirements)
+    {
+        requirements.getAdvancements().forEach(adv -> description
+                .add(this.user.getTranslation(reference + "list", "[name]", PlainTextComponentSerializer.plainText().serialize(adv.getDisplay().title()))));
+
+        builder.icon(new ItemStack(Material.CYAN_BANNER));
+        builder.clickHandler((panel, user, clickType, i) -> {
+            // Deal with adding and removing statistics in the ManageAdvancementsPanel class
+            ManageAdvancementsPanel.open(this, requirements.getAdvancements());
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REQUIRED_MONEY button.
+     */
+    private void fillOtherRequiredMoneyButton(PanelItemBuilder builder, List<String> description, String reference, OtherRequirements requirements)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                String.valueOf(requirements.getRequiredMoney())));
+        builder.icon(new ItemStack(this.addon.isEconomyProvided() ? Material.GOLD_INGOT : Material.BARRIER));
+        builder.clickHandler(this.numberInput(
+            number -> requirements.setRequiredMoney(number.doubleValue()),
+            Constants.INPUT_NUMBER, 0, Double.MAX_VALUE));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
 
     /**
      * This method creates buttons for rewards menu.
@@ -1394,530 +1351,434 @@ public class EditChallengePanel extends CommonPanel {
         final List<String> description = new ArrayList<>(3);
         description.add(this.user.getTranslation(reference + Constants.DESCRIPTION_KEY));
 
-        ItemStack icon;
-        boolean glow;
-        PanelItem.ClickHandler clickHandler;
+        PanelItemBuilder builder = new PanelItemBuilder().name(name);
 
-        switch (button) {
-        case REWARD_TEXT -> {
-            icon = new ItemStack(Material.WRITTEN_BOOK);
-
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY));
-            description.add(Util.translateColorCodes(this.challenge.getRewardText()));
-
-            clickHandler = (panel, user, clickType, i) -> {
-                // Create consumer that process description change
-                Consumer<List<String>> consumer = value -> {
-                    if (value != null) {
-                        this.challenge.setRewardText(String.join("\n", value));
-                    }
-
-                    this.build();
-                };
-
-                if (!this.challenge.getRewardText().isEmpty() && clickType.isShiftClick()) {
-                    // Reset to the empty value
-                    consumer.accept(Collections.emptyList());
-                } else {
-                    // start conversation
-                    ConversationUtils.createStringListInput(consumer, user,
-                            user.getTranslation(Constants.CONVERSATIONS + "write-reward-text"),
-                            user.getTranslation(Constants.CONVERSATIONS + "reward-text-changed"),
-                            this.challenge.getRewardText().lines().toList());
-                }
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-
-            if (!this.challenge.getRewardText().isEmpty()) {
-                description.add(this.user.getTranslation(Constants.SHIFT_CLICK_TO_RESET));
-            }
+        switch (button)
+        {
+            case REWARD_TEXT -> this.fillRewardRewardTextButton(builder, description, reference);
+            case REWARD_ITEMS -> this.fillRewardRewardItemsButton(builder, description, reference);
+            case REWARD_EXPERIENCE -> this.fillRewardRewardExperienceButton(builder, description, reference);
+            case REWARD_MONEY -> this.fillRewardRewardMoneyButton(builder, description, reference);
+            case REWARD_CHANCE -> this.fillRewardRewardChanceButton(builder, description, reference);
+            case REWARD_ISLAND_LEVEL -> this.fillRewardRewardIslandLevelButton(builder, description, reference);
+            case REWARD_COMMANDS -> this.fillRewardRewardCommandsButton(builder, description, reference);
+            case REPEATABLE -> this.fillToggle(builder, description, reference,
+                Material.LEVER,
+                this.challenge::isRepeatable, this.challenge::setRepeatable);
+            case REPEAT_COUNT -> this.fillRewardRepeatCountButton(builder, description, reference);
+            case COOL_DOWN -> this.fillRewardCoolDownButton(builder, description, reference);
+            case REPEAT_REWARD_TEXT -> this.fillRewardRepeatRewardTextButton(builder, description, reference);
+            case REPEAT_REWARD_ITEMS -> this.fillRewardRepeatRewardItemsButton(builder, description, reference);
+            case REPEAT_REWARD_EXPERIENCE -> this.fillRewardRepeatRewardExperienceButton(builder, description, reference);
+            case REPEAT_REWARD_MONEY -> this.fillRewardRepeatRewardMoneyButton(builder, description, reference);
+            case REPEAT_REWARD_ISLAND_LEVEL -> this.fillRewardRepeatRewardIslandLevelButton(builder, description, reference);
+            case REPEAT_REWARD_COMMANDS -> this.fillRewardRepeatRewardCommandsButton(builder, description, reference);
+            case ADD_IGNORED_META -> this.fillRewardAddIgnoredMetaButton(builder, description, reference);
+            case REMOVE_IGNORED_META -> this.fillRewardRemoveIgnoredMetaButton(builder, description);
+            default -> builder.icon(new ItemStack(Material.PAPER));
         }
-        case REWARD_ITEMS -> {
-
-            if (this.challenge.getRewardItems().isEmpty()) {
-                description.add(this.user.getTranslation(reference + "none"));
-            } else {
-                description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
-
-                Utils.groupEqualItems(this.challenge.getRewardItems(), this.challenge.getIgnoreRewardMetaData())
-                        .stream().sorted(Comparator.comparing(ItemStack::getType))
-                        .forEach(itemStack -> description.add(this.user.getTranslationOrNothing(reference + "list",
-                                Constants.PARAMETER_NUMBER, String.valueOf(itemStack.getAmount()), Constants.PARAMETER_ITEM,
-                                Utils.prettifyObject(itemStack, this.user))));
-            }
-
-            icon = new ItemStack(Material.CHEST);
-            clickHandler = (panel, user, clickType, slot) -> {
-                ItemSelector.open(this.user, this.challenge.getRewardItems(), (status, value) -> {
-                    if (Boolean.TRUE.equals(status)) {
-                        this.challenge.setRewardItems(value);
-                    }
-
-                    this.build();
-                });
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REWARD_EXPERIENCE -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    String.valueOf(this.challenge.getRewardExperience())));
-            icon = new ItemStack(Material.EXPERIENCE_BOTTLE);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        this.challenge.setRewardExperience(number.intValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 0, Integer.MAX_VALUE);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REWARD_MONEY -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    addon.getPlugin().getVault().map(v -> v.format(challenge.getRewardMoney()))
-                            .orElse(String.valueOf(challenge.getRewardMoney()))));
-            icon = new ItemStack(this.addon.isEconomyProvided() ? Material.GOLD_INGOT : Material.BARRIER);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        this.challenge.setRewardMoney(number.doubleValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 0, Double.MAX_VALUE);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REWARD_CHANCE -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    String.valueOf(challenge.getRewardChance())));
-            icon = new ItemStack(Material.DIAMOND);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        this.challenge.setRewardChance(number.intValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 1, 100);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REWARD_ISLAND_LEVEL -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    String.valueOf(this.challenge.getRewardIslandLevel())));
-            icon = new ItemStack(this.addon.isLevelProvided() ? Material.EXPERIENCE_BOTTLE : Material.BARRIER);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        this.challenge.setRewardIslandLevel(number.longValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 0, Long.MAX_VALUE);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REWARD_COMMANDS -> {
-            icon = new ItemStack(Material.COMMAND_BLOCK);
-
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY));
-            description.addAll(this.challenge.getRewardCommands());
-
-            clickHandler = (panel, user, clickType, i) -> {
-                // Create consumer that process description change
-                Consumer<List<String>> consumer = value -> {
-                    if (value != null) {
-                        this.challenge.setRewardCommands(value);
-                    }
-
-                    this.build();
-                };
-
-                if (!this.challenge.getRewardCommands().isEmpty() && clickType.isShiftClick()) {
-                    // Reset to the empty value
-                    consumer.accept(Collections.emptyList());
-                } else {
-                    // start conversation
-                    ConversationUtils.createStringListInput(consumer, user,
-                            user.getTranslation(Constants.CONVERSATIONS + "write-reward-commands"),
-                            user.getTranslation(Constants.CONVERSATIONS + "reward-commands-changed"),
-                            this.challenge.getRewardCommands());
-                }
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-
-            if (!this.challenge.getRewardCommands().isEmpty()) {
-                description.add(this.user.getTranslation(Constants.SHIFT_CLICK_TO_RESET));
-            }
-        }
-        case REPEATABLE -> {
-            description.add(
-                    this.user.getTranslation(reference + (this.challenge.isRepeatable() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
-
-            icon = new ItemStack(Material.LEVER);
-            clickHandler = (panel, user, clickType, slot) -> {
-                this.challenge.setRepeatable(!this.challenge.isRepeatable());
-                this.build();
-                return true;
-            };
-            glow = this.challenge.isRepeatable();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
-        }
-        case REPEAT_COUNT -> {
-            String valueKey = this.challenge.getMaxTimes() > 0 ? Constants.VALUE_KEY : "value-infinite";
-            description.add(this.user.getTranslation(reference + valueKey, Constants.PARAMETER_NUMBER,
-                    String.valueOf(this.challenge.getMaxTimes())));
-            icon = new ItemStack(Material.COBBLESTONE_WALL);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        this.challenge.setMaxTimes(number.intValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "input-repeat-count"), 0, Integer.MAX_VALUE);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case COOL_DOWN -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, "[time]",
-                    Utils.parseDuration(Duration.ofMillis(this.challenge.getTimeout()), this.user)));
-            icon = new ItemStack(Material.CLOCK);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        this.challenge.setTimeout(number.longValue() * 1000);
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "input-seconds"), 0, Integer.MAX_VALUE);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REPEAT_REWARD_TEXT -> {
-            icon = new ItemStack(Material.WRITTEN_BOOK);
-
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY));
-            description.add(Util.translateColorCodes(this.challenge.getRepeatRewardText()));
-
-            clickHandler = (panel, user, clickType, i) -> {
-                // Create consumer that process description change
-                Consumer<List<String>> consumer = value -> {
-                    if (value != null) {
-                        this.challenge.setRepeatRewardText(String.join("\n", value));
-                    }
-
-                    this.build();
-                };
-
-                if (!this.challenge.getRepeatRewardText().isEmpty() && clickType.isShiftClick()) {
-                    // Reset to the empty value
-                    consumer.accept(Collections.emptyList());
-                } else {
-                    // start conversation
-                    ConversationUtils.createStringListInput(consumer, user,
-                            user.getTranslation(Constants.CONVERSATIONS + "write-repeat-reward-text"),
-                            user.getTranslation(Constants.CONVERSATIONS + "repeat-reward-text-changed"),
-                            this.challenge.getRepeatRewardText().lines().toList());
-                }
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-
-            if (!this.challenge.getRepeatRewardText().isEmpty()) {
-                description.add(this.user.getTranslation(Constants.SHIFT_CLICK_TO_RESET));
-            }
-        }
-        case REPEAT_REWARD_ITEMS -> {
-
-            if (this.challenge.getRepeatItemReward().isEmpty()) {
-                description.add(this.user.getTranslation(reference + "none"));
-            } else {
-                description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
-
-                Utils.groupEqualItems(this.challenge.getRepeatItemReward(), this.challenge.getIgnoreRewardMetaData())
-                        .stream().sorted(Comparator.comparing(ItemStack::getType))
-                        .forEach(itemStack -> description.add(this.user.getTranslationOrNothing(reference + "list",
-                                Constants.PARAMETER_NUMBER, String.valueOf(itemStack.getAmount()), Constants.PARAMETER_ITEM,
-                                Utils.prettifyObject(itemStack, this.user))));
-            }
-
-            icon = new ItemStack(Material.CHEST);
-            clickHandler = (panel, user, clickType, slot) -> {
-                ItemSelector.open(this.user, this.challenge.getRepeatItemReward(), (status, value) -> {
-                    if (Boolean.TRUE.equals(status)) {
-                        this.challenge.setRepeatItemReward(value);
-                    }
-
-                    this.build();
-                });
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REPEAT_REWARD_EXPERIENCE -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    String.valueOf(this.challenge.getRepeatExperienceReward())));
-            icon = new ItemStack(Material.EXPERIENCE_BOTTLE);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        this.challenge.setRepeatExperienceReward(number.intValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 0, Integer.MAX_VALUE);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REPEAT_REWARD_MONEY -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    String.valueOf(this.challenge.getRepeatMoneyReward())));
-            icon = new ItemStack(this.addon.isEconomyProvided() ? Material.GOLD_NUGGET : Material.BARRIER);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        this.challenge.setRepeatMoneyReward(number.doubleValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 0, Double.MAX_VALUE);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REPEAT_REWARD_ISLAND_LEVEL -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    String.valueOf(this.challenge.getRepeatIslandLevel())));
-            icon = new ItemStack(this.addon.isLevelProvided() ? Material.EXPERIENCE_BOTTLE : Material.BARRIER);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        this.challenge.setRepeatIslandLevel(number.longValue());
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.INPUT_NUMBER), 0, Long.MAX_VALUE);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REPEAT_REWARD_COMMANDS -> {
-            icon = new ItemStack(Material.COMMAND_BLOCK);
-
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY));
-            description.addAll(this.challenge.getRepeatRewardCommands());
-
-            clickHandler = (panel, user, clickType, i) -> {
-                // Create consumer that process description change
-                Consumer<List<String>> consumer = value -> {
-                    if (value != null) {
-                        this.challenge.setRepeatRewardCommands(value);
-                    }
-
-                    this.build();
-                };
-
-                if (!this.challenge.getRepeatRewardCommands().isEmpty() && clickType.isShiftClick()) {
-                    // Reset to the empty value
-                    consumer.accept(Collections.emptyList());
-                } else {
-                    // start conversation
-                    ConversationUtils.createStringListInput(consumer, user,
-                            user.getTranslation(Constants.CONVERSATIONS + "write-repeat-reward-commands"),
-                            user.getTranslation(Constants.CONVERSATIONS + "repeat-reward-commands-changed"),
-                            this.challenge.getRepeatRewardCommands());
-                }
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-
-            if (!this.challenge.getRepeatRewardCommands().isEmpty()) {
-                description.add(this.user.getTranslation(Constants.SHIFT_CLICK_TO_RESET));
-            }
-        }
-        case ADD_IGNORED_META -> {
-            if (this.challenge.getIgnoreRewardMetaData().isEmpty()) {
-                description.add(this.user.getTranslation(reference + "none"));
-            } else {
-                description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
-
-                this.challenge.getIgnoreRewardMetaData().stream().sorted(Comparator.comparing(Material::name))
-                        .forEach(itemStack -> description.add(this.user.getTranslationOrNothing(reference + "list",
-                                Constants.PARAMETER_ITEM, Utils.prettifyObject(itemStack, this.user))));
-            }
-
-            icon = new ItemStack(Material.GREEN_SHULKER_BOX);
-
-            clickHandler = (panel, user, clickType, slot) -> {
-                if (this.challenge.getRewardItems().isEmpty() && this.challenge.getRepeatItemReward().isEmpty()) {
-                    // Do nothing if no requirements are set.
-                    return true;
-                }
-
-                // Allow choosing only from inventory items.
-                Set<Material> collection = Arrays.stream(Material.values()).collect(Collectors.toSet());
-                this.challenge.getRewardItems().stream().map(ItemStack::getType).forEach(collection::remove);
-                this.challenge.getRepeatItemReward().stream().map(ItemStack::getType).forEach(collection::remove);
-                collection.addAll(this.challenge.getIgnoreRewardMetaData());
-
-                if (Material.values().length == collection.size()) {
-                    // If there are no items anymore, then do not allow opening gui.
-                    return true;
-                }
-
-                MultiBlockSelector.open(this.user, MultiBlockSelector.Mode.ANY, collection, (status, materials) -> {
-                    if (Boolean.TRUE.equals(status)) {
-                        materials.addAll(this.challenge.getIgnoreRewardMetaData());
-                        this.challenge.setIgnoreRewardMetaData(new HashSet<>(materials));
-                    }
-
-                    this.build();
-                });
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_ADD));
-        }
-        case REMOVE_IGNORED_META -> {
-            icon = new ItemStack(Material.RED_SHULKER_BOX);
-
-            clickHandler = (panel, user, clickType, slot) -> {
-                if (this.challenge.getIgnoreRewardMetaData().isEmpty()) {
-                    // Do nothing if no requirements are set.
-                    return true;
-                }
-
-                // Allow choosing only from inventory items.
-                Set<Material> collection = Arrays.stream(Material.values()).collect(Collectors.toSet());
-                collection.removeAll(this.challenge.getIgnoreRewardMetaData());
-
-                MultiBlockSelector.open(this.user, MultiBlockSelector.Mode.ANY, collection, (status, materials) -> {
-                    if (Boolean.TRUE.equals(status)) {
-                        this.challenge.getIgnoreRewardMetaData().removeAll(materials);
-                    }
-
-                    this.build();
-                });
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.TIPS + "click-to-remove"));
-        }
-        default -> {
-            icon = new ItemStack(Material.PAPER);
-            clickHandler = null;
-            glow = false;
-        }
-        }
-        return new PanelItemBuilder().icon(icon).name(name).description(description).glow(glow)
-                .clickHandler(clickHandler).build();
+        return builder.description(description).build();
     }
+
+
+    /**
+     * Fills the REWARD_TEXT button.
+     */
+    private void fillRewardRewardTextButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        builder.icon(new ItemStack(Material.WRITTEN_BOOK));
+
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY));
+        description.add(Util.translateColorCodes(this.challenge.getRewardText()));
+
+        builder.clickHandler(this.listInput(
+            () -> this.challenge.getRewardText().lines().toList(),
+            value -> this.challenge.setRewardText(String.join("\n", value)),
+                Constants.CONVERSATIONS + "write-reward-text", Constants.CONVERSATIONS + "reward-text-changed"));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+
+        if (!this.challenge.getRewardText().isEmpty()) {
+            description.add(this.user.getTranslation(Constants.SHIFT_CLICK_TO_RESET));
+        }
+    }
+
+
+    /**
+     * Fills the REWARD_ITEMS button.
+     */
+    private void fillRewardRewardItemsButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        if (this.challenge.getRewardItems().isEmpty()) {
+            description.add(this.user.getTranslation(reference + "none"));
+        } else {
+            description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
+
+            Utils.groupEqualItems(this.challenge.getRewardItems(), this.challenge.getIgnoreRewardMetaData())
+                    .stream().sorted(Comparator.comparing(ItemStack::getType))
+                    .forEach(itemStack -> description.add(this.user.getTranslationOrNothing(reference + "list",
+                            Constants.PARAMETER_NUMBER, String.valueOf(itemStack.getAmount()), Constants.PARAMETER_ITEM,
+                            Utils.prettifyObject(itemStack, this.user))));
+        }
+
+        builder.icon(new ItemStack(Material.CHEST));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            ItemSelector.open(this.user, this.challenge.getRewardItems(), (status, value) -> {
+                if (Boolean.TRUE.equals(status)) {
+                    this.challenge.setRewardItems(value);
+                }
+
+                this.build();
+            });
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REWARD_EXPERIENCE button.
+     */
+    private void fillRewardRewardExperienceButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                String.valueOf(this.challenge.getRewardExperience())));
+        builder.icon(new ItemStack(Material.EXPERIENCE_BOTTLE));
+        builder.clickHandler(this.numberInput(
+            number -> this.challenge.setRewardExperience(number.intValue()),
+            Constants.INPUT_NUMBER, 0, Integer.MAX_VALUE));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REWARD_MONEY button.
+     */
+    private void fillRewardRewardMoneyButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                addon.getPlugin().getVault().map(v -> v.format(challenge.getRewardMoney()))
+                        .orElse(String.valueOf(challenge.getRewardMoney()))));
+        builder.icon(new ItemStack(this.addon.isEconomyProvided() ? Material.GOLD_INGOT : Material.BARRIER));
+        builder.clickHandler(this.numberInput(
+            number -> this.challenge.setRewardMoney(number.doubleValue()),
+            Constants.INPUT_NUMBER, 0, Double.MAX_VALUE));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REWARD_CHANCE button.
+     */
+    private void fillRewardRewardChanceButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                String.valueOf(challenge.getRewardChance())));
+        builder.icon(new ItemStack(Material.DIAMOND));
+        builder.clickHandler(this.numberInput(
+            number -> this.challenge.setRewardChance(number.intValue()),
+            Constants.INPUT_NUMBER, 1, 100));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REWARD_ISLAND_LEVEL button.
+     */
+    private void fillRewardRewardIslandLevelButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                String.valueOf(this.challenge.getRewardIslandLevel())));
+        builder.icon(new ItemStack(this.addon.isLevelProvided() ? Material.EXPERIENCE_BOTTLE : Material.BARRIER));
+        builder.clickHandler(this.numberInput(
+            number -> this.challenge.setRewardIslandLevel(number.longValue()),
+            Constants.INPUT_NUMBER, 0, Long.MAX_VALUE));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REWARD_COMMANDS button.
+     */
+    private void fillRewardRewardCommandsButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        builder.icon(new ItemStack(Material.COMMAND_BLOCK));
+
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY));
+        description.addAll(this.challenge.getRewardCommands());
+
+        builder.clickHandler(this.listInput(this.challenge::getRewardCommands, this.challenge::setRewardCommands,
+                Constants.CONVERSATIONS + "write-reward-commands", Constants.CONVERSATIONS + "reward-commands-changed"));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+
+        if (!this.challenge.getRewardCommands().isEmpty()) {
+            description.add(this.user.getTranslation(Constants.SHIFT_CLICK_TO_RESET));
+        }
+    }
+
+
+    /**
+     * Fills the REPEAT_COUNT button.
+     */
+    private void fillRewardRepeatCountButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        String valueKey = this.challenge.getMaxTimes() > 0 ? Constants.VALUE_KEY : "value-infinite";
+        description.add(this.user.getTranslation(reference + valueKey, Constants.PARAMETER_NUMBER,
+                String.valueOf(this.challenge.getMaxTimes())));
+        builder.icon(new ItemStack(Material.COBBLESTONE_WALL));
+        builder.clickHandler(this.numberInput(
+            number -> this.challenge.setMaxTimes(number.intValue()),
+            Constants.CONVERSATIONS + "input-repeat-count", 0, Integer.MAX_VALUE));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the COOL_DOWN button.
+     */
+    private void fillRewardCoolDownButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, "[time]",
+                Utils.parseDuration(Duration.ofMillis(this.challenge.getTimeout()), this.user)));
+        builder.icon(new ItemStack(Material.CLOCK));
+        builder.clickHandler(this.numberInput(
+            number -> this.challenge.setTimeout(number.longValue() * 1000),
+            Constants.CONVERSATIONS + "input-seconds", 0, Integer.MAX_VALUE));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REPEAT_REWARD_TEXT button.
+     */
+    private void fillRewardRepeatRewardTextButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        builder.icon(new ItemStack(Material.WRITTEN_BOOK));
+
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY));
+        description.add(Util.translateColorCodes(this.challenge.getRepeatRewardText()));
+
+        builder.clickHandler(this.listInput(
+            () -> this.challenge.getRepeatRewardText().lines().toList(),
+            value -> this.challenge.setRepeatRewardText(String.join("\n", value)),
+                Constants.CONVERSATIONS + "write-repeat-reward-text", Constants.CONVERSATIONS + "repeat-reward-text-changed"));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+
+        if (!this.challenge.getRepeatRewardText().isEmpty()) {
+            description.add(this.user.getTranslation(Constants.SHIFT_CLICK_TO_RESET));
+        }
+    }
+
+
+    /**
+     * Fills the REPEAT_REWARD_ITEMS button.
+     */
+    private void fillRewardRepeatRewardItemsButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        if (this.challenge.getRepeatItemReward().isEmpty()) {
+            description.add(this.user.getTranslation(reference + "none"));
+        } else {
+            description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
+
+            Utils.groupEqualItems(this.challenge.getRepeatItemReward(), this.challenge.getIgnoreRewardMetaData())
+                    .stream().sorted(Comparator.comparing(ItemStack::getType))
+                    .forEach(itemStack -> description.add(this.user.getTranslationOrNothing(reference + "list",
+                            Constants.PARAMETER_NUMBER, String.valueOf(itemStack.getAmount()), Constants.PARAMETER_ITEM,
+                            Utils.prettifyObject(itemStack, this.user))));
+        }
+
+        builder.icon(new ItemStack(Material.CHEST));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            ItemSelector.open(this.user, this.challenge.getRepeatItemReward(), (status, value) -> {
+                if (Boolean.TRUE.equals(status)) {
+                    this.challenge.setRepeatItemReward(value);
+                }
+
+                this.build();
+            });
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REPEAT_REWARD_EXPERIENCE button.
+     */
+    private void fillRewardRepeatRewardExperienceButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                String.valueOf(this.challenge.getRepeatExperienceReward())));
+        builder.icon(new ItemStack(Material.EXPERIENCE_BOTTLE));
+        builder.clickHandler(this.numberInput(
+            number -> this.challenge.setRepeatExperienceReward(number.intValue()),
+            Constants.INPUT_NUMBER, 0, Integer.MAX_VALUE));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REPEAT_REWARD_MONEY button.
+     */
+    private void fillRewardRepeatRewardMoneyButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                String.valueOf(this.challenge.getRepeatMoneyReward())));
+        builder.icon(new ItemStack(this.addon.isEconomyProvided() ? Material.GOLD_NUGGET : Material.BARRIER));
+        builder.clickHandler(this.numberInput(
+            number -> this.challenge.setRepeatMoneyReward(number.doubleValue()),
+            Constants.INPUT_NUMBER, 0, Double.MAX_VALUE));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REPEAT_REWARD_ISLAND_LEVEL button.
+     */
+    private void fillRewardRepeatRewardIslandLevelButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                String.valueOf(this.challenge.getRepeatIslandLevel())));
+        builder.icon(new ItemStack(this.addon.isLevelProvided() ? Material.EXPERIENCE_BOTTLE : Material.BARRIER));
+        builder.clickHandler(this.numberInput(
+            number -> this.challenge.setRepeatIslandLevel(number.longValue()),
+            Constants.INPUT_NUMBER, 0, Long.MAX_VALUE));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REPEAT_REWARD_COMMANDS button.
+     */
+    private void fillRewardRepeatRewardCommandsButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        builder.icon(new ItemStack(Material.COMMAND_BLOCK));
+
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY));
+        description.addAll(this.challenge.getRepeatRewardCommands());
+
+        builder.clickHandler(this.listInput(this.challenge::getRepeatRewardCommands, this.challenge::setRepeatRewardCommands,
+                Constants.CONVERSATIONS + "write-repeat-reward-commands", Constants.CONVERSATIONS + "repeat-reward-commands-changed"));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+
+        if (!this.challenge.getRepeatRewardCommands().isEmpty()) {
+            description.add(this.user.getTranslation(Constants.SHIFT_CLICK_TO_RESET));
+        }
+    }
+
+
+    /**
+     * Fills the ADD_IGNORED_META button.
+     */
+    private void fillRewardAddIgnoredMetaButton(PanelItemBuilder builder, List<String> description, String reference)
+    {
+        if (this.challenge.getIgnoreRewardMetaData().isEmpty()) {
+            description.add(this.user.getTranslation(reference + "none"));
+        } else {
+            description.add(this.user.getTranslation(reference + Constants.TITLE_KEY));
+
+            this.challenge.getIgnoreRewardMetaData().stream().sorted(Comparator.comparing(Material::name))
+                    .forEach(itemStack -> description.add(this.user.getTranslationOrNothing(reference + "list",
+                            Constants.PARAMETER_ITEM, Utils.prettifyObject(itemStack, this.user))));
+        }
+
+        builder.icon(new ItemStack(Material.GREEN_SHULKER_BOX));
+
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            if (this.challenge.getRewardItems().isEmpty() && this.challenge.getRepeatItemReward().isEmpty()) {
+                // Do nothing if no requirements are set.
+                return true;
+            }
+
+            // Allow choosing only from inventory items.
+            Set<Material> collection = Arrays.stream(Material.values()).collect(Collectors.toSet());
+            this.challenge.getRewardItems().stream().map(ItemStack::getType).forEach(collection::remove);
+            this.challenge.getRepeatItemReward().stream().map(ItemStack::getType).forEach(collection::remove);
+            collection.addAll(this.challenge.getIgnoreRewardMetaData());
+
+            if (Material.values().length == collection.size()) {
+                // If there are no items anymore, then do not allow opening gui.
+                return true;
+            }
+
+            MultiBlockSelector.open(this.user, UnifiedMultiSelector.Mode.ANY, collection, (status, materials) -> {
+                if (Boolean.TRUE.equals(status)) {
+                    materials.addAll(this.challenge.getIgnoreRewardMetaData());
+                    this.challenge.setIgnoreRewardMetaData(new HashSet<>(materials));
+                }
+
+                this.build();
+            });
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_ADD));
+    }
+
+
+    /**
+     * Fills the REMOVE_IGNORED_META button.
+     */
+    private void fillRewardRemoveIgnoredMetaButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.RED_SHULKER_BOX));
+
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            if (this.challenge.getIgnoreRewardMetaData().isEmpty()) {
+                // Do nothing if no requirements are set.
+                return true;
+            }
+
+            // Allow choosing only from inventory items.
+            Set<Material> collection = Arrays.stream(Material.values()).collect(Collectors.toSet());
+            collection.removeAll(this.challenge.getIgnoreRewardMetaData());
+
+            MultiBlockSelector.open(this.user, UnifiedMultiSelector.Mode.ANY, collection, (status, materials) -> {
+                if (Boolean.TRUE.equals(status)) {
+                    this.challenge.getIgnoreRewardMetaData().removeAll(materials);
+                }
+
+                this.build();
+            });
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "click-to-remove"));
+    }
+
 
     // ---------------------------------------------------------------------
     // Section: Classes
@@ -1937,17 +1798,14 @@ public class EditChallengePanel extends CommonPanel {
         @Override
         public void onInventoryClick(User user, InventoryClickEvent event) {
             // Handle icon changing
-            if (EditChallengePanel.this.selectedButton != null && event.getCurrentItem() != null
+            if (EditChallengePanel.this.selectedButton == Button.ICON && event.getCurrentItem() != null
                     && !event.getCurrentItem().getType().equals(Material.AIR) && event.getRawSlot() > 44) {
                 // set material and amount only. Other data should be removed.
-
-                if (EditChallengePanel.this.selectedButton == Button.ICON) {
-                    EditChallengePanel.this.challenge.setIcon(event.getCurrentItem().clone());
-                    // Deselect icon
-                    EditChallengePanel.this.selectedButton = null;
-                    // Rebuild icon
-                    EditChallengePanel.this.build();
-                }
+                EditChallengePanel.this.challenge.setIcon(event.getCurrentItem().clone());
+                // Deselect icon
+                EditChallengePanel.this.selectedButton = null;
+                // Rebuild icon
+                EditChallengePanel.this.build();
             }
         }
 

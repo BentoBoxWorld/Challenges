@@ -129,109 +129,122 @@ public abstract class PagedSelector<T>
     {
         final String reference = Constants.BUTTON + button.name().toLowerCase() + ".";
 
-        final String name = this.user.getTranslation(reference + "name");
+        PanelItemBuilder builder = new PanelItemBuilder().name(this.user.getTranslation(reference + "name"));
+
+        switch (button)
+        {
+            case NEXT -> this.fillNextButton(builder, reference);
+            case PREVIOUS -> this.fillPreviousButton(builder, reference);
+            case SEARCH -> this.fillSearchButton(builder, reference);
+        }
+
+        return builder.build();
+    }
+
+
+    /**
+     * Fills the NEXT button.
+     */
+    private void fillNextButton(PanelItemBuilder builder, String reference)
+    {
         final List<String> description = new ArrayList<>(3);
+        description.add(this.user.getTranslation(reference + Constants.DESCRIPTION_KEY,
+            Constants.PARAMETER_NUMBER, String.valueOf(this.pageIndex + 2)));
 
-        ItemStack icon;
-        PanelItem.ClickHandler clickHandler;
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "click-to-next"));
 
-        if (button == CommonButtons.NEXT)
+        builder.icon(new ItemStack(Material.OAK_SIGN, this.pageIndex + 2));
+        builder.clickHandler((panel, user, clickType, slot) ->
         {
-            description.add(this.user.getTranslation(reference + Constants.DESCRIPTION_KEY,
-                Constants.PARAMETER_NUMBER, String.valueOf(this.pageIndex + 2)));
+            this.pageIndex++;
+            this.build();
+            return true;
+        });
+        builder.description(description);
+    }
 
-            description.add("");
-            description.add(this.user.getTranslation(Constants.TIPS + "click-to-next"));
 
-            icon = new ItemStack(Material.OAK_SIGN, this.pageIndex + 2);
-            clickHandler = (panel, user, clickType, slot) ->
-            {
-                this.pageIndex++;
-                this.build();
-                return true;
-            };
+    /**
+     * Fills the PREVIOUS button.
+     */
+    private void fillPreviousButton(PanelItemBuilder builder, String reference)
+    {
+        final List<String> description = new ArrayList<>(3);
+        description.add(this.user.getTranslation(reference + Constants.DESCRIPTION_KEY,
+            Constants.PARAMETER_NUMBER, String.valueOf(this.pageIndex)));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "click-to-previous"));
+
+        builder.icon(new ItemStack(Material.OAK_SIGN, Math.max(1, this.pageIndex)));
+        builder.clickHandler((panel, user, clickType, slot) ->
+        {
+            this.pageIndex--;
+            this.build();
+            return true;
+        });
+        builder.description(description);
+    }
+
+
+    /**
+     * Fills the SEARCH button.
+     */
+    private void fillSearchButton(PanelItemBuilder builder, String reference)
+    {
+        final List<String> description = new ArrayList<>(3);
+        description.add(this.user.getTranslation(reference + Constants.DESCRIPTION_KEY));
+
+        if (this.searchString != null && !this.searchString.isEmpty())
+        {
+            description.add(this.user.getTranslation(reference + "search",
+                Constants.PARAMETER_VALUE, this.searchString));
         }
-        else if (button == CommonButtons.PREVIOUS)
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "left-click-to-edit"));
+
+        if (this.searchString != null && !this.searchString.isEmpty())
         {
-            description.add(this.user.getTranslation(reference + Constants.DESCRIPTION_KEY,
-                Constants.PARAMETER_NUMBER, String.valueOf(this.pageIndex)));
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.TIPS + "click-to-previous"));
-
-            icon = new ItemStack(Material.OAK_SIGN, Math.max(1, this.pageIndex));
-            clickHandler = (panel, user, clickType, slot) ->
-            {
-                this.pageIndex--;
-                this.build();
-                return true;
-            };
+            description.add(this.user.getTranslation(Constants.TIPS + "right-click-to-clear"));
         }
-        else if (button == CommonButtons.SEARCH)
-        {
-            description.add(this.user.getTranslation(reference + Constants.DESCRIPTION_KEY));
 
-            if (this.searchString != null && !this.searchString.isEmpty())
+        builder.icon(new ItemStack(Material.ANVIL));
+
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            if (clickType.isRightClick())
             {
-                description.add(this.user.getTranslation(reference + "search",
-                    Constants.PARAMETER_VALUE, this.searchString));
+                // Clear string.
+                this.searchString = "";
+                this.updateFilters();
+                // Rebuild gui.
+                this.build();
             }
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.TIPS + "left-click-to-edit"));
-
-            if (this.searchString != null && !this.searchString.isEmpty())
+            else
             {
-                description.add(this.user.getTranslation(Constants.TIPS + "right-click-to-clear"));
-            }
-
-            icon = new ItemStack(Material.ANVIL);
-
-            clickHandler = (panel, user, clickType, slot) -> {
-                if (clickType.isRightClick())
+                // Create consumer that process description change
+                Consumer<String> consumer = value ->
                 {
-                    // Clear string.
-                    this.searchString = "";
-                    this.updateFilters();
-                    // Rebuild gui.
-                    this.build();
-                }
-                else
-                {
-                    // Create consumer that process description change
-                    Consumer<String> consumer = value ->
+                    if (value != null)
                     {
-                        if (value != null)
-                        {
-                            this.searchString = value;
-                            this.updateFilters();
-                        }
+                        this.searchString = value;
+                        this.updateFilters();
+                    }
 
-                        this.build();
-                    };
+                    this.build();
+                };
 
-                    // start conversation
-                    ConversationUtils.createStringInput(consumer,
-                        user,
-                        user.getTranslation(Constants.CONVERSATIONS + "write-search"),
-                        user.getTranslation(Constants.CONVERSATIONS + "search-updated"));
-                }
+                // start conversation
+                ConversationUtils.createStringInput(consumer,
+                    user,
+                    user.getTranslation(Constants.CONVERSATIONS + "write-search"),
+                    user.getTranslation(Constants.CONVERSATIONS + "search-updated"));
+            }
 
-                return true;
-            };
-        }
-        else
-        {
-            icon = new ItemStack(Material.PAPER);
-            clickHandler = null;
-        }
-
-        return new PanelItemBuilder().
-            icon(icon).
-            name(name).
-            description(description).
-            clickHandler(clickHandler).
-            build();
+            return true;
+        });
+        builder.description(description);
     }
 
 

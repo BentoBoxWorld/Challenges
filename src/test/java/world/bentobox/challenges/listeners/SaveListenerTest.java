@@ -1,5 +1,6 @@
 package world.bentobox.challenges.listeners;
 
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -50,7 +51,7 @@ class SaveListenerTest {
 
     @Test
     void testOnPlayerKickEvent_removesPlayerFromCache() {
-        PlayerKickEvent event = Mockito.mock(PlayerKickEvent.class);
+        PlayerKickEvent event = mock(PlayerKickEvent.class);
         when(event.getPlayer()).thenReturn(player);
 
         listener.onPlayerKickEvent(event);
@@ -60,7 +61,7 @@ class SaveListenerTest {
 
     @Test
     void testOnPlayerQuitEvent_removesPlayerFromCache() {
-        PlayerQuitEvent event = Mockito.mock(PlayerQuitEvent.class);
+        PlayerQuitEvent event = mock(PlayerQuitEvent.class);
         when(event.getPlayer()).thenReturn(player);
 
         listener.onPlayerQuitEvent(event);
@@ -71,10 +72,10 @@ class SaveListenerTest {
     @Test
     void testOnPlayerKickEvent_differentPlayers() {
         UUID otherUuid = UUID.randomUUID();
-        Player otherPlayer = Mockito.mock(Player.class);
+        Player otherPlayer = mock(Player.class);
         when(otherPlayer.getUniqueId()).thenReturn(otherUuid);
 
-        PlayerKickEvent event = Mockito.mock(PlayerKickEvent.class);
+        PlayerKickEvent event = mock(PlayerKickEvent.class);
         when(event.getPlayer()).thenReturn(otherPlayer);
 
         listener.onPlayerKickEvent(event);

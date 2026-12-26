@@ -1,5 +1,6 @@
 package world.bentobox.challenges.listeners;
 
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -97,7 +98,7 @@ class ResetListenerTest {
         when(settings.isResetChallenges()).thenReturn(true);
         when(settings.isStoreAsIslandData()).thenReturn(false);
         // Mock the event directly to avoid IslandResettedEvent copying the old island
-        IslandResettedEvent event = Mockito.mock(IslandResettedEvent.class);
+        IslandResettedEvent event = mock(IslandResettedEvent.class);
         when(event.getOwner()).thenReturn(OWNER_UUID);
         when(event.getLocation()).thenReturn(location);
 
@@ -110,7 +111,7 @@ class ResetListenerTest {
     void testOnIslandResetted_resetEnabledIslandData_noReset() {
         when(settings.isResetChallenges()).thenReturn(true);
         when(settings.isStoreAsIslandData()).thenReturn(true);
-        IslandResettedEvent event = Mockito.mock(IslandResettedEvent.class);
+        IslandResettedEvent event = mock(IslandResettedEvent.class);
 
         listener.onIslandResetted(event);
 
@@ -120,7 +121,7 @@ class ResetListenerTest {
     @Test
     void testOnIslandResetted_resetDisabled_noReset() {
         when(settings.isResetChallenges()).thenReturn(false);
-        IslandResettedEvent event = Mockito.mock(IslandResettedEvent.class);
+        IslandResettedEvent event = mock(IslandResettedEvent.class);
 
         listener.onIslandResetted(event);
 

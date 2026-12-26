@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.inventory.ItemStack;
 
@@ -53,7 +52,7 @@ public abstract class AbstractManageEnumPanel<T extends Enum<T>> extends CommonP
         } else {
             this.filterElements = this.itemList.stream()
                     .filter(element -> element.name().toLowerCase().contains(this.searchString.toLowerCase()))
-                    .distinct().collect(Collectors.toList());
+                    .distinct().toList();
         }
     }
 

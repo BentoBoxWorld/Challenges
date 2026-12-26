@@ -8,10 +8,8 @@ package world.bentobox.challenges.panel.user;
 
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.bukkit.World;
 import org.bukkit.event.inventory.ClickType;
@@ -86,7 +84,6 @@ public class ChallengesPanel extends CommonPanel
         // Create lists for builder.
         this.updateFreeChallengeList();
         this.updateChallengeList();
-        // this.updateLevelList();
 
         // Start building panel.
         TemplatedPanelBuilder panelBuilder = new TemplatedPanelBuilder();
@@ -315,7 +312,6 @@ public class ChallengesPanel extends CommonPanel
 
         if (template.description() != null && !template.description().isBlank())
         {
-            // TODO: adding parameters could be useful.
             builder.description(this.user.getTranslation(this.world, template.description()));
         }
         else
@@ -323,42 +319,7 @@ public class ChallengesPanel extends CommonPanel
             builder.description(this.generateChallengeDescription(challenge, this.user));
         }
 
-        // If challenge is not repeatable, remove all other actions beside "COMPLETE".
-        // If challenge is completed all possible times, remove action.
-
-        List<ItemTemplateRecord.ActionRecords> baseActions = template.actions().stream().
-            filter(action -> challenge.isRepeatable() || "COMPLETE".equalsIgnoreCase(action.actionType())).
-            filter(action ->
-            {
-                boolean isCompletedOnce =
-                    this.manager.isChallengeComplete(this.user.getUniqueId(), this.world, challenge);
-
-                if (!isCompletedOnce)
-                {
-                    // Is not completed once, then it must appear.
-                    return true;
-                }
-                else if (challenge.isRepeatable() && challenge.getMaxTimes() <= 0)
-                {
-                    // Challenge is unlimited. Must appear in the list.
-                    return true;
-                }
-                else
-                {
-                    // Challenge still have some opened slots.
-
-                    long doneTimes = challenge.isRepeatable() ?
-                        this.manager.getChallengeTimes(this.user, this.world, challenge) : 1;
-
-                    return challenge.isRepeatable() && doneTimes < challenge.getMaxTimes();
-                }
-            }).
-            toList();
-
-        // A team challenge viewed by a player without a team cannot be completed: offer no
-        // completion action (removes both the click behaviour and the "Click to complete" tooltip).
-        final List<ItemTemplateRecord.ActionRecords> actions =
-            (challenge.isTeamChallenge() && !this.playerHasTeam()) ? List.of() : baseActions;
+        final List<ItemTemplateRecord.ActionRecords> actions = this.getAvailableActions(template, challenge);
 
         // Add Click handler
         builder.clickHandler((panel, user, clickType, i) -> {
@@ -366,107 +327,15 @@ public class ChallengesPanel extends CommonPanel
             {
                 if (clickType == action.clickType() || clickType.equals(ClickType.UNKNOWN))
                 {
-                    switch (action.actionType().toUpperCase())
-                    {
-                        case "COMPLETE":
-                            if (TryToComplete.complete(this.addon,
-                                this.user,
-                                challenge,
-                                this.world,
-                                this.topLabel,
-                                this.permissionPrefix))
-                            {
-                                if (this.updateLevelListSilent())
-                                {
-                                    // Need to rebuild all because completing a challenge
-                                    // may unlock a new level. #187
-                                    this.build();
-                                }
-                                else
-                                {
-                                    // There was no unlocked levels.
-                                    panel.getInventory().setItem(i,
-                                        this.createChallengeButton(template, challenge).getItem());
-                                }
-                            }
-                            else if (challenge.isRepeatable() && challenge.getTimeout() > 0)
-                            {
-                                // Update timeout after clicking.
-                                panel.getInventory().setItem(i,
-                                    this.createChallengeButton(template, challenge).getItem());
-                            }
-                            break;
-                        case "COMPLETE_MAX":
-                            if (challenge.isRepeatable())
-                            {
-                                if (TryToComplete.complete(this.addon,
-                                    this.user,
-                                    challenge,
-                                    this.world,
-                                    this.topLabel,
-                                    this.permissionPrefix,
-                                    Integer.MAX_VALUE))
-                                {
-                                    if (this.updateLevelListSilent())
-                                    {
-                                        // Need to rebuild all because completing a challenge
-                                        // may unlock a new level. #187
-                                        this.build();
-                                    }
-                                    else
-                                    {
-                                        // There was no unlocked levels.
-                                        panel.getInventory().setItem(i,
-                                            this.createChallengeButton(template, challenge).getItem());
-                                    }
-                                }
-                                else if (challenge.getTimeout() > 0)
-                                {
-                                    // Update timeout after clicking.
-                                    panel.getInventory().setItem(i,
-                                        this.createChallengeButton(template, challenge).getItem());
-                                }
-                            }
-                            break;
-                        case "MULTIPLE_PANEL":
-                            if (challenge.isRepeatable())
-                            {
-                                MultiplePanel.open(this.addon, this.user, value ->
-                                {
-                                    TryToComplete.complete(this.addon,
-                                        this.user,
-                                        challenge,
-                                        this.world,
-                                        this.topLabel,
-                                        this.permissionPrefix,
-                                        value);
-
-                                    this.updateLevelListSilent();
-                                    this.build();
-                                });
-                            }
-                            break;
-                    }
+                    this.processAction(action.actionType(), challenge, () ->
+                        panel.getInventory().setItem(i, this.createChallengeButton(template, challenge).getItem()));
                 }
             }
 
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = actions.stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, actions);
 
         // Glow the icon.
         builder.glow(this.addon.getChallengesSettings().isAddCompletedGlow() &&
@@ -474,6 +343,154 @@ public class ChallengesPanel extends CommonPanel
 
         // Click Handlers are managed by custom addon buttons.
         return builder.build();
+    }
+
+
+    /**
+     * Returns the template actions that the user can use for the challenge.
+     * @param template Template of the button.
+     * @param challenge Challenge of the button.
+     * @return List of available actions.
+     */
+    private List<ItemTemplateRecord.ActionRecords> getAvailableActions(ItemTemplateRecord template, Challenge challenge)
+    {
+        // A team challenge viewed by a player without a team cannot be completed: offer no
+        // completion action (removes both the click behaviour and the "Click to complete" tooltip).
+        // If challenge is completed all possible times, remove action.
+        if (challenge.isTeamChallenge() && !this.playerHasTeam() || !this.canBeCompletedAgain(challenge))
+        {
+            return List.of();
+        }
+
+        // If challenge is not repeatable, remove all other actions beside "COMPLETE".
+        return template.actions().stream().
+            filter(action -> challenge.isRepeatable() || "COMPLETE".equalsIgnoreCase(action.actionType())).
+            toList();
+    }
+
+
+    /**
+     * Checks if the challenge has completions left for the user.
+     * @param challenge Challenge that must be checked.
+     * @return true if it is not completed yet, or can be repeated.
+     */
+    private boolean canBeCompletedAgain(Challenge challenge)
+    {
+        if (!this.manager.isChallengeComplete(this.user.getUniqueId(), this.world, challenge))
+        {
+            // Is not completed once, then it must appear.
+            return true;
+        }
+
+        // Challenge is unlimited or still have some opened slots.
+        return challenge.isRepeatable() &&
+            (challenge.getMaxTimes() <= 0 ||
+                this.manager.getChallengeTimes(this.user, this.world, challenge) < challenge.getMaxTimes());
+    }
+
+
+    /**
+     * Performs the action of the challenge button.
+     * @param actionType Type of the action.
+     * @param challenge Challenge of the button.
+     * @param updateButton Runnable that updates only the clicked button.
+     */
+    private void processAction(String actionType, Challenge challenge, Runnable updateButton)
+    {
+        switch (actionType.toUpperCase())
+        {
+            case "COMPLETE" -> this.completeChallenge(challenge, 1, updateButton);
+            case "COMPLETE_MAX" -> {
+                if (challenge.isRepeatable())
+                {
+                    this.completeChallenge(challenge, Integer.MAX_VALUE, updateButton);
+                }
+            }
+            case "MULTIPLE_PANEL" -> {
+                if (challenge.isRepeatable())
+                {
+                    MultiplePanel.open(this.addon, this.user, value ->
+                    {
+                        this.tryToComplete(challenge, value);
+                        this.updateLevelListSilent();
+                        this.build();
+                    });
+                }
+            }
+            default -> {
+                // Unknown actions are ignored.
+            }
+        }
+    }
+
+
+    /**
+     * Tries to complete the challenge and updates the panel.
+     * @param challenge Challenge that must be completed.
+     * @param maxTimes Maximal number of completions.
+     * @param updateButton Runnable that updates only the clicked button.
+     */
+    private void completeChallenge(Challenge challenge, int maxTimes, Runnable updateButton)
+    {
+        if (this.tryToComplete(challenge, maxTimes))
+        {
+            if (this.updateLevelListSilent())
+            {
+                // Need to rebuild all because completing a challenge
+                // may unlock a new level. #187
+                this.build();
+            }
+            else
+            {
+                // There was no unlocked levels.
+                updateButton.run();
+            }
+        }
+        else if (challenge.isRepeatable() && challenge.getTimeout() > 0)
+        {
+            // Update timeout after clicking.
+            updateButton.run();
+        }
+    }
+
+
+    /**
+     * Tries to complete the challenge.
+     * @param challenge Challenge that must be completed.
+     * @param maxTimes Maximal number of completions.
+     * @return true if it was completed.
+     */
+    private boolean tryToComplete(Challenge challenge, int maxTimes)
+    {
+        return TryToComplete.complete(this.addon,
+            this.user,
+            challenge,
+            this.world,
+            this.topLabel,
+            this.permissionPrefix,
+            maxTimes);
+    }
+
+
+    /**
+     * Adds the tooltips of the actions to the button description.
+     * @param builder Builder of the button.
+     * @param actions Actions of the button.
+     */
+    private void addTooltips(PanelItemBuilder builder, List<ItemTemplateRecord.ActionRecords> actions)
+    {
+        List<String> tooltips = actions.stream().
+            filter(action -> action.tooltip() != null).
+            map(action -> this.user.getTranslation(this.world, action.tooltip())).
+            filter(text -> !text.isBlank()).
+            toList();
+
+        if (!tooltips.isEmpty())
+        {
+            // Empty line and tooltips.
+            builder.description("");
+            builder.description(tooltips);
+        }
     }
 
 
@@ -528,27 +545,7 @@ public class ChallengesPanel extends CommonPanel
         PanelItemBuilder builder = new PanelItemBuilder();
 
         // Template specification are always more important than dynamic content.
-        if (template.icon() != null)
-        {
-            builder.icon(template.icon().clone());
-        }
-        else
-        {
-            if (level.isUnlocked())
-            {
-                builder.icon(level.getLevel().getIcon());
-            }
-            else if (level.getLevel().getLockedIcon() != null)
-            {
-                // Clone will prevent issues with description storing.
-                // It can be done only here as it can be null.
-                builder.icon(level.getLevel().getLockedIcon().clone());
-            }
-            else
-            {
-                builder.icon(this.addon.getChallengesSettings().getLockedLevelIcon());
-            }
-        }
+        builder.icon(template.icon() != null ? template.icon().clone() : this.getLevelIcon(level));
 
         if (template.title() != null && !template.title().isBlank())
         {
@@ -562,12 +559,10 @@ public class ChallengesPanel extends CommonPanel
 
         if (template.description() != null && !template.description().isBlank())
         {
-            // TODO: adding parameters could be useful.
             builder.description(this.user.getTranslation(this.world, template.description()));
         }
         else
         {
-            // TODO: Complete description generate.
             builder.description(this.generateLevelDescription(level, this.user));
         }
 
@@ -584,22 +579,42 @@ public class ChallengesPanel extends CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            filter(action -> level != this.lastSelectedLevel && level.isUnlocked()).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
+        this.addTooltips(builder, level != this.lastSelectedLevel && level.isUnlocked() ? template.actions() : List.of());
 
-        // Add tooltips.
-        if (!tooltips.isEmpty())
+        this.markLevelState(builder, level);
+
+        // Click Handlers are managed by custom addon buttons.
+        return builder.build();
+    }
+
+
+    /**
+     * Returns the icon of the level.
+     * @param level Status of the level.
+     * @return icon for the locked or unlocked level.
+     */
+    private ItemStack getLevelIcon(LevelStatus level)
+    {
+        if (level.isUnlocked())
         {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
+            return level.getLevel().getIcon();
         }
 
+        // Clone will prevent issues with description storing.
+        // It can be done only here as it can be null.
+        return level.getLevel().getLockedIcon() != null ?
+            level.getLevel().getLockedIcon().clone() :
+            this.addon.getChallengesSettings().getLockedLevelIcon();
+    }
+
+
+    /**
+     * Sets the glow and icon for completed and selected levels.
+     * @param builder Builder of the button.
+     * @param level Status of the level.
+     */
+    private void markLevelState(PanelItemBuilder builder, LevelStatus level)
+    {
         // Glow the icon.
         builder.glow(level == this.lastSelectedLevel ||
             level.isUnlocked() &&
@@ -619,9 +634,6 @@ public class ChallengesPanel extends CommonPanel
                 this.addon.getChallengesSettings().getSelectedLevelIcon() != null){
             builder.icon(this.addon.getChallengesSettings().getSelectedLevelIcon().clone());
         }
-
-        // Click Handlers are managed by custom addon buttons.
-        return builder.build();
     }
 
 
@@ -664,21 +676,7 @@ public class ChallengesPanel extends CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            filter(action -> this.lastSelectedLevel == null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, this.lastSelectedLevel == null ? template.actions() : List.of());
 
         return builder.build();
     }
@@ -737,20 +735,7 @@ public class ChallengesPanel extends CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions());
 
         return builder.build();
     }
@@ -765,10 +750,9 @@ public class ChallengesPanel extends CommonPanel
 
         if (Constants.CHALLENGE_BUILDER_KEY.equals(target))
         {
-            int size = this.challengeList.size();
-
-            if (size <= slot.amountMap().getOrDefault(Constants.CHALLENGE_BUILDER_KEY, 1) ||
-                1.0 * size / slot.amountMap().getOrDefault(Constants.CHALLENGE_BUILDER_KEY, 1) <= this.challengeIndex + 1)
+            if (!hasNextPage(this.challengeList.size(),
+                slot.amountMap().getOrDefault(Constants.CHALLENGE_BUILDER_KEY, 1),
+                this.challengeIndex))
             {
                 // There are no next elements
                 return null;
@@ -778,10 +762,9 @@ public class ChallengesPanel extends CommonPanel
         }
         else if (Constants.LEVEL_BUILDER_KEY.equals(target))
         {
-            int size = this.levelList.size();
-
-            if (size <= slot.amountMap().getOrDefault(Constants.LEVEL_BUILDER_KEY, 1) ||
-                1.0 * size / slot.amountMap().getOrDefault(Constants.LEVEL_BUILDER_KEY, 1) <= this.levelIndex + 1)
+            if (!hasNextPage(this.levelList.size(),
+                slot.amountMap().getOrDefault(Constants.LEVEL_BUILDER_KEY, 1),
+                this.levelIndex))
             {
                 // There are no next elements
                 return null;
@@ -797,41 +780,13 @@ public class ChallengesPanel extends CommonPanel
 
         PanelItemBuilder builder = new PanelItemBuilder();
 
-        if (template.icon() != null)
-        {
-            ItemStack clone = template.icon().clone();
-
-            if (Boolean.TRUE.equals(template.dataMap().getOrDefault("indexing", false)))
-            {
-                clone.setAmount(nextPageIndex);
-            }
-
-            builder.icon(clone);
-        }
-
-        if (template.title() != null)
-        {
-            builder.name(this.user.getTranslation(this.world, template.title()));
-        }
-
-        if (template.description() != null)
-        {
-            builder.description(this.user.getTranslation(this.world, template.description(),
-                Constants.PARAMETER_NUMBER, String.valueOf(nextPageIndex)));
-        }
+        this.applyPageTemplate(builder, template, nextPageIndex);
 
         // Add ClickHandler
         builder.clickHandler((panel, user, clickType, i) ->
         {
             // Next button ignores click type currently.
-            if (Constants.CHALLENGE_BUILDER_KEY.equals(target))
-            {
-                this.challengeIndex++;
-            }
-            else if (Constants.LEVEL_BUILDER_KEY.equals(target))
-            {
-                this.levelIndex++;
-            }
+            this.changePage(target, 1);
 
             this.build();
 
@@ -839,20 +794,7 @@ public class ChallengesPanel extends CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions());
 
         return builder.build();
     }
@@ -893,13 +835,72 @@ public class ChallengesPanel extends CommonPanel
 
         PanelItemBuilder builder = new PanelItemBuilder();
 
+        this.applyPageTemplate(builder, template, previousPageIndex);
+
+        // Add ClickHandler
+        builder.clickHandler((panel, user, clickType, i) ->
+        {
+            // Next button ignores click type currently.
+            this.changePage(target, -1);
+
+            this.build();
+
+            // Always return true.
+            return true;
+        });
+
+        this.addTooltips(builder, template.actions());
+
+        return builder.build();
+    }
+
+
+    /**
+     * Checks if there are elements after the current page.
+     * @param size Number of elements.
+     * @param pageSize Number of elements in a page.
+     * @param pageIndex Index of the current page.
+     * @return true if there is a next page.
+     */
+    private static boolean hasNextPage(int size, int pageSize, int pageIndex)
+    {
+        return size > pageSize && 1.0 * size / pageSize > pageIndex + 1;
+    }
+
+
+    /**
+     * Changes the page of the challenge or level list.
+     * @param target Builder key of the list.
+     * @param change Number of pages to move.
+     */
+    private void changePage(String target, int change)
+    {
+        if (Constants.CHALLENGE_BUILDER_KEY.equals(target))
+        {
+            this.challengeIndex += change;
+        }
+        else if (Constants.LEVEL_BUILDER_KEY.equals(target))
+        {
+            this.levelIndex += change;
+        }
+    }
+
+
+    /**
+     * Applies the icon, title and description of a page button template.
+     * @param builder Builder of the button.
+     * @param template Template of the button.
+     * @param pageNumber Number of the page that the button opens.
+     */
+    private void applyPageTemplate(PanelItemBuilder builder, ItemTemplateRecord template, int pageNumber)
+    {
         if (template.icon() != null)
         {
             ItemStack clone = template.icon().clone();
 
             if (Boolean.TRUE.equals(template.dataMap().getOrDefault("indexing", false)))
             {
-                clone.setAmount(previousPageIndex);
+                clone.setAmount(pageNumber);
             }
 
             builder.icon(clone);
@@ -913,44 +914,8 @@ public class ChallengesPanel extends CommonPanel
         if (template.description() != null)
         {
             builder.description(this.user.getTranslation(this.world, template.description(),
-                Constants.PARAMETER_NUMBER, String.valueOf(previousPageIndex)));
+                Constants.PARAMETER_NUMBER, String.valueOf(pageNumber)));
         }
-
-        // Add ClickHandler
-        builder.clickHandler((panel, user, clickType, i) ->
-        {
-            // Next button ignores click type currently.
-            if (Constants.CHALLENGE_BUILDER_KEY.equals(target))
-            {
-                this.challengeIndex--;
-            }
-            else if (Constants.LEVEL_BUILDER_KEY.equals(target))
-            {
-                this.levelIndex--;
-            }
-
-            this.build();
-
-            // Always return true.
-            return true;
-        });
-
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
-
-        return builder.build();
     }
 
 

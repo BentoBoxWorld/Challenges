@@ -9,7 +9,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.Registry;
@@ -121,7 +120,7 @@ public class ManageEntityGroupsPanel extends CommonPagedPanel<Tag<EntityType>>
                     element.getKey().getKey().toLowerCase(Locale.ENGLISH)
                                 .contains(this.searchString.toLowerCase(Locale.ENGLISH))).
 				distinct().
-				collect(Collectors.toList());
+				toList();
 		}
 	}
 
@@ -313,6 +312,9 @@ public class ManageEntityGroupsPanel extends CommonPagedPanel<Tag<EntityType>>
 	}
 
     private @Nullable ItemStack getIcon(Tag<EntityType> entityTag, Integer quantity) {
+        if (entityTag == null) {
+            return new ItemStack(Material.PAPER, quantity);
+        }
         if (entityTag.getKey().getKey().contains("boat")) {
             return new ItemStack(Material.OAK_PLANKS, quantity); // Boats cannot be stacked
         }

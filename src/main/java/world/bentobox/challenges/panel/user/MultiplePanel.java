@@ -105,8 +105,8 @@ public class MultiplePanel
 
         // Collect tooltips.
         List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(action.tooltip())).
+            filter(entry -> entry.tooltip() != null).
+            map(entry -> this.user.getTranslation(entry.tooltip())).
             filter(text -> !text.isBlank()).
             collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
 
@@ -159,8 +159,8 @@ public class MultiplePanel
 
         // Collect tooltips.
         List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(action.tooltip())).
+            filter(entry -> entry.tooltip() != null).
+            map(entry -> this.user.getTranslation(entry.tooltip())).
             filter(text -> !text.isBlank()).
             collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
 
@@ -202,36 +202,9 @@ public class MultiplePanel
         // Add ClickHandler
         builder.clickHandler((panel, user, clickType, i) ->
         {
-            for (ItemTemplateRecord.ActionRecords actionRecords : template.actions())
-            {
-                if (clickType == actionRecords.clickType())
-                {
-                    if (actionRecords.actionType().equalsIgnoreCase("input"))
-                    {
-                        // Input consumer.
-                        Consumer<Number> numberConsumer = number ->
-                        {
-                            if (number != null)
-                            {
-                                this.completionValue = number.intValue();
-                            }
-
-                            // reopen panel
-                            this.build();
-                        };
-
-                        ConversationUtils.createNumericInput(numberConsumer,
-                            this.user,
-                            this.user.getTranslation(Constants.CONVERSATIONS + "input-number"),
-                            1,
-                            2000);
-                    }
-                    else if (actionRecords.actionType().equalsIgnoreCase("accept"))
-                    {
-                        this.action.accept(this.completionValue);
-                    }
-                }
-            }
+            template.actions().stream().
+                filter(entry -> clickType == entry.clickType()).
+                forEach(entry -> this.processAction(entry.actionType()));
 
             // Always return true.
             return true;
@@ -239,8 +212,8 @@ public class MultiplePanel
 
         // Collect tooltips.
         List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(action.tooltip())).
+            filter(entry -> entry.tooltip() != null).
+            map(entry -> this.user.getTranslation(entry.tooltip())).
             filter(text -> !text.isBlank()).
             collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
 
@@ -253,6 +226,39 @@ public class MultiplePanel
         }
 
         return builder.build();
+    }
+
+
+    /**
+     * Performs the action of the value button.
+     * @param actionType Type of the action.
+     */
+    private void processAction(String actionType)
+    {
+        if (actionType.equalsIgnoreCase("input"))
+        {
+            // Input consumer.
+            Consumer<Number> numberConsumer = number ->
+            {
+                if (number != null)
+                {
+                    this.completionValue = number.intValue();
+                }
+
+                // reopen panel
+                this.build();
+            };
+
+            ConversationUtils.createNumericInput(numberConsumer,
+                this.user,
+                this.user.getTranslation(Constants.CONVERSATIONS + "input-number"),
+                1,
+                2000);
+        }
+        else if (actionType.equalsIgnoreCase("accept"))
+        {
+            this.action.accept(this.completionValue);
+        }
     }
 
 

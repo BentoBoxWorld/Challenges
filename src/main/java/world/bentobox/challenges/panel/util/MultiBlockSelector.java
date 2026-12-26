@@ -7,7 +7,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -81,7 +80,7 @@ public class MultiBlockSelector extends UnifiedMultiSelector<Material> {
                     case BLOCKS -> material.isBlock();
                     case ITEMS -> material.isItem();
                     default -> true;
-                }).sorted(Comparator.comparing(Material::name)).collect(Collectors.toList());
+                }).sorted(Comparator.comparing(Material::name)).toList();
     }
 
     @Override

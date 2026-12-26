@@ -7,11 +7,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Set;
 import java.util.PriorityQueue;
@@ -19,6 +19,7 @@ import java.util.Queue;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -36,8 +37,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.BoundingBox;
-
-import com.google.common.collect.UnmodifiableIterator;
+import org.eclipse.jdt.annotation.Nullable;
 
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import world.bentobox.bentobox.api.localization.TextVariables;
@@ -46,7 +46,6 @@ import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.bentobox.util.Util;
 import world.bentobox.challenges.ChallengesAddon;
 import world.bentobox.challenges.database.object.Challenge;
-import world.bentobox.challenges.database.object.Challenge.ChallengeType;
 import world.bentobox.challenges.database.object.ChallengeLevel;
 import world.bentobox.challenges.database.object.requirements.CheckPapi;
 import world.bentobox.challenges.database.object.requirements.InventoryRequirements;
@@ -116,7 +115,12 @@ public class TryToComplete
     // ---------------------------------------------------------------------
 
 
-    @Deprecated
+    /**
+     * @param user User who completes the challenge.
+     * @return this object.
+     * @deprecated Use {@link #complete} or the full constructor.
+     */
+    @Deprecated(since = "0.5.0")
     public TryToComplete user(User user)
     {
         this.user = user;
@@ -124,7 +128,11 @@ public class TryToComplete
     }
 
 
-    @Deprecated
+    /**
+     * @param addon Challenges addon.
+     * @deprecated Use {@link #complete} or the full constructor.
+     */
+    @Deprecated(since = "0.5.0")
     public TryToComplete(ChallengesAddon addon)
     {
         this.addon = addon;
@@ -239,176 +247,20 @@ public class TryToComplete
 
         if (!result.isMeetsRequirements())
         {
-            if (result.removedItems != null)
-            {
-                result.removedItems.forEach((item, amount) ->
-                {
-                    ItemStack returnItem = item.clone();
-                    returnItem.setAmount(amount);
-
-                    this.user.getInventory().addItem(returnItem).forEach((k, v) ->
-                    this.user.getWorld().dropItem(this.user.getLocation(), v));
-                });
-            }
-
             // Entities and blocks will not be restored.
-
+            this.returnRemovedItems(result);
             return result;
         }
 
         // If challenge was not completed then reward items for completing it first time.
         if (!result.wasCompleted())
         {
-            // Roll the reward chance once for all recipients and item types
-            boolean rewardSuccess = this.shouldRewardItems();
-
-            // Reward every recipient (all present members for a team challenge, else just the user).
-            for (User recipient : this.getRewardRecipients())
-            {
-                if (rewardSuccess)
-                {
-                    // Item rewards
-                    for (ItemStack reward : this.challenge.getRewardItems())
-                    {
-                        // Clone is necessary because otherwise it will chane reward itemstack
-                        // amount.
-                        recipient.getInventory().addItem(reward.clone()).forEach((k, v) ->
-                        recipient.getWorld().dropItem(recipient.getLocation(), v));
-                    }
-
-                    // Money Reward
-                    if (this.addon.isEconomyProvided())
-                    {
-                        this.addon.getEconomyProvider().deposit(recipient, this.challenge.getRewardMoney());
-                    }
-
-                    // Experience Reward
-                    recipient.getPlayer().giveExp(this.challenge.getRewardExperience());
-                }
-
-                // Run commands (not gated by reward chance)
-                this.runCommands(this.challenge.getRewardCommands(), recipient);
-            }
-
-            // Island Level Reward. The island is shared, so this is applied once per
-            // completion, not once per team member.
-            this.rewardIslandLevel(this.challenge.getRewardIslandLevel());
-
-            // Send message about first completion only if it is completed only once.
-            if (result.getFactor() == 1)
-            {
-                Utils.sendMessage(this.user,
-                        this.world, Constants.MESSAGES + "you-completed-challenge", Constants.PARAMETER_VALUE,
-                        this.challenge.getFriendlyName());
-            }
-
-            // Tell recipients the chance roll failed, so silence is not mistaken for a missing reward.
-            if (!rewardSuccess && this.hasFirstTimeRewards())
-            {
-                this.getRewardRecipients().forEach(recipient -> Utils.sendMessage(recipient,
-                        this.world, Constants.MESSAGES + "no-reward-this-time"));
-            }
-
-            if (this.addon.getChallengesSettings().isBroadcastMessages())
-            {
-                Bukkit.getOnlinePlayers().stream().
-                map(User::getInstance).forEach(user -> Utils.sendMessage(user,
-                        this.world,
-                        Constants.MESSAGES + "name-has-completed-challenge",
-                        Constants.PARAMETER_NAME, this.user.getName(),
-                        Constants.PARAMETER_VALUE, this.challenge.getFriendlyName()));
-            }
-
-            // sends title to player on challenge completion
-            if (this.addon.getChallengesSettings().isShowCompletionTitle())
-            {
-                this.user.getPlayer().sendTitle(
-                        this.parseChallenge(this.user.getTranslation("challenges.titles.challenge-title"),
-                                this.challenge),
-                        this.parseChallenge(this.user.getTranslation("challenges.titles.challenge-subtitle"),
-                                this.challenge),
-                        10, this.addon.getChallengesSettings().getTitleShowtime(), 20);
-            }
+            this.giveFirstTimeRewards(result);
         }
 
         if (result.wasCompleted() || result.getFactor() > 1)
         {
-            int rewardFactor = result.getFactor() - (result.wasCompleted() ? 0 : 1);
-
-            List<User> missedRecipients = new ArrayList<>();
-
-            // Reward every recipient (all present members for a team challenge, else just the user).
-            for (User recipient : this.getRewardRecipients())
-            {
-                // One roll per completion instance gates that instance's item, money and XP rewards
-                // together. With the default chance of 100 every roll succeeds, so the summed
-                // rewards match the previous behaviour exactly.
-                int rewardedCount = 0;
-
-                for (int i = 0; i < rewardFactor; i++)
-                {
-                    if (!this.shouldRewardItems())
-                    {
-                        continue;
-                    }
-
-                    rewardedCount++;
-
-                    // Item Repeat Rewards
-                    for (ItemStack reward : this.challenge.getRepeatItemReward())
-                    {
-                        // Clone is necessary because otherwise it will chane reward itemstack
-                        // amount.
-                        recipient.getInventory().addItem(reward.clone()).forEach((k, v) ->
-                        recipient.getWorld().dropItem(recipient.getLocation(), v));
-                    }
-                }
-
-                if (rewardedCount > 0)
-                {
-                    // Money Repeat Reward
-                    if (this.addon.isEconomyProvided())
-                    {
-                        this.addon.getEconomyProvider().deposit(recipient,
-                                this.challenge.getRepeatMoneyReward() * rewardedCount);
-                    }
-
-                    // Experience Repeat Reward
-                    recipient.getPlayer().giveExp(
-                            this.challenge.getRepeatExperienceReward() * rewardedCount);
-                }
-                else if (this.hasRepeatRewards())
-                {
-                    missedRecipients.add(recipient);
-                }
-
-                // Run commands (not gated by reward chance)
-                for (int i = 0; i < rewardFactor; i++)
-                {
-                    this.runCommands(this.challenge.getRepeatRewardCommands(), recipient);
-                }
-            }
-
-            // Island Level Repeat Reward. The island is shared, so this is applied once per
-            // completion, not once per team member.
-            this.rewardIslandLevel(this.challenge.getRepeatIslandLevel() * rewardFactor);
-
-            if (result.getFactor() > 1)
-            {
-                Utils.sendMessage(this.user,
-                        this.world, Constants.MESSAGES + "you-repeated-challenge-multiple", Constants.PARAMETER_VALUE,
-                        this.challenge.getFriendlyName(), "[count]", Integer.toString(result.getFactor()));
-            }
-            else
-            {
-                Utils.sendMessage(this.user,
-                        this.world, Constants.MESSAGES + "you-repeated-challenge", Constants.PARAMETER_VALUE,
-                        this.challenge.getFriendlyName());
-            }
-
-            // Tell recipients whose every roll failed, so silence is not mistaken for a missing reward.
-            missedRecipients.forEach(recipient -> Utils.sendMessage(recipient,
-                    this.world, Constants.MESSAGES + "no-reward-this-time"));
+            this.giveRepeatRewards(result);
         }
 
         // Mark as complete
@@ -421,56 +273,261 @@ public class TryToComplete
 
             if (level != null)
             {
-                // Item rewards
-                for (ItemStack reward : level.getRewardItems())
-                {
-                    // Clone is necessary because otherwise it will chane reward itemstack
-                    // amount.
-                    this.user.getInventory().addItem(reward.clone()).forEach((k, v) ->
-                    this.user.getWorld().dropItem(this.user.getLocation(), v));
-                }
-
-                // Money Reward
-                if (this.addon.isEconomyProvided())
-                {
-                    this.addon.getEconomyProvider().deposit(this.user, level.getRewardMoney());
-                }
-
-                // Experience Reward
-                this.user.getPlayer().giveExp(level.getRewardExperience());
-
-                // Island Level Reward
-                this.rewardIslandLevel(level.getRewardIslandLevel());
-
-                // Run commands
-                this.runCommands(level.getRewardCommands());
-
-                Utils.sendMessage(this.user,
-                        this.world, Constants.MESSAGES + "you-completed-level", Constants.PARAMETER_VALUE,
-                        level.getFriendlyName());
-
-                if (this.addon.getChallengesSettings().isBroadcastMessages())
-                {
-                    Bukkit.getOnlinePlayers().stream().
-                    map(User::getInstance).forEach(user -> Utils.sendMessage(user,
-                            this.world,
-                            Constants.MESSAGES + "name-has-completed-level",
-                            Constants.PARAMETER_NAME, this.user.getName(),
-                            Constants.PARAMETER_VALUE, level.getFriendlyName()));
-                }
-
-                // sends title to player on level completion
-                if (this.addon.getChallengesSettings().isShowCompletionTitle())
-                {
-                    this.user.getPlayer().sendTitle(
-                            this.parseLevel(this.user.getTranslation("challenges.titles.level-title"), level),
-                            this.parseLevel(this.user.getTranslation("challenges.titles.level-subtitle"), level),
-                            10, this.addon.getChallengesSettings().getTitleShowtime(), 20);
-                }
+                this.giveLevelRewards(level);
             }
         }
 
         return result;
+    }
+
+
+    /**
+     * Gives back the items that were taken before the completion failed.
+     * @param result Challenge result.
+     */
+    private void returnRemovedItems(ChallengeResult result)
+    {
+        if (result.removedItems != null)
+        {
+            result.removedItems.forEach((item, amount) ->
+            {
+                ItemStack returnItem = item.clone();
+                returnItem.setAmount(amount);
+                this.giveItem(this.user, returnItem);
+            });
+        }
+    }
+
+
+    /**
+     * Adds the item to the inventory, or drops it if there is no space.
+     * @param recipient User who receives the item.
+     * @param item Item that is given. It may be changed.
+     */
+    private void giveItem(User recipient, ItemStack item)
+    {
+        recipient.getInventory().addItem(item).forEach((k, v) ->
+            recipient.getWorld().dropItem(recipient.getLocation(), v));
+    }
+
+
+    /**
+     * Gives copies of the reward items.
+     * @param recipient User who receives the items.
+     * @param rewards Reward items.
+     */
+    private void giveItems(User recipient, List<ItemStack> rewards)
+    {
+        for (ItemStack reward : rewards)
+        {
+            // Clone is necessary because otherwise it will change reward itemstack amount.
+            this.giveItem(recipient, reward.clone());
+        }
+    }
+
+
+    /**
+     * Gives the money and experience rewards.
+     * @param recipient User who receives the rewards.
+     * @param money Amount of money.
+     * @param experience Amount of experience.
+     */
+    private void giveMoneyAndExperience(User recipient, double money, int experience)
+    {
+        if (this.addon.isEconomyProvided())
+        {
+            this.addon.getEconomyProvider().deposit(recipient, money);
+        }
+
+        recipient.getPlayer().giveExp(experience);
+    }
+
+
+    /**
+     * Gives the rewards for completing the challenge the first time and announces it.
+     * @param result Challenge result.
+     */
+    private void giveFirstTimeRewards(ChallengeResult result)
+    {
+        // Roll the reward chance once for all recipients and item types
+        boolean rewardSuccess = this.shouldRewardItems();
+
+        // Reward every recipient (all present members for a team challenge, else just the user).
+        for (User recipient : this.getRewardRecipients())
+        {
+            if (rewardSuccess)
+            {
+                this.giveItems(recipient, this.challenge.getRewardItems());
+                this.giveMoneyAndExperience(recipient,
+                        this.challenge.getRewardMoney(), this.challenge.getRewardExperience());
+            }
+
+            // Run commands (not gated by reward chance)
+            this.runCommands(this.challenge.getRewardCommands(), recipient);
+        }
+
+        // Island Level Reward. The island is shared, so this is applied once per
+        // completion, not once per team member.
+        this.rewardIslandLevel(this.challenge.getRewardIslandLevel());
+
+        // Send message about first completion only if it is completed only once.
+        if (result.getFactor() == 1)
+        {
+            Utils.sendMessage(this.user,
+                    this.world, Constants.MESSAGES + "you-completed-challenge", Constants.PARAMETER_VALUE,
+                    this.challenge.getFriendlyName());
+        }
+
+        // Tell recipients the chance roll failed, so silence is not mistaken for a missing reward.
+        if (!rewardSuccess && this.hasFirstTimeRewards())
+        {
+            this.getRewardRecipients().forEach(recipient -> Utils.sendMessage(recipient,
+                    this.world, Constants.MESSAGES + "no-reward-this-time"));
+        }
+
+        this.broadcast("name-has-completed-challenge", this.challenge.getFriendlyName());
+
+        // sends title to player on challenge completion
+        if (this.addon.getChallengesSettings().isShowCompletionTitle())
+        {
+            this.user.getPlayer().sendTitle(
+                    this.parseChallenge(this.user.getTranslation("challenges.titles.challenge-title"),
+                            this.challenge),
+                    this.parseChallenge(this.user.getTranslation("challenges.titles.challenge-subtitle"),
+                            this.challenge),
+                    10, this.addon.getChallengesSettings().getTitleShowtime(), 20);
+        }
+    }
+
+
+    /**
+     * Gives the rewards for repeating the challenge.
+     * @param result Challenge result.
+     */
+    private void giveRepeatRewards(ChallengeResult result)
+    {
+        int rewardFactor = result.getFactor() - (result.wasCompleted() ? 0 : 1);
+
+        List<User> missedRecipients = new ArrayList<>();
+
+        // Reward every recipient (all present members for a team challenge, else just the user).
+        for (User recipient : this.getRewardRecipients())
+        {
+            int rewardedCount = this.giveRepeatItems(recipient, rewardFactor);
+
+            if (rewardedCount > 0)
+            {
+                this.giveMoneyAndExperience(recipient,
+                        this.challenge.getRepeatMoneyReward() * rewardedCount,
+                        this.challenge.getRepeatExperienceReward() * rewardedCount);
+            }
+            else if (this.hasRepeatRewards())
+            {
+                missedRecipients.add(recipient);
+            }
+
+            // Run commands (not gated by reward chance)
+            for (int i = 0; i < rewardFactor; i++)
+            {
+                this.runCommands(this.challenge.getRepeatRewardCommands(), recipient);
+            }
+        }
+
+        // Island Level Repeat Reward. The island is shared, so this is applied once per
+        // completion, not once per team member.
+        this.rewardIslandLevel(this.challenge.getRepeatIslandLevel() * rewardFactor);
+
+        if (result.getFactor() > 1)
+        {
+            Utils.sendMessage(this.user,
+                    this.world, Constants.MESSAGES + "you-repeated-challenge-multiple", Constants.PARAMETER_VALUE,
+                    this.challenge.getFriendlyName(), "[count]", Integer.toString(result.getFactor()));
+        }
+        else
+        {
+            Utils.sendMessage(this.user,
+                    this.world, Constants.MESSAGES + "you-repeated-challenge", Constants.PARAMETER_VALUE,
+                    this.challenge.getFriendlyName());
+        }
+
+        // Tell recipients whose every roll failed, so silence is not mistaken for a missing reward.
+        missedRecipients.forEach(recipient -> Utils.sendMessage(recipient,
+                this.world, Constants.MESSAGES + "no-reward-this-time"));
+    }
+
+
+    /**
+     * Gives the repeat item rewards. One roll per completion instance gates that instance's item,
+     * money and XP rewards together. With the default chance of 100 every roll succeeds.
+     * @param recipient User who receives the items.
+     * @param rewardFactor Number of completions.
+     * @return number of completions whose roll succeeded.
+     */
+    private int giveRepeatItems(User recipient, int rewardFactor)
+    {
+        int rewardedCount = 0;
+
+        for (int i = 0; i < rewardFactor; i++)
+        {
+            if (this.shouldRewardItems())
+            {
+                rewardedCount++;
+                this.giveItems(recipient, this.challenge.getRepeatItemReward());
+            }
+        }
+
+        return rewardedCount;
+    }
+
+
+    /**
+     * Gives the rewards for completing the level and announces it.
+     * @param level Completed level.
+     */
+    private void giveLevelRewards(ChallengeLevel level)
+    {
+        this.giveItems(this.user, level.getRewardItems());
+        this.giveMoneyAndExperience(this.user, level.getRewardMoney(), level.getRewardExperience());
+
+        // Island Level Reward
+        this.rewardIslandLevel(level.getRewardIslandLevel());
+
+        // Run commands
+        this.runCommands(level.getRewardCommands());
+
+        Utils.sendMessage(this.user,
+                this.world, Constants.MESSAGES + "you-completed-level", Constants.PARAMETER_VALUE,
+                level.getFriendlyName());
+
+        this.broadcast("name-has-completed-level", level.getFriendlyName());
+
+        // sends title to player on level completion
+        if (this.addon.getChallengesSettings().isShowCompletionTitle())
+        {
+            this.user.getPlayer().sendTitle(
+                    this.parseLevel(this.user.getTranslation("challenges.titles.level-title"), level),
+                    this.parseLevel(this.user.getTranslation("challenges.titles.level-subtitle"), level),
+                    10, this.addon.getChallengesSettings().getTitleShowtime(), 20);
+        }
+    }
+
+
+    /**
+     * Tells everybody online what the user completed, if broadcasts are enabled.
+     * @param message Message key.
+     * @param value Name of the completed challenge or level.
+     */
+    private void broadcast(String message, String value)
+    {
+        if (this.addon.getChallengesSettings().isBroadcastMessages())
+        {
+            Bukkit.getOnlinePlayers().stream().
+            map(User::getInstance).forEach(onlineUser -> Utils.sendMessage(onlineUser,
+                    this.world,
+                    Constants.MESSAGES + message,
+                    Constants.PARAMETER_NAME, this.user.getName(),
+                    Constants.PARAMETER_VALUE, value));
+        }
     }
 
 
@@ -540,207 +597,203 @@ public class TryToComplete
     {
         switch (this.challenge.getChallengeType())
         {
-        case ISLAND_TYPE -> {
-            IslandRequirements requirements = this.challenge.getRequirements();
+        case ISLAND_TYPE -> this.removeIslandRequirements(result);
+        case INVENTORY_TYPE -> this.takeRequiredItems(result);
+        case OTHER_TYPE -> this.takeOtherRequirements();
+        case STATISTIC_TYPE -> this.reduceStatistics(result.getFactor());
+        }
+    }
 
-            if (result.meetsRequirements &&
-                    requirements.isRemoveEntities() &&
-                    !requirements.getRequiredEntities().isEmpty())
+
+    /**
+     * Removes the required entities and blocks from the island, if the challenge is set to do it.
+     * @param result Challenge Results
+     */
+    private void removeIslandRequirements(ChallengeResult result)
+    {
+        IslandRequirements requirements = this.challenge.getRequirements();
+
+        if (result.meetsRequirements &&
+                requirements.isRemoveEntities() &&
+                !requirements.getRequiredEntities().isEmpty())
+        {
+            this.removeEntities(result.entities, result.getFactor());
+        }
+
+        if (result.meetsRequirements &&
+                requirements.isRemoveBlocks() &&
+                !requirements.getRequiredBlocks().isEmpty())
+        {
+            this.removeBlocks(result.blocks, result.getFactor());
+        }
+    }
+
+
+    /**
+     * Takes the required items from the user or the team, if the challenge is set to do it.
+     * @param result Challenge Results
+     */
+    private void takeRequiredItems(ChallengeResult result)
+    {
+        if (!this.getInventoryRequirements().isTakeItems())
+        {
+            return;
+        }
+
+        // Team challenges: re-check presence at fulfilment so the gate cannot be passed and
+        // then dodged before the cost is taken. No items are removed yet at this point.
+        if (this.challenge.isTeamChallenge() && !this.hasRequiredTeamPresence())
+        {
+            result.meetsRequirements = false;
+        }
+        else if (this.challenge.isTeamChallenge() && this.challenge.isPerMember())
+        {
+            this.removeItemsPerMember(result.requiredItems);
+        }
+        else if (this.challenge.isTeamChallenge() && this.challenge.isAggregateTeam())
+        {
+            this.removeItemsAggregate(result.requiredItems, result.getFactor());
+        }
+        else
+        {
+            int sumEverything = result.requiredItems.stream().
+                    mapToInt(itemStack -> itemStack.getAmount() * result.getFactor()).
+                    sum();
+
+            Map<ItemStack, Integer> removedItems =
+                    this.removeItems(result.requiredItems, result.getFactor());
+
+            int removedAmount = removedItems.values().stream().mapToInt(num -> num).sum();
+
+            // Something is not removed.
+            if (sumEverything != removedAmount) {
+                Utils.sendMessage(this.user,
+                        this.world,
+                        Constants.ERRORS + "cannot-remove-items");
+
+                result.removedItems = removedItems;
+                result.meetsRequirements = false;
+            }
+        }
+    }
+
+
+    /**
+     * Takes the required money and experience, if the challenge is set to do it.
+     */
+    private void takeOtherRequirements()
+    {
+        OtherRequirements requirements = this.challenge.getRequirements();
+
+        if (this.addon.isEconomyProvided() && requirements.isTakeMoney()) {
+            this.addon.getEconomyProvider().withdraw(this.user, requirements.getRequiredMoney());
+        }
+
+        if (requirements.isTakeExperience() && this.user.getPlayer().getGameMode() != GameMode.CREATIVE) {
+            // Cannot take anything from creative game mode.
+            this.user.getPlayer().setTotalExperience(
+                    this.user.getPlayer().getTotalExperience() - requirements.getRequiredExperience());
+        }
+    }
+
+
+    /**
+     * Reduces the required statistics, if the challenge is set to do it.
+     * @param factor times that the challenge is completed.
+     */
+    private void reduceStatistics(int factor)
+    {
+        StatisticRequirements requirements = this.challenge.getRequirements();
+
+        for (StatisticRec s : requirements.getRequiredStatistics()) {
+            if (Boolean.TRUE.equals(s.reduceStatistic()) && s.statistic() != null) {
+                // Start to remove from player who called the completion.
+                int removeAmount = this.reduceStatistic(this.user.getPlayer(), s, factor * s.amount());
+
+                // If challenges are in sync with all island members, then punish others too.
+                if (this.addon.getChallengesSettings().isStoreAsIslandData())
+                {
+                    Island island = this.addon.getIslands().getIsland(this.world, this.user);
+
+                    if (island == null) {
+                        // hmm
+                        return;
+                    }
+
+                    this.reduceMemberStatistics(island, s, removeAmount);
+                }
+            }
+        }
+    }
+
+
+    /**
+     * Reduces the statistic of the other online island members until the whole amount is removed.
+     * @param island Island of the user.
+     * @param s Statistic requirement.
+     * @param removeAmount Amount that is left to remove.
+     */
+    private void reduceMemberStatistics(Island island, StatisticRec s, int removeAmount)
+    {
+        for (UUID member : island.getMemberSet())
+        {
+            if (removeAmount <= 0)
             {
-                this.removeEntities(result.entities, result.getFactor());
+                return;
             }
 
-            if (result.meetsRequirements &&
-                    requirements.isRemoveBlocks() &&
-                    !requirements.getRequiredBlocks().isEmpty())
+            Player player = Bukkit.getPlayer(member);
+
+            // cannot punish null or player who already was punished.
+            if (player != null && player != this.user.getPlayer())
             {
-                this.removeBlocks(result.blocks, result.getFactor());
+                removeAmount = this.reduceStatistic(player, s, removeAmount);
             }
         }
-        case INVENTORY_TYPE -> {
-            // If remove items, then remove them
-            if (this.getInventoryRequirements().isTakeItems()) {
-                // Team challenges: re-check presence at fulfilment so the gate cannot be passed and
-                // then dodged before the cost is taken. No items are removed yet at this point.
-                if (this.challenge.isTeamChallenge() && !this.hasRequiredTeamPresence())
-                {
-                    result.meetsRequirements = false;
-                }
-                else if (this.challenge.isTeamChallenge() && this.challenge.isPerMember())
-                {
-                    this.removeItemsPerMember(result.requiredItems);
-                }
-                else if (this.challenge.isTeamChallenge() && this.challenge.isAggregateTeam())
-                {
-                    this.removeItemsAggregate(result.requiredItems, result.getFactor());
-                }
-                else
-                {
-                    int sumEverything = result.requiredItems.stream().
-                            mapToInt(itemStack -> itemStack.getAmount() * result.getFactor()).
-                            sum();
+    }
 
-                    Map<ItemStack, Integer> removedItems =
-                            this.removeItems(result.requiredItems, result.getFactor());
 
-                    int removedAmount = removedItems.values().stream().mapToInt(num -> num).sum();
+    /**
+     * Reduces the statistic of the player, but not below zero.
+     * @param player Player whose statistic is reduced.
+     * @param s Statistic requirement.
+     * @param removeAmount Amount to remove.
+     * @return amount that could not be removed from this player.
+     */
+    private int reduceStatistic(Player player, StatisticRec s, int removeAmount)
+    {
+        int current;
 
-                    // Something is not removed.
-                    if (sumEverything != removedAmount) {
-                        Utils.sendMessage(this.user,
-                                this.world,
-                                Constants.ERRORS + "cannot-remove-items");
-
-                        result.removedItems = removedItems;
-                        result.meetsRequirements = false;
-                    }
-                }
-            }
+        switch (s.statistic().getType())
+        {
+        case UNTYPED -> {
+            current = player.getStatistic(s.statistic());
+            player.setStatistic(s.statistic(), Math.max(0, current - removeAmount));
         }
-        case OTHER_TYPE -> {
-            OtherRequirements requirements = this.challenge.getRequirements();
-
-            if (this.addon.isEconomyProvided() && requirements.isTakeMoney()) {
-                this.addon.getEconomyProvider().withdraw(this.user, requirements.getRequiredMoney());
+        case ITEM, BLOCK -> {
+            if (s.material() == null) {
+                // Just a sanity check. Material cannot be null at this point of code.
+                return 0;
             }
 
-            if (requirements.isTakeExperience() && this.user.getPlayer().getGameMode() != GameMode.CREATIVE) {
-                // Cannot take anything from creative game mode.
-                this.user.getPlayer().setTotalExperience(
-                        this.user.getPlayer().getTotalExperience() - requirements.getRequiredExperience());
+            current = player.getStatistic(s.statistic(), s.material());
+            player.setStatistic(s.statistic(), s.material(), Math.max(0, current - removeAmount));
+        }
+        case ENTITY -> {
+            if (s.entity() == null) {
+                // Just a sanity check. Entity cannot be null at this point of code.
+                return 0;
             }
+
+            current = player.getStatistic(s.statistic(), s.entity());
+            player.setStatistic(s.statistic(), s.entity(), Math.max(0, current - removeAmount));
         }
-        case STATISTIC_TYPE -> {
-            StatisticRequirements requirements = this.challenge.getRequirements();
-            for (StatisticRec s : requirements.getRequiredStatistics()) {
-                if (s.reduceStatistic() && s.statistic() != null) {
-                    int removeAmount = result.getFactor() * s.amount();
-
-                    // Start to remove from player who called the completion.
-                    switch (s.statistic().getType())
-                    {
-                    case UNTYPED -> {
-                        int statistic = this.user.getPlayer().getStatistic(s.statistic());
-
-                        if (removeAmount >= statistic) {
-                            this.user.getPlayer().setStatistic(s.statistic(), 0);
-                            removeAmount -= statistic;
-                        } else {
-                            this.user.getPlayer().setStatistic(s.statistic(), statistic - removeAmount);
-                            removeAmount = 0;
-                        }
-                    }
-                    case ITEM, BLOCK -> {
-                        if (s.material() == null) {
-                            // Just a sanity check. Material cannot be null at this point of code.
-                            removeAmount = 0;
-                        } else {
-                            int statistic = this.user.getPlayer().getStatistic(s.statistic(), s.material());
-
-                            if (removeAmount >= statistic) {
-                                this.user.getPlayer().setStatistic(s.statistic(), s.material(), 0);
-                                removeAmount -= statistic;
-                            } else {
-                                this.user.getPlayer().setStatistic(s.statistic(), s.material(),
-                                        statistic - removeAmount);
-                                removeAmount = 0;
-                            }
-                        }
-                    }
-                    case ENTITY -> {
-                        if (s.entity() == null) {
-                            // Just a sanity check. Entity cannot be null at this point of code.
-                            removeAmount = 0;
-                        } else {
-                            int statistic = this.user.getPlayer().getStatistic(s.statistic(), s.entity());
-
-                            if (removeAmount >= statistic) {
-                                this.user.getPlayer().setStatistic(s.statistic(), s.entity(), 0);
-                                removeAmount -= statistic;
-                            } else {
-                                this.user.getPlayer().setStatistic(s.statistic(), s.entity(), statistic - removeAmount);
-                                removeAmount = 0;
-                            }
-                        }
-                    }
-                    }
-
-                    // If challenges are in sync with all island members, then punish others too.
-                    if (this.addon.getChallengesSettings().isStoreAsIslandData())
-                    {
-                        Island island = this.addon.getIslands().getIsland(this.world, this.user);
-
-                        if (island == null) {
-                            // hmm
-                            return;
-                        }
-
-                        for (UnmodifiableIterator<UUID> iterator = island.getMemberSet().iterator(); iterator.hasNext()
-                                && removeAmount > 0;) {
-                            Player player = Bukkit.getPlayer(iterator.next());
-
-                            if (player == null || player == this.user.getPlayer()) {
-                                // cannot punish null or player who already was punished.
-                                continue;
-                            }
-
-                            switch (Objects.requireNonNull(s.statistic()).getType()) {
-                            case UNTYPED -> {
-                                int statistic = player.getStatistic(s.statistic());
-
-                                if (removeAmount >= statistic)
-                                {
-                                    removeAmount -= statistic;
-                                    player.setStatistic(s.statistic(), 0);
-                                }
-                                else
-                                {
-                                    player.setStatistic(s.statistic(), statistic - removeAmount);
-                                    removeAmount = 0;
-                                }
-                            }
-                            case ITEM, BLOCK -> {
-                                if (s.material() == null) {
-                                    // Just a sanity check. Entity cannot be null at this point of code.
-                                    removeAmount = 0;
-                                } else {
-                                    int statistic = player.getStatistic(s.statistic(), s.material());
-
-                                    if (removeAmount >= statistic) {
-                                        removeAmount -= statistic;
-                                        player.setStatistic(s.statistic(), s.material(), 0);
-                                    } else {
-                                        player.setStatistic(s.statistic(), s.material(), statistic - removeAmount);
-                                        removeAmount = 0;
-                                    }
-                                }
-                            }
-                            case ENTITY -> {
-                                if (s.entity() == null)
-                                {
-                                    // Just a sanity check. Entity cannot be null at this point of code.
-                                    removeAmount = 0;
-                                }
-                                else
-                                {
-                                    int statistic = player.getStatistic(s.statistic(), s.entity());
-
-                                    if (removeAmount >= statistic) {
-                                        removeAmount -= statistic;
-                                        player.setStatistic(s.statistic(), s.entity(), 0);
-                                    } else {
-                                        player.setStatistic(s.statistic(), s.entity(), statistic - removeAmount);
-                                        removeAmount = 0;
-                                    }
-                                }
-                            }
-                            }
-                        }
-                    }
-                }
-            }
+        default -> {
+            return removeAmount;
         }
         }
+
+        return Math.max(0, removeAmount - current);
     }
 
 
@@ -751,119 +804,154 @@ public class TryToComplete
      */
     private ChallengeResult checkIfCanCompleteChallenge(int maxTimes)
     {
-        ChallengeResult result;
+        if (!this.isAvailableHere(maxTimes) || !this.isCompletionLeft() || !this.isUserAllowed())
+        {
+            // Error message is already sent.
+            return emptyResult;
+        }
 
-        ChallengeType type = this.challenge.getChallengeType();
-        // Check the world
-        if (!this.challenge.isDeployed())
-        {
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "not-deployed");
-            result = emptyResult;
-        }
-        else if (maxTimes < 1)
-        {
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "not-valid-integer");
-            result = emptyResult;
-        }
-        else if (Util.getWorld(this.world) != Util.getWorld(this.user.getWorld()) ||
-                !this.challenge.matchGameMode(Utils.getGameMode(this.world)))
-        {
-            Utils.sendMessage(this.user, this.world, "general.errors.wrong-world");
-            result = emptyResult;
-        }
-        // Player is not on island
-        else if (this.user.getLocation() == null ||
-                ChallengesAddon.CHALLENGES_WORLD_PROTECTION.isSetForWorld(this.world) &&
-                !this.addon.getIslands().locationIsOnIsland(this.user.getPlayer(), this.user.getLocation()))
-        {
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "not-on-island");
-            result = emptyResult;
-        }
-        // Check player permission
-        else if (!this.addon.getIslands().getIslandAt(this.user.getLocation()).
-                map(i -> i.isAllowed(this.user, ChallengesAddon.CHALLENGES_ISLAND_PROTECTION)).orElse(false))
-        {
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "no-rank");
-            result = emptyResult;
-        }
-        // Check if user has unlocked challenges level.
-        else if (!this.challenge.getLevel().equals(ChallengesManager.FREE) &&
-                !this.manager.isLevelUnlocked(this.user, this.world, this.manager.getLevel(this.challenge.getLevel())))
-        {
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "challenge-level-not-available");
-            result = emptyResult;
-        }
-        // Check max times
-        else if (this.challenge.isRepeatable() && this.challenge.getMaxTimes() > 0 &&
-                this.manager.getChallengeTimes(this.user, this.world, this.challenge) >= this.challenge.getMaxTimes())
-        {
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "not-repeatable");
-            result = emptyResult;
-        }
-        // Check repeatability
-        else if (!this.challenge.isRepeatable() && this.manager.isChallengeComplete(this.user, this.world, this.challenge))
-        {
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "not-repeatable");
-            result = emptyResult;
-        }
-        // Check if timeout is not broken
-        else if (this.manager.isBreachingTimeOut(this.user, this.world, this.challenge))
-        {
-            long missing = this.manager.getLastCompletionDate(this.user, this.world, challenge) +
-                    this.challenge.getTimeout() - System.currentTimeMillis();
+        int times = this.getAvailableCompletionTimes(maxTimes);
 
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "timeout",
-                    "[timeout]", Utils.parseDuration(Duration.ofMillis(this.challenge.getTimeout()), this.user),
-                    "[wait-time]", Utils.parseDuration(Duration.ofMillis(missing), this.user));
-            result = emptyResult;
-        }
-        // Check environment
-        else if (!this.challenge.getEnvironment().isEmpty() &&
-                !this.challenge.getEnvironment().contains(this.user.getWorld().getEnvironment()))
+        ChallengeResult result = switch (this.challenge.getChallengeType())
         {
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "wrong-environment");
-            result = emptyResult;
-        }
-        // Check permission
-        else if (!this.checkPermissions())
-        {
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "no-permission");
-            result = emptyResult;
-        }
-        // Check team presence gate for team challenges.
-        else if (this.challenge.isTeamChallenge() && !this.hasRequiredTeamPresence())
-        {
-            // Error message already sent by hasRequiredTeamPresence().
-            result = emptyResult;
-        }
-        else if (type.equals(ChallengeType.INVENTORY_TYPE))
-        {
-            result = this.checkInventory(this.getAvailableCompletionTimes(maxTimes));
-        }
-        else if (type.equals(ChallengeType.ISLAND_TYPE))
-        {
-            result = this.checkSurrounding(this.getAvailableCompletionTimes(maxTimes));
-        }
-        else if (type.equals(ChallengeType.OTHER_TYPE))
-        {
-            result = this.checkOthers(this.getAvailableCompletionTimes(maxTimes));
-        }
-        else if (type.equals(ChallengeType.STATISTIC_TYPE))
-        {
-            result = this.checkStatistic(this.getAvailableCompletionTimes(maxTimes));
-        }
-        else
-        {
-            result = emptyResult;
-        }
+        case INVENTORY_TYPE -> this.checkInventory(times);
+        case ISLAND_TYPE -> this.checkSurrounding(times);
+        case OTHER_TYPE -> this.checkOthers(times);
+        case STATISTIC_TYPE -> this.checkStatistic(times);
+        };
 
         // Mark if challenge is completed.
         if (result.isMeetsRequirements())
         {
             result.setCompleted(this.manager.isChallengeComplete(this.user, this.world, this.challenge));
         }
-        // Everything fails till this point.
+
         return result;
+    }
+
+
+    /**
+     * Checks if the challenge can be completed at the place where the user is. Sends the error
+     * message if it cannot.
+     * @param maxTimes - times that user wanted to complete
+     * @return true if the challenge is available.
+     */
+    private boolean isAvailableHere(int maxTimes)
+    {
+        String error = null;
+
+        // Check the world
+        if (!this.challenge.isDeployed())
+        {
+            error = Constants.ERRORS + "not-deployed";
+        }
+        else if (maxTimes < 1)
+        {
+            error = Constants.ERRORS + "not-valid-integer";
+        }
+        else if (Util.getWorld(this.world) != Util.getWorld(this.user.getWorld()) ||
+                !this.challenge.matchGameMode(Utils.getGameMode(this.world)))
+        {
+            error = "general.errors.wrong-world";
+        }
+        // Player is not on island
+        else if (this.user.getLocation() == null ||
+                ChallengesAddon.CHALLENGES_WORLD_PROTECTION.isSetForWorld(this.world) &&
+                !this.addon.getIslands().locationIsOnIsland(this.user.getPlayer(), this.user.getLocation()))
+        {
+            error = Constants.ERRORS + "not-on-island";
+        }
+        // Check player permission
+        else if (!this.addon.getIslands().getIslandAt(this.user.getLocation()).
+                map(i -> i.isAllowed(this.user, ChallengesAddon.CHALLENGES_ISLAND_PROTECTION)).orElse(false))
+        {
+            error = Constants.ERRORS + "no-rank";
+        }
+
+        return this.passes(error);
+    }
+
+
+    /**
+     * Checks if the user has unlocked the challenge and may still complete it. Sends the error
+     * message if not.
+     * @return true if the challenge can be completed.
+     */
+    private boolean isCompletionLeft()
+    {
+        // Check if user has unlocked challenges level.
+        if (!this.challenge.getLevel().equals(ChallengesManager.FREE) &&
+                !this.manager.isLevelUnlocked(this.user, this.world, this.manager.getLevel(this.challenge.getLevel())))
+        {
+            return this.passes(Constants.ERRORS + "challenge-level-not-available");
+        }
+
+        // Check max times and repeatability
+        boolean isUsedUp = this.challenge.isRepeatable() ?
+                this.challenge.getMaxTimes() > 0 &&
+                this.manager.getChallengeTimes(this.user, this.world, this.challenge) >= this.challenge.getMaxTimes() :
+                this.manager.isChallengeComplete(this.user, this.world, this.challenge);
+
+        if (isUsedUp)
+        {
+            return this.passes(Constants.ERRORS + "not-repeatable");
+        }
+
+        // Check if timeout is not broken
+        if (this.manager.isBreachingTimeOut(this.user, this.world, this.challenge))
+        {
+            long missing = this.manager.getLastCompletionDate(this.user, this.world, challenge) +
+                    this.challenge.getTimeout() - System.currentTimeMillis();
+
+            return this.passes(Constants.ERRORS + "timeout",
+                    "[timeout]", Utils.parseDuration(Duration.ofMillis(this.challenge.getTimeout()), this.user),
+                    "[wait-time]", Utils.parseDuration(Duration.ofMillis(missing), this.user));
+        }
+
+        return true;
+    }
+
+
+    /**
+     * Checks the environment, permissions and team presence. Sends the error message if the user
+     * does not meet them.
+     * @return true if the user can complete the challenge.
+     */
+    private boolean isUserAllowed()
+    {
+        // Check environment
+        if (!this.challenge.getEnvironment().isEmpty() &&
+                !this.challenge.getEnvironment().contains(this.user.getWorld().getEnvironment()))
+        {
+            return this.passes(Constants.ERRORS + "wrong-environment");
+        }
+
+        // Check permission
+        if (!this.checkPermissions())
+        {
+            return this.passes(Constants.ERRORS + "no-permission");
+        }
+
+        // Check team presence gate for team challenges. It sends the error message itself.
+        return !this.challenge.isTeamChallenge() || this.hasRequiredTeamPresence();
+    }
+
+
+    /**
+     * Sends the error message to the user, if there is one.
+     * @param error Translation key of the error, or null if everything is fine.
+     * @param parameters Translation parameters.
+     * @return true if there is no error.
+     */
+    private boolean passes(@Nullable String error, String... parameters)
+    {
+        if (error == null)
+        {
+            return true;
+        }
+
+        Utils.sendMessage(this.user, this.world, error, parameters);
+        return false;
     }
 
 
@@ -958,7 +1046,7 @@ public class TryToComplete
 
         if (self)
         {
-            this.addon.getLogger().info("Running command '" + cmd + "' as " + recipient.getName());
+            this.addon.log("Running command '" + cmd + "' as " + recipient.getName());
             cmd = cmd.substring(6);
         }
 
@@ -979,7 +1067,7 @@ public class TryToComplete
                 this.showError(parsed);
             }
         }
-        catch (Exception e)
+        catch (Exception _)
         {
             this.showError(parsed);
         }
@@ -1285,24 +1373,9 @@ public class TryToComplete
      */
     private ChallengeResult checkSurrounding(int factor)
     {
-        if (factor <= 0)
+        if (factor <= 0 || !this.isInRequiredBiome())
         {
             return emptyResult;
-        }
-
-        // Check biome requirement: the player must be standing in one of the required biomes.
-        Set<String> requiredBiomes = this.getIslandRequirements().getRequiredBiomes();
-
-        if (!requiredBiomes.isEmpty())
-        {
-            String currentBiome = this.user.getLocation().getBlock().getBiome().getKey().toString();
-
-            if (!requiredBiomes.contains(currentBiome))
-            {
-                Utils.sendMessage(this.user, this.world, Constants.ERRORS + "wrong-biome",
-                        "[biome]", Utils.prettifyBiome(currentBiome));
-                return emptyResult;
-            }
         }
 
         // Init location in player position.
@@ -1321,52 +1394,10 @@ public class TryToComplete
 
         boundingBox.expand(distance);
 
-        if (ChallengesAddon.CHALLENGES_WORLD_PROTECTION.isSetForWorld(this.world))
+        if (ChallengesAddon.CHALLENGES_WORLD_PROTECTION.isSetForWorld(this.world) &&
+                !this.fitToIsland(boundingBox, distance))
         {
-            // Players should not be able to complete challenge if they stay near island with required blocks.
-
-            Island island = this.addon.getIslands().getIsland(this.world, this.user);
-
-            if (island == null) {
-                // Just in case. Should never hit because there is a check if the player is on this island further up
-                return emptyResult;
-            }
-
-            if (boundingBox.getMinX() < island.getMinX())
-            {
-                boundingBox.expand(BlockFace.EAST, Math.abs(island.getMinX() - boundingBox.getMinX()));
-            }
-
-            if (boundingBox.getMinZ() < island.getMinZ())
-            {
-                boundingBox.expand(BlockFace.NORTH, Math.abs(island.getMinZ() - boundingBox.getMinZ()));
-            }
-
-            int range = island.getRange();
-
-            if (boundingBox.getMaxX() > island.getMaxX())
-            {
-                boundingBox.expand(BlockFace.WEST, Math.abs(boundingBox.getMaxX() - island.getMaxX()));
-            }
-
-            if (boundingBox.getMaxZ() > island.getMaxZ())
-            {
-                boundingBox.expand(BlockFace.SOUTH, Math.abs(boundingBox.getMaxZ() - island.getMaxZ()));
-            }
-
-            // Protection code. Do not allow to select too large region for completing challenge.
-            if (boundingBox.getWidthX() > distance * 2 + 3 ||
-                    boundingBox.getWidthZ() > distance * 2 + 3 || boundingBox.getHeight() > distance * 2 + 3)
-            {
-                this.addon.logError("BoundingBox is larger than SearchRadius. " +
-                        " | BoundingBox: " + boundingBox +
-                        " | Search Distance: " + requirements.getSearchRadius() +
-                        " | Location: " + this.user.getLocation() +
-                        " | Center: " + island.getCenter() +
-                        " | Range: " + range);
-
-                return emptyResult;
-            }
+            return emptyResult;
         }
 
         ChallengeResult result = this.searchForEntities(requirements.getRequiredEntities(), factor, boundingBox);
@@ -1395,6 +1426,160 @@ public class TryToComplete
         return result;
     }
 
+
+    /**
+     * Checks if the user stands in one of the required biomes. Sends the error message if not.
+     * @return true if the biome is fine or none is required.
+     */
+    private boolean isInRequiredBiome()
+    {
+        Set<String> requiredBiomes = this.getIslandRequirements().getRequiredBiomes();
+
+        if (requiredBiomes.isEmpty())
+        {
+            return true;
+        }
+
+        String currentBiome = this.user.getLocation().getBlock().getBiome().getKey().toString();
+
+        return this.passes(requiredBiomes.contains(currentBiome) ? null : Constants.ERRORS + "wrong-biome",
+                "[biome]", Utils.prettifyBiome(currentBiome));
+    }
+
+
+    /**
+     * Adjusts the search area to the island. Players should not be able to complete challenge if
+     * they stay near island with required blocks.
+     * @param boundingBox Search area that is changed.
+     * @param distance Search distance.
+     * @return false if the area cannot be used.
+     */
+    private boolean fitToIsland(BoundingBox boundingBox, int distance)
+    {
+        Island island = this.addon.getIslands().getIsland(this.world, this.user);
+
+        if (island == null) {
+            // Just in case. Should never hit because there is a check if the player is on this island further up
+            return false;
+        }
+
+        if (boundingBox.getMinX() < island.getMinX())
+        {
+            boundingBox.expand(BlockFace.EAST, Math.abs(island.getMinX() - boundingBox.getMinX()));
+        }
+
+        if (boundingBox.getMinZ() < island.getMinZ())
+        {
+            boundingBox.expand(BlockFace.NORTH, Math.abs(island.getMinZ() - boundingBox.getMinZ()));
+        }
+
+        int range = island.getRange();
+
+        if (boundingBox.getMaxX() > island.getMaxX())
+        {
+            boundingBox.expand(BlockFace.WEST, Math.abs(boundingBox.getMaxX() - island.getMaxX()));
+        }
+
+        if (boundingBox.getMaxZ() > island.getMaxZ())
+        {
+            boundingBox.expand(BlockFace.SOUTH, Math.abs(boundingBox.getMaxZ() - island.getMaxZ()));
+        }
+
+        // Protection code. Do not allow to select too large region for completing challenge.
+        if (boundingBox.getWidthX() > distance * 2 + 3 ||
+                boundingBox.getWidthZ() > distance * 2 + 3 || boundingBox.getHeight() > distance * 2 + 3)
+        {
+            this.addon.logError("BoundingBox is larger than SearchRadius. " +
+                    " | BoundingBox: " + boundingBox +
+                    " | Search Distance: " + this.getIslandRequirements().getSearchRadius() +
+                    " | Location: " + this.user.getLocation() +
+                    " | Center: " + island.getCenter() +
+                    " | Range: " + range);
+
+            return false;
+        }
+
+        return true;
+    }
+
+
+    /**
+     * Visits every block position in the area until the visitor is done.
+     * @param boundingBox Area that must be visited.
+     * @param visitor Visitor that returns true when it does not need more positions.
+     * @return true if the visitor was done before the end.
+     */
+    private static boolean visitPositions(BoundingBox boundingBox, PositionVisitor visitor)
+    {
+        for (int x = (int) boundingBox.getMinX(); x <= boundingBox.getMaxX(); x++) {
+            for (int y = (int) boundingBox.getMinY(); y <= boundingBox.getMaxY(); y++) {
+                for (int z = (int) boundingBox.getMinZ(); z <= boundingBox.getMaxZ(); z++) {
+                    if (visitor.visit(x, y, z)) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Counts a found element.
+     * @param key Element type.
+     * @param found Counts of the found elements.
+     * @param missing Counts of the elements that are still missing. Completed ones are removed.
+     */
+    private static <K> void countFound(K key, Map<K, Integer> found, Map<K, Integer> missing)
+    {
+        found.putIfAbsent(key, 1);
+        found.computeIfPresent(key, (k, amount) -> amount + 1);
+
+        // Remove one
+        missing.computeIfPresent(key, (k, amount) -> amount - 1);
+        // Remove any that have an amount of 0
+        missing.entrySet().removeIf(entry -> entry.getValue() <= 0);
+    }
+
+
+    /**
+     * Calculates how many times the found elements are enough.
+     * @param factor Wanted completion count.
+     * @param found Counts of the found elements.
+     * @param required Counts for one completion.
+     * @return minimal completion count.
+     */
+    private static <K> int getCompletionCount(int factor, Map<K, Integer> found, Map<K, Integer> required)
+    {
+        int count = factor;
+
+        if (factor > 1)
+        {
+            for (Map.Entry<K, Integer> entry : found.entrySet())
+            {
+                count = Math.min(count, entry.getValue() / required.get(entry.getKey()));
+            }
+        }
+
+        return count;
+    }
+
+
+    /**
+     * Tells the user what is still missing around them.
+     * @param missing Counts of the missing elements.
+     * @param prettifier Function that returns the name of the element.
+     */
+    private <K> void sendNotCloseEnough(Map<K, Integer> missing, Function<K, String> prettifier)
+    {
+        Utils.sendMessage(this.user, this.world, Constants.ERRORS + "not-close-enough", Constants.PARAMETER_NUMBER,
+                String.valueOf(this.getIslandRequirements().getSearchRadius()));
+
+        missing.forEach((k, v) -> Utils.sendMessage(this.user, this.world, Constants.YOU_STILL_NEED,
+                Constants.PARAMETER_AMOUNT, String.valueOf(v), Constants.PARAMETER_ITEM, prettifier.apply(k)));
+    }
+
     /**
      * Generic method to search for required tags in given challenge boundingBox.
      * @param <T> The type parameter for the Tag (must extend Keyed)
@@ -1413,69 +1598,39 @@ public class TryToComplete
         }
 
         Map<Tag<T>, Integer> tags = new HashMap<>(requiredMap);
-        Map<Tag<T>, Integer> tagsFound = new HashMap<>(requiredMap.size());
+        Map<Tag<T>, Integer> tagsFound = HashMap.newHashMap(requiredMap.size());
 
-        Queue<Block> blockQueue = new PriorityQueue<>((o1, o2) -> {
-            if (this.user.getLocation() != null) {
-                return Double.compare(o1.getLocation().distance(this.user.getLocation()),
-                        o2.getLocation().distance(this.user.getLocation()));
-            } else {
-                return 0;
-            }
+        // Ordered by distance till player.
+        Queue<Block> blockQueue = new PriorityQueue<>(Comparator.comparingDouble(block ->
+                this.user.getLocation() == null ? 0 : block.getLocation().distance(this.user.getLocation())));
+
+        visitPositions(boundingBox, (x, y, z) -> {
+            T element = elementGetter.getElement(this.user.getWorld(), x, y, z);
+
+            // Stop as soon as everything is found as no point to search more.
+            return element != null && requiredMap.keySet().stream().
+                    filter(tag -> typeChecker.test(tag, element)).
+                    anyMatch(tag -> {
+                        blockQueue.add(this.user.getWorld().getBlockAt(x, y, z));
+                        countFound(tag, tagsFound, tags);
+                        return tags.isEmpty() && factor == 1;
+                    });
         });
 
-        for (int x = (int) boundingBox.getMinX(); x <= boundingBox.getMaxX(); x++) {
-            for (int y = (int) boundingBox.getMinY(); y <= boundingBox.getMaxY(); y++) {
-                for (int z = (int) boundingBox.getMinZ(); z <= boundingBox.getMaxZ(); z++) {
-                    T element = elementGetter.getElement(this.user.getWorld(), x, y, z);
-                    if (element == null)
-                        continue;
-
-                    for (Entry<Tag<T>, Integer> en : requiredMap.entrySet()) {
-                        if (typeChecker.test(en.getKey(), element)) {
-                            Block block = this.user.getWorld().getBlockAt(x, y, z);
-                            blockQueue.add(block);
-                            tagsFound.putIfAbsent(en.getKey(), 1);
-                            tagsFound.computeIfPresent(en.getKey(), (k, v) -> v + 1);
-                            // Remove one
-                            tags.computeIfPresent(en.getKey(), (k, v) -> v - 1);
-                            // Remove any that have an amount of 0
-                            tags.entrySet().removeIf(e -> e.getValue() <= 0);
-
-                            if (tags.isEmpty() && factor == 1) {
-                                return new ChallengeResult().setMeetsRequirements().setCompleteFactor(factor)
-                                        .setBlockQueue(blockQueue);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         if (tags.isEmpty()) {
-            if (factor > 1) {
-                // Calculate minimal completion count
-                for (Map.Entry<Tag<T>, Integer> entry : tagsFound.entrySet()) {
-                    factor = Math.min(factor, entry.getValue() / requiredMap.get(entry.getKey()));
-                }
-            }
-
-            tagsFound.clear();
-            return new ChallengeResult().setMeetsRequirements().setCompleteFactor(factor).setBlockQueue(blockQueue);
+            return new ChallengeResult().setMeetsRequirements()
+                    .setCompleteFactor(getCompletionCount(factor, tagsFound, requiredMap)).setBlockQueue(blockQueue);
         }
 
-        Utils.sendMessage(this.user, this.world, Constants.ERRORS + "not-close-enough", Constants.PARAMETER_NUMBER,
-                String.valueOf(this.getIslandRequirements().getSearchRadius()));
-
-        tags.forEach((k, v) -> Utils.sendMessage(this.user, this.world, Constants.YOU_STILL_NEED, Constants.PARAMETER_AMOUNT,
-                String.valueOf(v), Constants.PARAMETER_ITEM, Utils.prettifyObject(k, this.user)));
-
-        // kick garbage collector
-        tags.clear();
-        tagsFound.clear();
-        blockQueue.clear();
+        this.sendNotCloseEnough(tags, tag -> Utils.prettifyObject(tag, this.user));
 
         return emptyResult;
+    }
+
+    // Interface to visit block positions. Returns true when no more positions are needed.
+    @FunctionalInterface
+    private interface PositionVisitor {
+        boolean visit(int x, int y, int z);
     }
 
     // Interface to get elements at a specific location
@@ -1508,58 +1663,27 @@ public class TryToComplete
             }
         });
 
-        for (int x = (int) boundingBox.getMinX(); x <= boundingBox.getMaxX(); x++) {
-            for (int y = (int) boundingBox.getMinY(); y <= boundingBox.getMaxY(); y++) {
-                for (int z = (int) boundingBox.getMinZ(); z <= boundingBox.getMaxZ(); z++) {
-                    Block block = this.user.getWorld().getBlockAt(x, y, z);
+        visitPositions(boundingBox, (x, y, z) -> {
+            Block block = this.user.getWorld().getBlockAt(x, y, z);
 
-                    if (requiredMap.containsKey(block.getType())) {
-                        blockFromWorld.add(block);
-
-                        blocksFound.putIfAbsent(block.getType(), 1);
-                        blocksFound.computeIfPresent(block.getType(), (reqEntity, amount) -> amount + 1);
-
-                        // Remove one
-                        blocks.computeIfPresent(block.getType(), (b, amount) -> amount - 1);
-                        // Remove any that have an amount of 0
-                        blocks.entrySet().removeIf(en -> en.getValue() <= 0);
-
-                        if (blocks.isEmpty() && factor == 1) {
-                            // Return as soon as it s empty as no point to search more.
-                            return new ChallengeResult().setMeetsRequirements().setCompleteFactor(factor)
-                                    .setBlockQueue(blockFromWorld);
-                        }
-                    }
-                }
+            if (!requiredMap.containsKey(block.getType())) {
+                return false;
             }
-        }
+
+            blockFromWorld.add(block);
+            countFound(block.getType(), blocksFound, blocks);
+
+            // Stop as soon as it s empty as no point to search more.
+            return blocks.isEmpty() && factor == 1;
+        });
 
         if (blocks.isEmpty()) {
-            if (factor > 1) {
-                // Calculate minimal completion count.
-
-                for (Map.Entry<Material, Integer> entry : blocksFound.entrySet()) {
-                    factor = Math.min(factor, entry.getValue() / requiredMap.get(entry.getKey()));
-                }
-            }
-
-            // kick garbage collector
-            blocksFound.clear();
-
-            return new ChallengeResult().setMeetsRequirements().setCompleteFactor(factor).setBlockQueue(blockFromWorld);
+            return new ChallengeResult().setMeetsRequirements()
+                    .setCompleteFactor(getCompletionCount(factor, blocksFound, requiredMap))
+                    .setBlockQueue(blockFromWorld);
         }
 
-        Utils.sendMessage(this.user, this.world, Constants.ERRORS + "not-close-enough", Constants.PARAMETER_NUMBER,
-                String.valueOf(this.getIslandRequirements().getSearchRadius()));
-
-        blocks.forEach((k, v) -> Utils.sendMessage(this.user, this.world, Constants.YOU_STILL_NEED,
-                Constants.PARAMETER_AMOUNT, String.valueOf(v), Constants.PARAMETER_ITEM, Utils.prettifyObject(k, this.user)));
-
-
-        // kick garbage collector
-        blocks.clear();
-        blocksFound.clear();
-        blockFromWorld.clear();
+        this.sendNotCloseEnough(blocks, material -> Utils.prettifyObject(material, this.user));
 
         return emptyResult;
     }
@@ -1702,64 +1826,123 @@ public class TryToComplete
 
         OtherRequirements requirements = this.getOtherRequirements();
 
-        if (!this.addon.isLevelProvided() && requirements.getRequiredIslandLevel() != 0) {
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "missing-addon");
-        } else if (!this.addon.isEconomyProvided() && requirements.getRequiredMoney() != 0) {
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "missing-addon");
-        } else if (this.addon.isEconomyProvided() && requirements.getRequiredMoney() < 0) {
-            Utils.sendMessage(this.user, this.world, Constants.INCORRECT);
-        } else if (this.addon.isEconomyProvided()
+        if (!this.hasRequiredMoney(requirements) || !this.hasRequiredExperience(requirements)
+                || !this.hasRequiredIslandLevel(requirements) || !this.meetsPapiFormula(requirements)
+                || !this.hasRequiredAdvancements(requirements)) {
+            // Error message is already sent.
+            return emptyResult;
+        }
+
+        // calculate factor
+
+        if (this.addon.isEconomyProvided() && requirements.isTakeMoney()) {
+            factor = Math.min(factor, (int) (this.addon.getEconomyProvider().getBalance(this.user)
+                    / requirements.getRequiredMoney()));
+        }
+
+        if (requirements.getRequiredExperience() > 0 && requirements.isTakeExperience()) {
+            factor = Math.min(factor,
+                    this.user.getPlayer().getTotalExperience() / requirements.getRequiredExperience());
+        }
+
+        return new ChallengeResult().setMeetsRequirements().setCompleteFactor(factor);
+    }
+
+
+    /**
+     * Checks that the necessary addons are present and the user has enough money.
+     */
+    private boolean hasRequiredMoney(OtherRequirements requirements)
+    {
+        if (!this.addon.isLevelProvided() && requirements.getRequiredIslandLevel() != 0
+                || !this.addon.isEconomyProvided() && requirements.getRequiredMoney() != 0) {
+            return this.passes(Constants.ERRORS + "missing-addon");
+        }
+
+        if (this.addon.isEconomyProvided() && requirements.getRequiredMoney() < 0) {
+            return this.passes(Constants.INCORRECT);
+        }
+
+        if (this.addon.isEconomyProvided()
                 && !this.addon.getEconomyProvider().has(this.user, requirements.getRequiredMoney())) {
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "not-enough-money", Constants.PARAMETER_VALUE,
+            return this.passes(Constants.ERRORS + "not-enough-money", Constants.PARAMETER_VALUE,
                     Double.toString(requirements.getRequiredMoney()));
-        } else if (requirements.getRequiredExperience() < 0) {
-            Utils.sendMessage(this.user, this.world, Constants.INCORRECT);
-        } else if (this.user.getPlayer().getTotalExperience() < requirements.getRequiredExperience()
+        }
+
+        return true;
+    }
+
+
+    /**
+     * Checks that the user has enough experience.
+     */
+    private boolean hasRequiredExperience(OtherRequirements requirements)
+    {
+        if (requirements.getRequiredExperience() < 0) {
+            return this.passes(Constants.INCORRECT);
+        }
+
+        if (this.user.getPlayer().getTotalExperience() < requirements.getRequiredExperience()
                 && this.user.getPlayer().getGameMode() != GameMode.CREATIVE) {
             // Players in creative gamemode has infinite amount of EXP.
-            Utils.sendMessage(this.user, this.world, Constants.ERRORS + "not-enough-experience",
+            return this.passes(Constants.ERRORS + "not-enough-experience",
                     Constants.PARAMETER_VALUE, Integer.toString(requirements.getRequiredExperience()));
-        } else if (this.addon.isLevelProvided() && this.addon.getLevelAddon().getIslandLevel(this.world,
+        }
+
+        return true;
+    }
+
+
+    /**
+     * Checks that the island level is high enough.
+     */
+    private boolean hasRequiredIslandLevel(OtherRequirements requirements)
+    {
+        if (this.addon.isLevelProvided() && this.addon.getLevelAddon().getIslandLevel(this.world,
                 this.user.getUniqueId()) < requirements.getRequiredIslandLevel()) {
-            Utils.sendMessage(this.user,
-                    this.world, Constants.ERRORS + "island-level", TextVariables.NUMBER,
+            return this.passes(Constants.ERRORS + "island-level", TextVariables.NUMBER,
                     String.valueOf(requirements.getRequiredIslandLevel()));
-        } else if (this.addon.getPlugin().getHooks().getHook("PlaceholderAPI").isPresent()
+        }
+
+        return true;
+    }
+
+
+    /**
+     * Checks that the PlaceholderAPI formula is true, if there is one.
+     */
+    private boolean meetsPapiFormula(OtherRequirements requirements)
+    {
+        if (this.addon.getPlugin().getHooks().getHook("PlaceholderAPI").isPresent()
                 && !requirements.getPapiString().isEmpty()
                 && !CheckPapi.evaluate(user.getPlayer(), requirements.getPapiString())) {
-            Utils.sendMessage(this.user, this.world, Constants.INCORRECT);
-            if (!requirements.getPapiString().isEmpty()) {
-                addon.log("FYI:.Challenge failed for " + user.getName() + ". PAPI formula: "
-                        + requirements.getPapiString() + " = "
-                        + CheckPapi.evaluate(user.getPlayer(), requirements.getPapiString()));
-            }
-        } else if (!requirements.getAdvancements().stream().map(user.getPlayer()::getAdvancementProgress)
+            addon.log("FYI:.Challenge failed for " + user.getName() + ". PAPI formula: "
+                    + requirements.getPapiString() + " = "
+                    + CheckPapi.evaluate(user.getPlayer(), requirements.getPapiString()));
+            return this.passes(Constants.INCORRECT);
+        }
+
+        return true;
+    }
+
+
+    /**
+     * Checks that the user has done all the advancements.
+     */
+    private boolean hasRequiredAdvancements(OtherRequirements requirements)
+    {
+        if (requirements.getAdvancements().stream().map(user.getPlayer()::getAdvancementProgress)
                 .allMatch(AdvancementProgress::isDone)) {
-            Utils.sendMessage(this.user, this.world, Constants.INCORRECT);
-            user.sendMessage("challenges.gui.buttons.required_advancements.title");
-            requirements.getAdvancements().stream().filter(ad -> !user.getPlayer().getAdvancementProgress(ad).isDone())
-                    .forEach(ad -> Utils.sendMessage(this.user, this.world,
-                            "challenges.gui.buttons.advancement_element.name", "[name]",
-                            PlainTextComponentSerializer.plainText().serialize(ad.getDisplay().title())));
-        }
-        else
-        {
-            // calculate factor
-
-            if (this.addon.isEconomyProvided() && requirements.isTakeMoney()) {
-                factor = Math.min(factor, (int) (this.addon.getEconomyProvider().getBalance(this.user)
-                        / requirements.getRequiredMoney()));
-            }
-
-            if (requirements.getRequiredExperience() > 0 && requirements.isTakeExperience()) {
-                factor = Math.min(factor,
-                        this.user.getPlayer().getTotalExperience() / requirements.getRequiredExperience());
-            }
-
-            return new ChallengeResult().setMeetsRequirements().setCompleteFactor(factor);
+            return true;
         }
 
-        return emptyResult;
+        Utils.sendMessage(this.user, this.world, Constants.INCORRECT);
+        user.sendMessage("challenges.gui.buttons.required_advancements.title");
+        requirements.getAdvancements().stream().filter(ad -> !user.getPlayer().getAdvancementProgress(ad).isDone())
+                .forEach(ad -> Utils.sendMessage(this.user, this.world,
+                        "challenges.gui.buttons.advancement_element.name", "[name]",
+                        PlainTextComponentSerializer.plainText().serialize(ad.getDisplay().title())));
+        return false;
     }
 
     // ---------------------------------------------------------------------
@@ -1778,8 +1961,6 @@ public class TryToComplete
 
         StatisticRequirements requirements = this.challenge.getRequirements();
 
-        int currentValue;
-
         if (requirements.getRequiredStatistics().isEmpty()) {
             // Sanity check.
             return emptyResult;
@@ -1791,40 +1972,10 @@ public class TryToComplete
         // Check all requirements
         for (StatisticRec s : requirements.getRequiredStatistics()) {
 
-            if (teamAggregate)
-            {
-                currentValue = this.teamStatisticDelta(s);
-            }
-            else
-            {
-                switch (Objects.requireNonNull(s.statistic()).getType())
-                {
-                case UNTYPED -> currentValue = this.manager.getStatisticData(this.user, this.world, s.statistic());
-                case ITEM, BLOCK ->
-                    currentValue = this.manager.getStatisticData(this.user, this.world, s.statistic(), s.material());
-                case ENTITY ->
-                    currentValue = this.manager.getStatisticData(this.user, this.world, s.statistic(), s.entity());
-                default -> currentValue = 0;
-                }
-            }
+            int currentValue = teamAggregate ? this.teamStatisticDelta(s) : this.currentStatistic(s);
 
             if (currentValue < s.amount()) {
-                switch (Objects.requireNonNull(s.statistic()).getType()) {
-                case ITEM, BLOCK -> Utils.sendMessage(this.user, this.world, Constants.ERRORS + "requirement-not-met-material",
-                        TextVariables.NUMBER, String.valueOf(s.amount()), Constants.PARAMETER_STATISTIC,
-                        Utils.prettifyObject(s.statistic(), this.user), "[material]",
-                        Utils.prettifyObject(s.material(), this.user), Constants.PARAMETER_VALUE,
-                        String.valueOf(currentValue));
-                case ENTITY -> Utils.sendMessage(this.user, this.world, Constants.ERRORS + "requirement-not-met-entity",
-                        TextVariables.NUMBER, String.valueOf(s.amount()), Constants.PARAMETER_STATISTIC,
-                        Utils.prettifyObject(s.statistic(), this.user), "[entity]",
-                        Utils.prettifyObject(s.entity(), this.user), Constants.PARAMETER_VALUE,
-                        String.valueOf(currentValue));
-                default -> Utils.sendMessage(this.user, this.world, Constants.ERRORS + "requirement-not-met",
-                        TextVariables.NUMBER, String.valueOf(s.amount()), Constants.PARAMETER_STATISTIC,
-                        Utils.prettifyObject(s.statistic(), this.user), Constants.PARAMETER_VALUE,
-                        String.valueOf(currentValue));
-                }
+                this.sendStatisticNotMet(s, currentValue);
             } else {
                 factor = s.amount() == 0 ? factor : Math.min(factor, currentValue / s.amount());
                 // Store result
@@ -1837,6 +1988,48 @@ public class TryToComplete
             return cr.getFirst();
         }
         return emptyResult;
+    }
+
+
+    /**
+     * Returns the value that the user has gained in the statistic.
+     * @param s Statistic requirement.
+     * @return statistic value.
+     */
+    private int currentStatistic(StatisticRec s)
+    {
+        return switch (Objects.requireNonNull(s.statistic()).getType())
+        {
+        case UNTYPED -> this.manager.getStatisticData(this.user, this.world, s.statistic());
+        case ITEM, BLOCK -> this.manager.getStatisticData(this.user, this.world, s.statistic(), s.material());
+        case ENTITY -> this.manager.getStatisticData(this.user, this.world, s.statistic(), s.entity());
+        };
+    }
+
+
+    /**
+     * Tells the user that the statistic requirement is not met.
+     * @param s Statistic requirement.
+     * @param currentValue Current value of the statistic.
+     */
+    private void sendStatisticNotMet(StatisticRec s, int currentValue)
+    {
+        switch (Objects.requireNonNull(s.statistic()).getType()) {
+        case ITEM, BLOCK -> Utils.sendMessage(this.user, this.world, Constants.ERRORS + "requirement-not-met-material",
+                TextVariables.NUMBER, String.valueOf(s.amount()), Constants.PARAMETER_STATISTIC,
+                Utils.prettifyObject(s.statistic(), this.user), "[material]",
+                Utils.prettifyObject(s.material(), this.user), Constants.PARAMETER_VALUE,
+                String.valueOf(currentValue));
+        case ENTITY -> Utils.sendMessage(this.user, this.world, Constants.ERRORS + "requirement-not-met-entity",
+                TextVariables.NUMBER, String.valueOf(s.amount()), Constants.PARAMETER_STATISTIC,
+                Utils.prettifyObject(s.statistic(), this.user), "[entity]",
+                Utils.prettifyObject(s.entity(), this.user), Constants.PARAMETER_VALUE,
+                String.valueOf(currentValue));
+        default -> Utils.sendMessage(this.user, this.world, Constants.ERRORS + "requirement-not-met",
+                TextVariables.NUMBER, String.valueOf(s.amount()), Constants.PARAMETER_STATISTIC,
+                Utils.prettifyObject(s.statistic(), this.user), Constants.PARAMETER_VALUE,
+                String.valueOf(currentValue));
+        }
     }
 
     // ---------------------------------------------------------------------
