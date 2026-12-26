@@ -247,7 +247,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testLoad() throws InterruptedException {
+    void testLoad() {
         verify(addon).log("Loading challenges...");
         verify(addon, never()).logError(anyString());
         this.testSaveLevel();
@@ -259,7 +259,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testReload() throws InterruptedException {
+    void testReload() {
         cm.reload();
         verify(addon).log("Reloading challenges...");
         this.testSaveLevel();
@@ -332,7 +332,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testWipeDatabase() throws InterruptedException {
+    void testWipeDatabase() {
         this.testLoad();
 
         File chDir = new File(database, "Challenge");
@@ -358,7 +358,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testWipePlayers() throws InterruptedException {
+    void testWipePlayers() {
         this.testLoad();
         cm.setChallengeComplete(user, world, challenge, 20);
         cm.save();
@@ -740,7 +740,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testGetLevelChallenges() throws InterruptedException {
+    void testGetLevelChallenges() {
         assertTrue(cm.getLevelChallenges(level).isEmpty());
         this.testSaveLevel();
         this.testSaveChallenge();
@@ -751,7 +751,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testGetChallenge() throws InterruptedException {
+    void testGetChallenge() {
         assertNull(cm.getChallenge(cName));
         this.testSaveLevel();
         this.testSaveChallenge();
@@ -774,7 +774,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testDeleteChallenge() throws InterruptedException {
+    void testDeleteChallenge() {
         this.testSaveLevel();
         this.testSaveChallenge();
         Challenge ch = cm.getChallenge(cName);
@@ -815,7 +815,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testAddChallengeToLevel() throws InterruptedException {
+    void testAddChallengeToLevel() {
         this.testLoad();
         cm.deleteChallenge(challenge);
         assertFalse(cm.containsChallenge(cName));
@@ -824,7 +824,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testRemoveChallengeFromLevel() throws InterruptedException {
+    void testRemoveChallengeFromLevel() {
         this.testAddChallengeToLevel();
         cm.removeChallengeFromLevel(challenge, level);
         assertFalse(cm.containsChallenge(cName));
@@ -839,7 +839,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testDeleteChallengeLevel() throws InterruptedException {
+    void testDeleteChallengeLevel() {
         this.testAddChallengeToLevel();
         assertTrue(cm.containsLevel(levelName));
         cm.deleteChallengeLevel(level);
@@ -847,14 +847,14 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testHasAnyChallengeDataWorld() throws InterruptedException {
+    void testHasAnyChallengeDataWorld() {
         assertFalse(cm.hasAnyChallengeData(world));
         this.testLoad();
         assertTrue(cm.hasAnyChallengeData(world));
     }
 
     @Test
-    void testHasAnyChallengeDataString() throws InterruptedException {
+    void testHasAnyChallengeDataString() {
         assertFalse(cm.hasAnyChallengeData("BSkyBlock"));
         this.testLoad();
         assertTrue(cm.hasAnyChallengeData("BSkyBlock"));

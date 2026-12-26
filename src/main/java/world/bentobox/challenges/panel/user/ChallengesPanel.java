@@ -400,26 +400,43 @@ public class ChallengesPanel extends CommonPanel
         switch (actionType.toUpperCase())
         {
             case "COMPLETE" -> this.completeChallenge(challenge, 1, updateButton);
-            case "COMPLETE_MAX" -> {
-                if (challenge.isRepeatable())
-                {
-                    this.completeChallenge(challenge, Integer.MAX_VALUE, updateButton);
-                }
-            }
-            case "MULTIPLE_PANEL" -> {
-                if (challenge.isRepeatable())
-                {
-                    MultiplePanel.open(this.addon, this.user, value ->
-                    {
-                        this.tryToComplete(challenge, value);
-                        this.updateLevelListSilent();
-                        this.build();
-                    });
-                }
-            }
+            case "COMPLETE_MAX" -> this.completeMaxTimes(challenge, updateButton);
+            case "MULTIPLE_PANEL" -> this.openMultiplePanel(challenge);
             default -> {
                 // Unknown actions are ignored.
             }
+        }
+    }
+
+
+    /**
+     * Completes the challenge as many times as possible, if it is repeatable.
+     * @param challenge Challenge that must be completed.
+     * @param updateButton Runnable that updates only the clicked button.
+     */
+    private void completeMaxTimes(Challenge challenge, Runnable updateButton)
+    {
+        if (challenge.isRepeatable())
+        {
+            this.completeChallenge(challenge, Integer.MAX_VALUE, updateButton);
+        }
+    }
+
+
+    /**
+     * Opens the panel that asks how many times to complete the challenge, if it is repeatable.
+     * @param challenge Challenge that must be completed.
+     */
+    private void openMultiplePanel(Challenge challenge)
+    {
+        if (challenge.isRepeatable())
+        {
+            MultiplePanel.open(this.addon, this.user, value ->
+            {
+                this.tryToComplete(challenge, value);
+                this.updateLevelListSilent();
+                this.build();
+            });
         }
     }
 
