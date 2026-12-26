@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -271,7 +270,8 @@ public abstract class CommonPanel {
         String coolDown = (isCompletedAll || challenge.getTimeout() <= 0) ? ""
                 : this.generateCoolDown(challenge, target);
 
-        List<String> result = this.generateLore(description, requirements, rewards, status, coolDown);
+        List<String> result = new ArrayList<>(
+                this.generateLore(description, requirements, rewards, status, coolDown));
 
         // Append the team requirement line for team challenges, unless it is fully completed
         // (non-repeatable and done, or repeatable and maxed out) - then the requirement is moot.
@@ -297,7 +297,7 @@ public abstract class CommonPanel {
      * @param rewards rewards text
      * @param status status text
      * @param coolDown cool down text
-     * @return modifiable list of lines
+     * @return list of lines
      */
     private List<String> generateLore(String description, String requirements, String rewards, String status,
             String coolDown)
@@ -317,7 +317,7 @@ public abstract class CommonPanel {
                     .map(line -> line.contains(Constants.PARAMETER_DESCRIPTION)
                             ? line.replace(Constants.PARAMETER_DESCRIPTION, description)
                             : line)
-                    .collect(Collectors.toList());
+                    .toList();
         } else {
             // If description is empty, pass it directly as a parameter to the translation
             returnString = this.user.getTranslationOrNothing(referenceKey + "lore", Constants.PARAMETER_DESCRIPTION,
@@ -326,7 +326,7 @@ public abstract class CommonPanel {
 
             // Remove empty lines and return the resulting lines as a list
             return Arrays.stream(returnString.replaceAll(Constants.BLANK_LINE_REGEX, "").split("\n"))
-                    .collect(Collectors.toList());
+                    .toList();
         }
     }
 
