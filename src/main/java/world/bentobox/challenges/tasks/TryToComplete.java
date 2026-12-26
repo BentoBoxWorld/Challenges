@@ -5,9 +5,7 @@ package world.bentobox.challenges.tasks;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -18,7 +16,6 @@ import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Random;
 import java.util.UUID;
-import java.util.function.BiPredicate;
 import java.util.function.Function;
 
 import org.bukkit.Bukkit;
@@ -1393,20 +1390,17 @@ public class TryToComplete
         }
 
         ChallengeResult result = this.searchForEntities(requirements.getRequiredEntities(), factor, boundingBox);
+        // Each search returns a new result, so remember the entities that may have to be removed.
+        final Queue<Entity> requiredEntities = result.entities;
 
         // For Material tags
         if (result.isMeetsRequirements() && !requirements.getRequiredMaterialTags().isEmpty()) {
-            result = searchForTags(requirements.getRequiredMaterialTags(), result.getFactor(), boundingBox, Tag::isTagged,
-                    (world, x, y, z) -> world.getBlockAt(x, y, z).getType());
+            result = this.searchForMaterialTags(requirements.getRequiredMaterialTags(), result.getFactor(), boundingBox);
         }
 
         // For EntityType tags
         if (result.isMeetsRequirements() && !requirements.getRequiredEntityTypeTags().isEmpty()) {
-            result = searchForTags(requirements.getRequiredEntityTypeTags(), result.getFactor(), boundingBox, Tag::isTagged,
-                    (world, x, y, z) -> {
-                        Collection<Entity> entities = world.getNearbyEntities(new Location(world, x, y, z), 1, 1, 1);
-                        return entities.isEmpty() ? null : entities.iterator().next().getType();
-                    });
+            result = this.searchForEntityTypeTags(requirements.getRequiredEntityTypeTags(), result.getFactor(), boundingBox);
         }
         if (result.isMeetsRequirements() && !requirements.getRequiredBlocks().isEmpty())
         {
@@ -1414,8 +1408,8 @@ public class TryToComplete
             result = this.searchForBlocks(requirements.getRequiredBlocks(), result.getFactor(), boundingBox);
         }
 
-
-        return result;
+        // The empty result is shared, so it must not be changed.
+        return result.isMeetsRequirements() ? result.setEntityQueue(requiredEntities) : result;
     }
 
 
@@ -1572,62 +1566,93 @@ public class TryToComplete
     }
 
     /**
-     * Generic method to search for required tags in given challenge boundingBox.
-     * @param <T> The type parameter for the Tag (must extend Keyed)
+     * Searches for blocks with the required tags in given challenge boundingBox.
      * @param requiredMap Required Tag Map
      * @param factor Requirement multiplier
      * @param boundingBox Bounding box of island challenge
-     * @param typeChecker Function to check if an element matches the tag
-     * @param elementGetter Function to get the element at a specific location
      * @return ChallengeResult
      */
-    private <T extends Keyed> ChallengeResult searchForTags(Map<Tag<T>, Integer> requiredMap, int factor,
-            BoundingBox boundingBox, BiPredicate<Tag<T>, T> typeChecker, LocationElementGetter<T> elementGetter) {
-
-        if (requiredMap.isEmpty()) {
-            return new ChallengeResult().setMeetsRequirements().setCompleteFactor(factor);
-        }
-
-        Map<Tag<T>, Integer> tags = new HashMap<>(requiredMap);
-        Map<Tag<T>, Integer> tagsFound = HashMap.newHashMap(requiredMap.size());
-
-        // Ordered by distance till player.
-        Queue<Block> blockQueue = new PriorityQueue<>(Comparator.comparingDouble(block ->
-                this.user.getLocation() == null ? 0 : block.getLocation().distance(this.user.getLocation())));
+    private ChallengeResult searchForMaterialTags(Map<Tag<Material>, Integer> requiredMap, int factor,
+            BoundingBox boundingBox)
+    {
+        Map<Tag<Material>, Integer> missing = new HashMap<>(requiredMap);
+        Map<Tag<Material>, Integer> found = HashMap.newHashMap(requiredMap.size());
 
         visitPositions(boundingBox, (x, y, z) -> {
-            T element = elementGetter.getElement(this.user.getWorld(), x, y, z);
+            countTags(this.user.getWorld().getBlockAt(x, y, z).getType(), requiredMap, found, missing);
 
             // Stop as soon as everything is found as no point to search more.
-            return element != null && requiredMap.keySet().stream().
-                    filter(tag -> typeChecker.test(tag, element)).
-                    anyMatch(tag -> {
-                        blockQueue.add(this.user.getWorld().getBlockAt(x, y, z));
-                        countFound(tag, tagsFound, tags);
-                        return tags.isEmpty() && factor == 1;
-                    });
+            return missing.isEmpty() && factor == 1;
         });
 
-        if (tags.isEmpty()) {
-            return new ChallengeResult().setMeetsRequirements()
-                    .setCompleteFactor(getCompletionCount(factor, tagsFound, requiredMap)).setBlockQueue(blockQueue);
+        return this.getTagResult(requiredMap, factor, found, missing);
+    }
+
+
+    /**
+     * Searches for entities with the required tags in given challenge boundingBox. Every entity is
+     * counted once for each tag that it has.
+     * @param requiredMap Required Tag Map
+     * @param factor Requirement multiplier
+     * @param boundingBox Bounding box of island challenge
+     * @return ChallengeResult
+     */
+    private ChallengeResult searchForEntityTypeTags(Map<Tag<EntityType>, Integer> requiredMap, int factor,
+            BoundingBox boundingBox)
+    {
+        Map<Tag<EntityType>, Integer> missing = new HashMap<>(requiredMap);
+        Map<Tag<EntityType>, Integer> found = HashMap.newHashMap(requiredMap.size());
+
+        this.user.getWorld().getNearbyEntities(boundingBox).
+                forEach(entity -> countTags(entity.getType(), requiredMap, found, missing));
+
+        return this.getTagResult(requiredMap, factor, found, missing);
+    }
+
+
+    /**
+     * Counts a found element for each required tag that it has.
+     * @param element Found element.
+     * @param requiredMap Required Tag Map
+     * @param found Counts of the found tags.
+     * @param missing Counts of the tags that are still missing.
+     */
+    private static <T extends Keyed> void countTags(T element, Map<Tag<T>, Integer> requiredMap,
+            Map<Tag<T>, Integer> found, Map<Tag<T>, Integer> missing)
+    {
+        requiredMap.keySet().stream().
+                filter(tag -> tag.isTagged(element)).
+                forEach(tag -> countFound(tag, found, missing));
+    }
+
+
+    /**
+     * Creates the result of a tag search. Tells the user what is missing, if anything is.
+     * @param requiredMap Required Tag Map
+     * @param factor Requirement multiplier
+     * @param found Counts of the found tags.
+     * @param missing Counts of the tags that are still missing.
+     * @return ChallengeResult
+     */
+    private <T extends Keyed> ChallengeResult getTagResult(Map<Tag<T>, Integer> requiredMap, int factor,
+            Map<Tag<T>, Integer> found, Map<Tag<T>, Integer> missing)
+    {
+        if (missing.isEmpty())
+        {
+            return new ChallengeResult().setMeetsRequirements().
+                    setCompleteFactor(getCompletionCount(factor, found, requiredMap));
         }
 
-        this.sendNotCloseEnough(tags, tag -> Utils.prettifyObject(tag, this.user));
+        this.sendNotCloseEnough(missing, tag -> Utils.prettifyObject(tag, this.user));
 
         return emptyResult;
     }
+
 
     // Interface to visit block positions. Returns true when no more positions are needed.
     @FunctionalInterface
     private interface PositionVisitor {
         boolean visit(int x, int y, int z);
-    }
-
-    // Interface to get elements at a specific location
-    @FunctionalInterface
-    private interface LocationElementGetter<T extends Keyed> {
-        T getElement(World world, int x, int y, int z);
     }
 
     /**
