@@ -452,7 +452,7 @@ public class EditChallengePanel extends CommonPanel {
             this.build();
             return true;
         });
-        builder.glow(this.challenge.isDeployed());
+        builder.glow(this.challenge.isHideRewardItems());
 
         description.add("");
         description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));

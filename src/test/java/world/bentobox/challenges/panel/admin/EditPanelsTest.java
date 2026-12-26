@@ -276,4 +276,31 @@ class EditPanelsTest {
 
         assertEquals(List.of(), asked.getArgument(4));
     }
+
+    /**
+     * The button glows for its own setting, whether or not the challenge is deployed.
+     */
+    @Test
+    void testHideRewardItemsGlow() throws Exception {
+        CommonPanel panel = panel(EditChallengePanel.class);
+        for (boolean deployed : new boolean[] {true, false}) {
+            for (boolean hide : new boolean[] {true, false}) {
+                challenge.setDeployed(deployed);
+                challenge.setHideRewardItems(hide);
+                assertEquals(hide, hideRewardItemsButton(panel).isGlow());
+            }
+        }
+    }
+
+    private PanelItem hideRewardItemsButton(CommonPanel panel) throws Exception {
+        for (var method : EditChallengePanel.class.getDeclaredMethods()) {
+            if (method.getName().equals("createButton") && method.getParameterCount() == 1) {
+                method.setAccessible(true);
+                Object constant = Stream.of(method.getParameterTypes()[0].getEnumConstants())
+                    .filter(e -> ((Enum<?>) e).name().equals("HIDE_REWARD_ITEMS")).findFirst().orElseThrow();
+                return (PanelItem) method.invoke(panel, constant);
+            }
+        }
+        throw new IllegalArgumentException("No method createButton");
+    }
 }

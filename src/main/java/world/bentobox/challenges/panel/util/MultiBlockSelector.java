@@ -35,19 +35,22 @@ public class MultiBlockSelector extends UnifiedMultiSelector<Material> {
      */
     private MultiBlockSelector(User user, Mode mode, Set<Material> excluded,
             BiConsumer<Boolean, Collection<Material>> consumer) {
+        // Must be set before the super constructor, as that calls getElements()
+        this.excluded = withDefaultExclusions(excluded);
         super(user, mode, consumer);
+    }
 
-        if (excluded == null) {
-            excluded = new HashSet<>();
-        }
-        this.excluded = excluded;
-        // Add default exclusions
-        this.excluded.add(Material.AIR);
-        this.excluded.add(Material.CAVE_AIR);
-        this.excluded.add(Material.VOID_AIR);
-        this.excluded.add(Material.PISTON_HEAD);
-        this.excluded.add(Material.MOVING_PISTON);
-        this.excluded.add(Material.BARRIER);
+    /**
+     * Adds the materials that can never be chosen to a copy of the given set.
+     *
+     * @param excluded a set of Materials to exclude, or null
+     * @return a new set with all exclusions
+     */
+    private static Set<Material> withDefaultExclusions(Set<Material> excluded) {
+        Set<Material> all = excluded == null ? new HashSet<>() : new HashSet<>(excluded);
+        all.addAll(List.of(Material.AIR, Material.CAVE_AIR, Material.VOID_AIR, Material.PISTON_HEAD,
+                Material.MOVING_PISTON, Material.BARRIER));
+        return all;
     }
 
     /**
