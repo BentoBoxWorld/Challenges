@@ -922,7 +922,7 @@ public class TryToComplete
     {
         return this.challenge.getRequirements().getRequiredPermissions().isEmpty() ||
                 this.challenge.getRequirements().getRequiredPermissions().stream()
-                .allMatch(s -> this.user.hasPermission(s));
+                .allMatch(this.user::hasPermission);
     }
 
 
