@@ -3,6 +3,7 @@ package world.bentobox.challenges.tasks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -12,9 +13,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -30,6 +33,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Statistic;
+import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.World.Environment;
 import org.bukkit.NamespacedKey;
@@ -55,6 +59,7 @@ import org.mockito.Mockito;
 
 import net.md_5.bungee.api.chat.TextComponent;
 import world.bentobox.bentobox.hooks.VaultHook;
+import world.bentobox.bentobox.managers.HooksManager;
 import world.bentobox.challenges.AbstractChallengesTest;
 import world.bentobox.challenges.ChallengesAddon;
 import world.bentobox.challenges.database.object.Challenge;
@@ -76,8 +81,6 @@ import world.bentobox.level.Level;
 class TryToCompleteTest extends AbstractChallengesTest {
 
     // Constants
-    private static final String[] NAMES = { "adam", "ben", "cara", "dave", "ed", "frank", "freddy", "george", "harry",
-            "ian", "joe" };
 
     private TryToComplete ttc;
     private Challenge challenge;
@@ -116,16 +119,6 @@ class TryToCompleteTest extends AbstractChallengesTest {
 
         // Override inventory contents to use the local empty array
         when(inv.getContents()).thenReturn(contents);
-
-        // Bukkit - online players
-        Set<Player> onlinePlayers = new HashSet<>();
-        for (String name : NAMES) {
-            Player p1 = mock(Player.class);
-            UUID uuid2 = UUID.randomUUID();
-            when(p1.getUniqueId()).thenReturn(uuid2);
-            when(p1.getName()).thenReturn(name);
-            onlinePlayers.add(p1);
-        }
     }
 
     @Override
@@ -196,7 +189,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
         ChallengesAddon.CHALLENGES_WORLD_PROTECTION.setSetting(world, true);
         when(im.locationIsOnIsland(any(Player.class), any(Location.class))).thenReturn(false);
         assertFalse(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
-        verify(user).getTranslation(any(World.class), eq("challenges.messages.not-on-island"));
+        verify(user).getTranslation(any(World.class), eq("challenges.errors.not-on-island"));
     }
 
     @Test
@@ -237,7 +230,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
     void testCompleteChallengesAddonUserChallengeWorldStringStringNoRank() {
         when(island.isAllowed(any(), any())).thenReturn(false);
         assertFalse(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
-        verify(user).getTranslation(any(World.class), eq("challenges.messages.no-rank"));
+        verify(user).getTranslation(any(World.class), eq("challenges.errors.no-rank"));
     }
 
     @Test
@@ -520,6 +513,12 @@ class TryToCompleteTest extends AbstractChallengesTest {
         assertTrue(ttc.removeItems(Collections.emptyList(), 1).isEmpty());
     }
 
+    private void mockNoPlaceholderApi() {
+        HooksManager hooksManager = mock(HooksManager.class);
+        when(plugin.getHooks()).thenReturn(hooksManager);
+        when(hooksManager.getHook("PlaceholderAPI")).thenReturn(Optional.empty());
+    }
+
     public void checkSpigotMessage(String expectedMessage) {
         checkSpigotMessage(expectedMessage, 1);
     }
@@ -528,8 +527,8 @@ class TryToCompleteTest extends AbstractChallengesTest {
         ArgumentCaptor<TextComponent> captor = ArgumentCaptor.forClass(TextComponent.class);
         verify(spigot, atLeast(0)).sendMessage(captor.capture());
         List<TextComponent> capturedMessages = captor.getAllValues();
-        long actualOccurrences = capturedMessages.stream().map(component -> component.toLegacyText())
-                .filter(messageText -> messageText.contains(expectedMessage))
+        long actualOccurrences = capturedMessages.stream()
+                .filter(component -> component.toLegacyText().contains(expectedMessage))
                 .count();
         assertEquals(expectedOccurrences, actualOccurrences,
                 "Expected message occurrence mismatch: " + expectedMessage);
@@ -544,8 +543,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
         OtherRequirements req = new OtherRequirements();
         setupOtherChallenge(req);
         // Stub PAPI hook absent so the check is skipped
-        when(plugin.getHooks()).thenReturn(mock(world.bentobox.bentobox.managers.HooksManager.class));
-        when(plugin.getHooks().getHook("PlaceholderAPI")).thenReturn(Optional.empty());
+        mockNoPlaceholderApi();
         assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
     }
 
@@ -589,8 +587,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
         setupOtherChallenge(req);
         when(addon.isLevelProvided()).thenReturn(false);
         mockEconomy(true, 100.0);
-        when(plugin.getHooks()).thenReturn(mock(world.bentobox.bentobox.managers.HooksManager.class));
-        when(plugin.getHooks().getHook("PlaceholderAPI")).thenReturn(Optional.empty());
+        mockNoPlaceholderApi();
         assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
     }
 
@@ -614,8 +611,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
         when(addon.isLevelProvided()).thenReturn(false);
         when(player.getTotalExperience()).thenReturn(0);
         when(player.getGameMode()).thenReturn(GameMode.CREATIVE);
-        when(plugin.getHooks()).thenReturn(mock(world.bentobox.bentobox.managers.HooksManager.class));
-        when(plugin.getHooks().getHook("PlaceholderAPI")).thenReturn(Optional.empty());
+        mockNoPlaceholderApi();
         assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
     }
 
@@ -638,8 +634,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
         req.setRequiredMoney(0);
         setupOtherChallenge(req);
         mockLevelAddon(100);
-        when(plugin.getHooks()).thenReturn(mock(world.bentobox.bentobox.managers.HooksManager.class));
-        when(plugin.getHooks().getHook("PlaceholderAPI")).thenReturn(Optional.empty());
+        mockNoPlaceholderApi();
         assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
     }
 
@@ -651,8 +646,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
         setupOtherChallenge(req);
         when(addon.isLevelProvided()).thenReturn(false);
         VaultHook vault = mockEconomy(true, 100.0);
-        when(plugin.getHooks()).thenReturn(mock(world.bentobox.bentobox.managers.HooksManager.class));
-        when(plugin.getHooks().getHook("PlaceholderAPI")).thenReturn(Optional.empty());
+        mockNoPlaceholderApi();
         assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
         verify(vault).withdraw(user, 50.0);
     }
@@ -665,8 +659,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
         setupOtherChallenge(req);
         when(addon.isLevelProvided()).thenReturn(false);
         when(player.getTotalExperience()).thenReturn(100);
-        when(plugin.getHooks()).thenReturn(mock(world.bentobox.bentobox.managers.HooksManager.class));
-        when(plugin.getHooks().getHook("PlaceholderAPI")).thenReturn(Optional.empty());
+        mockNoPlaceholderApi();
         assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
         verify(player).setTotalExperience(70);
     }
@@ -680,8 +673,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
         when(addon.isLevelProvided()).thenReturn(false);
         when(player.getTotalExperience()).thenReturn(100);
         when(player.getGameMode()).thenReturn(GameMode.CREATIVE);
-        when(plugin.getHooks()).thenReturn(mock(world.bentobox.bentobox.managers.HooksManager.class));
-        when(plugin.getHooks().getHook("PlaceholderAPI")).thenReturn(Optional.empty());
+        mockNoPlaceholderApi();
         assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
         verify(player, never()).setTotalExperience(any(int.class));
     }
@@ -839,13 +831,13 @@ class TryToCompleteTest extends AbstractChallengesTest {
         assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix, 5));
         // Factor = 5. First-time: deposit(100), repeat: deposit(25*4=100). Total: 2 deposit calls.
         ArgumentCaptor<Double> moneyCaptor = ArgumentCaptor.forClass(Double.class);
-        verify(vault, org.mockito.Mockito.times(2)).deposit(eq(user), moneyCaptor.capture());
+        verify(vault, times(2)).deposit(eq(user), moneyCaptor.capture());
         List<Double> deposits = moneyCaptor.getAllValues();
         assertEquals(100.0, deposits.get(0)); // first-time reward
         assertEquals(100.0, deposits.get(1)); // repeat: 25 * 4
         // First-time: giveExp(50), repeat: giveExp(10*4=40)
         ArgumentCaptor<Integer> xpCaptor = ArgumentCaptor.forClass(Integer.class);
-        verify(player, org.mockito.Mockito.times(2)).giveExp(xpCaptor.capture());
+        verify(player, times(2)).giveExp(xpCaptor.capture());
         List<Integer> xps = xpCaptor.getAllValues();
         assertEquals(50, xps.get(0));
         assertEquals(40, xps.get(1));
@@ -1381,26 +1373,6 @@ class TryToCompleteTest extends AbstractChallengesTest {
     }
 
     @Test
-    void testOtherChallengeMoneyWithdrawn() {
-        // Setup OTHER challenge with money requirement and takeMoney=true
-        OtherRequirements req = new OtherRequirements();
-        req.setRequiredMoney(50.0);
-        req.setTakeMoney(true);
-        setupOtherChallenge(req);
-
-        when(addon.isLevelProvided()).thenReturn(false);
-        VaultHook vault = mockEconomy(true, 100.0);
-        when(plugin.getHooks()).thenReturn(mock(world.bentobox.bentobox.managers.HooksManager.class));
-        when(plugin.getHooks().getHook("PlaceholderAPI")).thenReturn(Optional.empty());
-
-        // Complete the challenge
-        assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
-
-        // Verify money was withdrawn
-        verify(vault).withdraw(user, 50.0);
-    }
-
-    @Test
     void testOtherChallengeMoneyNotWithdrawn() {
         // Setup OTHER challenge with money but takeMoney=false
         OtherRequirements req = new OtherRequirements();
@@ -1410,8 +1382,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
 
         when(addon.isLevelProvided()).thenReturn(false);
         VaultHook vault = mockEconomy(true, 100.0);
-        when(plugin.getHooks()).thenReturn(mock(world.bentobox.bentobox.managers.HooksManager.class));
-        when(plugin.getHooks().getHook("PlaceholderAPI")).thenReturn(Optional.empty());
+        mockNoPlaceholderApi();
 
         // Complete the challenge
         assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
@@ -1430,8 +1401,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
 
         when(addon.isLevelProvided()).thenReturn(false);
         when(player.getTotalExperience()).thenReturn(100);
-        when(plugin.getHooks()).thenReturn(mock(world.bentobox.bentobox.managers.HooksManager.class));
-        when(plugin.getHooks().getHook("PlaceholderAPI")).thenReturn(Optional.empty());
+        mockNoPlaceholderApi();
 
         // Complete the challenge
         assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
@@ -1450,8 +1420,7 @@ class TryToCompleteTest extends AbstractChallengesTest {
 
         when(addon.isLevelProvided()).thenReturn(false);
         when(player.getTotalExperience()).thenReturn(100);
-        when(plugin.getHooks()).thenReturn(mock(world.bentobox.bentobox.managers.HooksManager.class));
-        when(plugin.getHooks().getHook("PlaceholderAPI")).thenReturn(Optional.empty());
+        mockNoPlaceholderApi();
 
         // Complete the challenge
         assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
@@ -1684,8 +1653,8 @@ class TryToCompleteTest extends AbstractChallengesTest {
         ItemStack plain = new ItemStack(Material.DIRT);
 
         // Items without a repair cost are returned as-is
-        assertTrue(clean == Utils.withoutRepairCost(clean));
-        assertTrue(plain == Utils.withoutRepairCost(plain));
+        assertSame(clean, Utils.withoutRepairCost(clean));
+        assertSame(plain, Utils.withoutRepairCost(plain));
         assertNull(Utils.withoutRepairCost(null));
 
         ItemStack stripped = Utils.withoutRepairCost(anvil);
@@ -1701,5 +1670,176 @@ class TryToCompleteTest extends AbstractChallengesTest {
         List<ItemStack> grouped = Utils.groupEqualItems(Arrays.asList(clean, anvil), Set.of());
         assertEquals(1, grouped.size());
         assertEquals(2, grouped.get(0).getAmount());
+    }
+
+    // -------------------------------------------------------------------------
+    // Completing island challenges several times at once
+    // -------------------------------------------------------------------------
+
+    /**
+     * Sets up an unlimited island challenge whose search area is a row of blocks.
+     * @param stones number of stone blocks at the start of the row
+     * @param length length of the row; the rest is air
+     */
+    private IslandRequirements setupStoneRow(int stones, int length) {
+        challenge.setChallengeType(ChallengeType.ISLAND_TYPE);
+        challenge.setMaxTimes(0);
+        IslandRequirements req = new IslandRequirements();
+        req.setSearchRadius(10);
+        challenge.setRequirements(req);
+
+        when(bb.getMaxX()).thenReturn(length - 1D);
+        when(world.getBlockAt(anyInt(), anyInt(), anyInt())).thenAnswer(inv -> {
+            Block block = mock(Block.class);
+            Location location = mock(Location.class);
+            when(block.getLocation()).thenReturn(location);
+            when(block.getType()).thenReturn(inv.getArgument(0, Integer.class) < stones ? Material.STONE : Material.AIR);
+            return block;
+        });
+        return req;
+    }
+
+    private List<Entity> setupGhasts(int count) {
+        List<Entity> ghasts = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            Entity ghast = mock(Entity.class);
+            when(ghast.getType()).thenReturn(EntityType.GHAST);
+            Location location = mock(Location.class);
+            when(ghast.getLocation()).thenReturn(location);
+            ghasts.add(ghast);
+        }
+        when(world.getNearbyEntities(any(BoundingBox.class))).thenReturn(ghasts);
+        return ghasts;
+    }
+
+    private int completionTimes(int wanted) {
+        ChallengeResult result = new TryToComplete(addon, user, challenge, world, topLabel, permissionPrefix).build(wanted);
+        assertTrue(result.isMeetsRequirements());
+        return result.getFactor();
+    }
+
+    @Test
+    void testIslandBlocksOneShortOfTwoCompletions() {
+        setupStoneRow(7, 10).setRequiredBlocks(Map.of(Material.STONE, 4));
+        assertEquals(1, completionTimes(5));
+    }
+
+    @Test
+    void testIslandBlocksExactlyTwoCompletions() {
+        setupStoneRow(8, 10).setRequiredBlocks(Map.of(Material.STONE, 4));
+        assertEquals(2, completionTimes(5));
+    }
+
+    @Test
+    void testIslandEntitiesOneShortOfTwoCompletions() {
+        setupStoneRow(0, 1).setRequiredEntities(Map.of(EntityType.GHAST, 4));
+        setupGhasts(7);
+        assertEquals(1, completionTimes(5));
+    }
+
+    @Test
+    void testIslandEntitiesExactlyTwoCompletions() {
+        setupStoneRow(0, 1).setRequiredEntities(Map.of(EntityType.GHAST, 4));
+        setupGhasts(8);
+        assertEquals(2, completionTimes(5));
+    }
+
+    /**
+     * A tag that matches only stone.
+     */
+    @SuppressWarnings("unchecked")
+    private Tag<Material> stoneTag() {
+        Tag<Material> tag = mock(Tag.class);
+        when(tag.isTagged(any())).thenAnswer(inv -> inv.getArgument(0) == Material.STONE);
+        return tag;
+    }
+
+    @Test
+    void testIslandTagsOneShortOfTwoCompletions() {
+        setupStoneRow(7, 10).setRequiredMaterialTags(Map.of(stoneTag(), 4));
+        assertEquals(1, completionTimes(5));
+    }
+
+    /**
+     * There are blocks for five completions, but entities for only one.
+     */
+    @Test
+    void testIslandTagsKeepTheEntityLimit() {
+        IslandRequirements req = setupStoneRow(10, 10);
+        req.setRequiredEntities(Map.of(EntityType.GHAST, 1));
+        req.setRequiredMaterialTags(Map.of(stoneTag(), 2));
+        setupGhasts(1);
+        assertEquals(1, completionTimes(5));
+    }
+
+    // -------------------------------------------------------------------------
+    // Entities together with other island requirements
+    // -------------------------------------------------------------------------
+
+    private boolean complete() {
+        return TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix);
+    }
+
+    @Test
+    void testEntitiesAreRemovedWhenBlocksAreRequiredToo() {
+        IslandRequirements req = setupStoneRow(1, 1);
+        req.setRequiredEntities(Map.of(EntityType.GHAST, 1));
+        req.setRequiredBlocks(Map.of(Material.STONE, 1));
+        req.setRemoveEntities(true);
+        List<Entity> ghasts = setupGhasts(1);
+
+        assertTrue(complete());
+        verify(ghasts.getFirst()).remove();
+    }
+
+    @Test
+    void testEntitiesAreRemovedWhenTagsAreRequiredToo() {
+        IslandRequirements req = setupStoneRow(1, 1);
+        req.setRequiredEntities(Map.of(EntityType.GHAST, 1));
+        req.setRequiredMaterialTags(Map.of(stoneTag(), 1));
+        req.setRemoveEntities(true);
+        List<Entity> ghasts = setupGhasts(1);
+
+        assertTrue(complete());
+        verify(ghasts.getFirst()).remove();
+    }
+
+    @Test
+    void testEntitiesStayWhenBlocksAreMissing() {
+        IslandRequirements req = setupStoneRow(0, 1);
+        req.setRequiredEntities(Map.of(EntityType.GHAST, 1));
+        req.setRequiredBlocks(Map.of(Material.STONE, 1));
+        req.setRemoveEntities(true);
+        List<Entity> ghasts = setupGhasts(1);
+
+        assertFalse(complete());
+        verify(ghasts.getFirst(), never()).remove();
+    }
+
+    /**
+     * Sets up a challenge that needs three entities with a tag that only ghasts have.
+     */
+    @SuppressWarnings("unchecked")
+    private void setupEntityTag(int ghasts) {
+        Tag<EntityType> tag = mock(Tag.class);
+        when(tag.isTagged(any())).thenAnswer(inv -> inv.getArgument(0) == EntityType.GHAST);
+        when(tag.getKey()).thenReturn(NamespacedKey.minecraft("ghasts"));
+        setupStoneRow(0, 3).setRequiredEntityTypeTags(Map.of(tag, 3));
+        List<Entity> entities = setupGhasts(ghasts);
+        // Each entity is close to every position of the row
+        when(world.getNearbyEntities(any(Location.class), Mockito.anyDouble(), Mockito.anyDouble(),
+            Mockito.anyDouble())).thenReturn(entities);
+    }
+
+    @Test
+    void testEntityTagsCountEachEntityOnce() {
+        setupEntityTag(1);
+        assertFalse(complete());
+    }
+
+    @Test
+    void testEntityTagsSeveralCompletions() {
+        setupEntityTag(8);
+        assertEquals(2, completionTimes(5));
     }
 }

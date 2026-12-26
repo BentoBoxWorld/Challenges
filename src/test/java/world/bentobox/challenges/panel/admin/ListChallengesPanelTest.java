@@ -12,6 +12,8 @@ import org.bukkit.World;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockito.Mock;
@@ -82,34 +84,16 @@ class ListChallengesPanelTest {
         return (PanelItem) method.invoke(panel, challenge);
     }
 
-    @Test
-    void testCreateElementButtonEditMode() throws Exception {
-        ListChallengesPanel panel = createPanel(ListChallengesPanel.Mode.EDIT);
-        Challenge challenge = PanelTestHelper.createBasicChallenge("Diamond Challenge", true);
-        PanelItem item = callCreateElementButton(panel, challenge);
-        assertNotNull(item);
-    }
-
-    @Test
-    void testCreateElementButtonDeleteMode() throws Exception {
-        ListChallengesPanel panel = createPanel(ListChallengesPanel.Mode.DELETE);
-        Challenge challenge = PanelTestHelper.createBasicChallenge("Diamond Challenge", true);
-        PanelItem item = callCreateElementButton(panel, challenge);
-        assertNotNull(item);
-    }
-
-    @Test
-    void testCreateElementButtonUndeployedChallengeGlows() throws Exception {
-        ListChallengesPanel panel = createPanel(ListChallengesPanel.Mode.EDIT);
-        Challenge challenge = PanelTestHelper.createBasicChallenge("Undeployed", false);
-        PanelItem item = callCreateElementButton(panel, challenge);
-        assertNotNull(item);
-    }
-
-    @Test
-    void testCreateElementButtonDeployedChallengeNoGlow() throws Exception {
-        ListChallengesPanel panel = createPanel(ListChallengesPanel.Mode.EDIT);
-        Challenge challenge = PanelTestHelper.createBasicChallenge("Deployed", true);
+    @ParameterizedTest
+    @CsvSource({
+        "EDIT, Diamond Challenge, true",
+        "DELETE, Diamond Challenge, true",
+        "EDIT, Undeployed, false",
+        "EDIT, Deployed, true"
+    })
+    void testCreateElementButton(ListChallengesPanel.Mode mode, String name, boolean deployed) throws Exception {
+        ListChallengesPanel panel = createPanel(mode);
+        Challenge challenge = PanelTestHelper.createBasicChallenge(name, deployed);
         PanelItem item = callCreateElementButton(panel, challenge);
         assertNotNull(item);
     }

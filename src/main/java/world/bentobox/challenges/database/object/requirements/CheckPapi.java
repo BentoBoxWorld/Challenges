@@ -11,6 +11,10 @@ import world.bentobox.bentobox.BentoBox;
 
 public class CheckPapi {
 
+    private CheckPapi() {
+        // Utility class
+    }
+
     /**
      * Evaluates the given formula by first replacing PAPI placeholders using the provided Player,
      * then parsing and evaluating one or more conditions.
@@ -70,7 +74,7 @@ public class CheckPapi {
                 return false;
             }
             return result;
-        } catch (Exception e) {
+        } catch (Exception _) {
             // Any error in parsing or evaluating the expression results in false.
             return false;
         }
@@ -168,12 +172,12 @@ public class CheckPapi {
                 leftSB.append(next());
             }
             if (!hasNext()) {
-                throw new RuntimeException("Operator expected after left operand");
+                throw new IllegalArgumentException("Operator expected after left operand");
             }
             // Next token should be an operator.
             String operator = next();
             if (!isValidOperator(operator)) {
-                throw new RuntimeException("Invalid operator: " + operator);
+                throw new IllegalArgumentException("Invalid operator: " + operator);
             }
             // Parse right operand.
             StringBuilder rightSB = new StringBuilder();
@@ -265,7 +269,7 @@ public class CheckPapi {
         private Double tryParseDouble(String s) {
             try {
                 return Double.parseDouble(s);
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException _) {
                 return null;
             }
         }

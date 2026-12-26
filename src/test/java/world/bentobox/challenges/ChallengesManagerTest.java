@@ -31,6 +31,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
@@ -245,7 +247,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testLoad() throws InterruptedException {
+    void testLoad() {
         verify(addon).log("Loading challenges...");
         verify(addon, never()).logError(anyString());
         this.testSaveLevel();
@@ -257,7 +259,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testReload() throws InterruptedException {
+    void testReload() {
         cm.reload();
         verify(addon).log("Reloading challenges...");
         this.testSaveLevel();
@@ -330,7 +332,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testWipeDatabase() throws InterruptedException {
+    void testWipeDatabase() {
         this.testLoad();
 
         File chDir = new File(database, "Challenge");
@@ -356,7 +358,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testWipePlayers() throws InterruptedException {
+    void testWipePlayers() {
         this.testLoad();
         cm.setChallengeComplete(user, world, challenge, 20);
         cm.save();
@@ -379,14 +381,23 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testSaveChallenge() throws InterruptedException {
+    void testSaveChallenge() {
         cm.saveChallenge(challenge);
-        Thread.sleep(500);
         File chDir = new File(database, "Challenge");
-        assertTrue(chDir.exists());
         File check = new File(chDir, cName + ".json");
-        assertTrue(check.exists());
+        assertTrue(waitForFile(check));
         removeLine(check);
+    }
+
+    /**
+     * Objects are saved asynchronously, so wait for the file to show up.
+     */
+    private boolean waitForFile(File file) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (file.length() == 0 && System.nanoTime() < deadline) {
+            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(10));
+        }
+        return file.length() > 0;
     }
 
     private void removeLine(File inputFile) {
@@ -411,13 +422,11 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testSaveLevel() throws InterruptedException {
+    void testSaveLevel() {
         cm.saveLevel(level);
-        Thread.sleep(500);
         File chDir = new File(database, "ChallengeLevel");
-        assertTrue(chDir.exists());
         File check = new File(chDir, GAME_MODE_NAME + "_novice.json");
-        assertTrue(check.exists());
+        assertTrue(waitForFile(check));
         removeLine(check);
     }
 
@@ -465,6 +474,21 @@ class ChallengesManagerTest {
         cm.resetChallenge(playerID, world, challenge, playerID);
         assertFalse(cm.isChallengeComplete(user, world, challenge));
         verify(pim).callEvent(any(ChallengeResetEvent.class));
+    }
+
+    /**
+     * A player whose challenge was reset does not have to wait for the cooldown.
+     */
+    @Test
+    void testResetChallengeClearsCooldown() {
+        challenge.setTimeout(86_400_000L);
+        cm.setChallengeComplete(user, world, challenge, 1);
+        assertTrue(cm.isBreachingTimeOut(user, world, challenge));
+
+        cm.resetChallenge(playerID, world, challenge, playerID);
+
+        assertFalse(cm.isBreachingTimeOut(user, world, challenge));
+        assertEquals(0L, cm.getLastCompletionDate(user, world, challenge));
     }
 
     /**
@@ -536,7 +560,8 @@ class ChallengesManagerTest {
     void testResetChallengeForEveryoneWithoutHistory() throws Exception {
         this.runTasksNow();
         settings.setStoreHistory(false);
-        when(addon.getIslands()).thenReturn(mock(IslandsManager.class));
+        IslandsManager islandsManager = mock(IslandsManager.class);
+        when(addon.getIslands()).thenReturn(islandsManager);
         ChallengesPlayerData offline = new ChallengesPlayerData(UUID.randomUUID().toString());
         offline.addChallengeDone(cName, 1);
         when(this.mockPlayersDatabase().loadObjects()).thenReturn(List.of(offline));
@@ -715,7 +740,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testGetLevelChallenges() throws InterruptedException {
+    void testGetLevelChallenges() {
         assertTrue(cm.getLevelChallenges(level).isEmpty());
         this.testSaveLevel();
         this.testSaveChallenge();
@@ -726,7 +751,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testGetChallenge() throws InterruptedException {
+    void testGetChallenge() {
         assertNull(cm.getChallenge(cName));
         this.testSaveLevel();
         this.testSaveChallenge();
@@ -749,7 +774,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testDeleteChallenge() throws InterruptedException {
+    void testDeleteChallenge() {
         this.testSaveLevel();
         this.testSaveChallenge();
         Challenge ch = cm.getChallenge(cName);
@@ -790,7 +815,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testAddChallengeToLevel() throws InterruptedException {
+    void testAddChallengeToLevel() {
         this.testLoad();
         cm.deleteChallenge(challenge);
         assertFalse(cm.containsChallenge(cName));
@@ -799,7 +824,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testRemoveChallengeFromLevel() throws InterruptedException {
+    void testRemoveChallengeFromLevel() {
         this.testAddChallengeToLevel();
         cm.removeChallengeFromLevel(challenge, level);
         assertFalse(cm.containsChallenge(cName));
@@ -814,7 +839,7 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testDeleteChallengeLevel() throws InterruptedException {
+    void testDeleteChallengeLevel() {
         this.testAddChallengeToLevel();
         assertTrue(cm.containsLevel(levelName));
         cm.deleteChallengeLevel(level);
@@ -822,14 +847,14 @@ class ChallengesManagerTest {
     }
 
     @Test
-    void testHasAnyChallengeDataWorld() throws InterruptedException {
+    void testHasAnyChallengeDataWorld() {
         assertFalse(cm.hasAnyChallengeData(world));
         this.testLoad();
         assertTrue(cm.hasAnyChallengeData(world));
     }
 
     @Test
-    void testHasAnyChallengeDataString() throws InterruptedException {
+    void testHasAnyChallengeDataString() {
         assertFalse(cm.hasAnyChallengeData("BSkyBlock"));
         this.testLoad();
         assertTrue(cm.hasAnyChallengeData("BSkyBlock"));

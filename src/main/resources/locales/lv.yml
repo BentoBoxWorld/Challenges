@@ -371,7 +371,7 @@ challenges:
         description: |-
           <gray>Ļauj uzstādīt nepieciešamo
           <gray>salas līmeni uzdevuma
-          77 izpildei.
+          <gray>izpildei.
         value: "<gray>Līmenis: <yellow>[number]"
       remove_money:
         name: "<white><bold>Noskaitīt Naudu"
@@ -554,7 +554,7 @@ challenges:
           <gray>starp sekunžu izpildīšanu
           <gray>starp atkārtojamajiem
           <gray>uzdevumiem.
-        value: "<gray>Current value: <yellow>[time]"
+        value: "<gray>Vērtība: <yellow>[time]"
       challenges:
         name: "<white><bold>Uzdevumi"
         description: |-
@@ -1353,7 +1353,9 @@ challenges:
     # Message that appears after updating search value.
     search-updated: "<green>Meklēšanas vērtība atjaunota."
 
-    enter-formula: "<green>Ievadiet formulu, kas izmanto tikai PAPI vietturus un simbolus =,<>,<+,>=, ==, !=, AND, OR.\n<green>Piemērs: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100"
+    enter-formula: |-
+      <green>Ievadiet formulu, kas izmanto tikai PAPI vietturus un simbolus =,<>,<=,>=, ==, !=, AND, OR.
+      <green>Piemērs: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
     confirm-instruction: "<gray>Ieraksti čatā '<green>confirm<gray>', lai turpinātu, vai '<red>cancel<gray>', lai atceltu."
     input-repeat-count: "<yellow>Lūdzu ieraksti čatā atkārtojumu skaitu. Ieraksti 0, lai atkārtojumi būtu neierobežoti."
   titles:
@@ -1376,6 +1378,7 @@ challenges:
     reset-all: '<dark_green>Visi spēlētāja [player] uzdevumi ir atjaunoti!'
     reset-everyone: '<dark_green>Tu atjaunoji uzdevumu [name] visiem, kas to bija izpildījuši ([number])!'
     reset-everyone-confirm: '<red>Uzdevums [name] tiks atjaunots visiem spēlētājiem, arī tiem, kas nav tiešsaistē. Šo darbību nevar atsaukt.'
+    import-count: "<dark_green>Importēti uzdevumi: [challenges], līmeņi: [levels]."
     not-completed: '<dark_green>Šis uzdevums vēl nav izpildīts!'
     migrate-start: '<dark_green>Sāk migrēt papildinājuma datus.'
     migrate-end: '<dark_green>Papildinājuma dati ir migrēti.'
@@ -1416,6 +1419,11 @@ challenges:
     no-challenges: '<red>Uzdevumi nav izveidoti šajā pasaulē!'
     no-challenges-admin: '<red>Uzdevumi nav izveidoti šajā pasaulē! Izmanto <dark_purple>/[command], <red>lai tos pievienotu!'
     missing-arguments: '<red>Pietrūkst komandas parametri.'
+    no-permission: "<red>Tev nav atļaujas izpildīt šo uzdevumu."
+    unknown-player: "<red>[name] ir nezināms spēlētājs!"
+    no-file: "<red>Fails [file] nav atrasts."
+    file-exist: "<red>Fails [file] jau eksistē un netiks pārrakstīts."
+    not-a-gamemode-world: "<red>Pasaule [world] nav spēles režīma pasaule."
     no-multiple-permission: "<red>Tev nav atļaujas, lai pildītu uzdevumu vairākas reizes."
     invalid-level: "<red>Līmenis [level] satur nekorektus datus. Tas var tikt ielādēts nekorekti!"
     invalid-challenge: "<red>Uzdevums [challenge] satur nekorektus datus. Tas var tikt ielādēts nekorekti!"

@@ -152,7 +152,8 @@ class ChallengesAddonTest {
         Server server = mock(Server.class);
         mockedBukkit.when(Bukkit::getServer).thenReturn(server);
         mockedBukkit.when(Bukkit::getLogger).thenReturn(Logger.getAnonymousLogger());
-        mockedBukkit.when(Bukkit::getPluginManager).thenReturn(mock(PluginManager.class));
+        PluginManager pluginManager = mock(PluginManager.class);
+        mockedBukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
 
         // Addon
         addon = new ChallengesAddon();
@@ -260,18 +261,6 @@ class ChallengesAddonTest {
         addon.setState(State.DISABLED);
         addon.onEnable();
         verify(plugin).logError("[challenges] Challenges Addon is not available or disabled!");
-    }
-
-    @Test
-    void testOnEnableIncompatibleDatabase() {
-        DatabaseType value = DatabaseType.YAML;
-        when(settings.getDatabaseType()).thenReturn(value);
-        when(plugin.isEnabled()).thenReturn(true);
-        addon.setState(State.LOADED);
-        addon.onEnable();
-        verify(plugin).logError("[challenges] BentoBox database is not compatible with Challenges Addon.");
-        verify(plugin).logError("[challenges] Please use JSON based database type.");
-        assertEquals(State.INCOMPATIBLE, addon.getState());
     }
 
     @Test

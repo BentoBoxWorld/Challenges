@@ -6,7 +6,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.Statistic;
@@ -100,7 +99,7 @@ public class StatisticSelector extends PagedSelector<Statistic>
 					// If element name is set and name contains search field, then do not filter out.
                     element.name().toLowerCase().contains(this.searchString.toLowerCase())).
 				distinct().
-				collect(Collectors.toList());
+				toList();
 		}
 	}
 

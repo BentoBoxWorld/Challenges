@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.Statistic;
@@ -23,7 +21,6 @@ import world.bentobox.bentobox.api.panels.builders.PanelItemBuilder;
 import world.bentobox.challenges.database.object.requirements.StatisticRequirements.StatisticRec;
 import world.bentobox.challenges.panel.CommonPagedPanel;
 import world.bentobox.challenges.panel.CommonPanel;
-import world.bentobox.challenges.panel.ConversationUtils;
 import world.bentobox.challenges.panel.admin.EditChallengePanel.RequirementButton;
 import world.bentobox.challenges.panel.util.SingleBlockSelector;
 import world.bentobox.challenges.panel.util.SingleEntitySelector;
@@ -114,7 +111,7 @@ public class ManageStatisticsPanel extends CommonPagedPanel<StatisticRec>
                     element.statistic().getKey().getKey().toLowerCase(Locale.ENGLISH)
                                 .contains(this.searchString.toLowerCase(Locale.ENGLISH))).
 				distinct().
-				collect(Collectors.toList());
+				toList();
 		}
 	}
 
@@ -266,7 +263,7 @@ public class ManageStatisticsPanel extends CommonPagedPanel<StatisticRec>
         // Removal
         description.add(this.user.getTranslation(reference + "remove.name", "[value]",
                 this.user.getTranslation(reference + "remove.value."
-                        + (Objects.requireNonNullElse(rec.reduceStatistic(), false) ? "enabled" : "disabled"))));
+                        + (Boolean.TRUE.equals(rec.reduceStatistic()) ? "enabled" : "disabled"))));
 
         if (this.selectedStats.contains(rec))
 		{
@@ -403,7 +400,7 @@ public class ManageStatisticsPanel extends CommonPagedPanel<StatisticRec>
         case WALK_ONE_CM -> new ItemStack(Material.LEATHER_BOOTS);
         case WALK_ON_WATER_ONE_CM -> new ItemStack(Material.LILY_PAD);
         case WALK_UNDER_WATER_ONE_CM -> new ItemStack(Material.WATER_BUCKET);
-        default -> new ItemStack(Material.PAPER);
+        case null, default -> new ItemStack(Material.PAPER);
 
         };
     }
@@ -454,159 +451,169 @@ public class ManageStatisticsPanel extends CommonPagedPanel<StatisticRec>
         final List<String> description = new ArrayList<>(3);
         description.add(this.user.getTranslation(reference + "description"));
 
-        ItemStack icon;
-        boolean glow;
-        PanelItem.ClickHandler clickHandler;
+        PanelItemBuilder builder = new PanelItemBuilder().name(name);
 
-        switch (button) {
-        case STATISTIC -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_STATISTIC,
-                    Utils.prettifyObject(req.statistic(), this.user)));
-
-            icon = new ItemStack(req.statistic() == null ? Material.BARRIER : Material.PAPER);
-            clickHandler = (panel, user, clickType, slot) -> {
-                StatisticSelector.open(this.user, (status, statistic) -> {
-                    if (Boolean.TRUE.equals(status)) {
-                        // Replace the old with the new
-                        statisticsList.removeIf(sr -> sr.equals(req));
-                        statisticsList.add(new StatisticRec(statistic, null, null, 0, false));
-                    }
-                    this.build();
-                });
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+        switch (button)
+        {
+            case STATISTIC -> this.fillStatisticButton(builder, description, reference, req);
+            case STATISTIC_AMOUNT -> this.fillStatisticAmountButton(builder, description, reference, req);
+            case REMOVE_STATISTIC -> this.fillRemoveStatisticButton(builder, description, reference, req);
+            case STATISTIC_BLOCKS -> this.fillStatisticBlocksButton(builder, description, reference, req);
+            case STATISTIC_ITEMS -> this.fillStatisticItemsButton(builder, description, reference, req);
+            case STATISTIC_ENTITIES -> this.fillStatisticEntitiesButton(builder, description, reference, req);
+            default -> builder.icon(new ItemStack(Material.PAPER));
         }
-        case STATISTIC_AMOUNT -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
-                    String.valueOf(req.amount())));
-            icon = new ItemStack(Material.CHEST);
-            clickHandler = (panel, user, clickType, i) -> {
-                Consumer<Number> numberConsumer = number -> {
-                    if (number != null) {
-                        // Replace the old with the new
-                        statisticsList.removeIf(sr -> sr.equals(req));
-                        statisticsList.add(new StatisticRec(req.statistic(), req.entity(), req.material(),
-                                number.intValue(), req.reduceStatistic()));
-                    }
-
-                    // reopen panel
-                    this.build();
-                };
-                ConversationUtils.createNumericInput(numberConsumer, this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "input-number"), 0, Integer.MAX_VALUE);
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case REMOVE_STATISTIC -> {
-            description.add(this.user.getTranslation(reference + (req.reduceStatistic() ? "enabled" : "disabled")));
-
-            icon = new ItemStack(Material.LEVER);
-            clickHandler = (panel, user, clickType, slot) -> {
-                // Replace the old with the new
-                statisticsList.removeIf(sr -> sr.equals(req));
-                statisticsList.add(new StatisticRec(req.statistic(), req.entity(), req.material(), req.amount(),
-                        !req.reduceStatistic()));
-
-                this.build();
-                return true;
-            };
-            glow = req.reduceStatistic();
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.TIPS + "click-to-toggle"));
-        }
-        case STATISTIC_BLOCKS -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, "[block]",
-                    Utils.prettifyObject(req.material(), this.user)));
-
-            icon = req.material() == null ? new ItemStack(Material.BARRIER) : new ItemStack(req.material());
-            clickHandler = (panel, user, clickType, slot) -> {
-                SingleBlockSelector.open(this.user, SingleBlockSelector.Mode.BLOCKS, (status, block) -> {
-                    if (Boolean.TRUE.equals(status)) {
-                        // Replace the old with the new
-                        statisticsList.removeIf(sr -> sr.equals(req));
-                        statisticsList.add(new StatisticRec(req.statistic(), req.entity(), block, req.amount(),
-                                req.reduceStatistic()));
-
-                    }
-
-                    this.build();
-                });
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case STATISTIC_ITEMS -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, "[item]",
-                    Utils.prettifyObject(req.material(), this.user)));
-
-            icon = req.material() == null ? new ItemStack(Material.BARRIER) : new ItemStack(req.material());
-            clickHandler = (panel, user, clickType, slot) -> {
-                SingleBlockSelector.open(this.user, SingleBlockSelector.Mode.ITEMS, (status, block) -> {
-                    if (Boolean.TRUE.equals(status)) {
-                        // Replace the old with the new
-                        statisticsList.removeIf(sr -> sr.equals(req));
-                        statisticsList.add(new StatisticRec(req.statistic(), req.entity(), block, req.amount(),
-                                req.reduceStatistic()));
-                    }
-
-                    this.build();
-                });
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        case STATISTIC_ENTITIES -> {
-            description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, "[entity]",
-                    Utils.prettifyObject(req.entity(), this.user)));
-
-            icon = req.entity() == null ? new ItemStack(Material.BARRIER)
-                    : new ItemStack(PanelUtils.getEntityEgg(req.entity()));
-            clickHandler = (panel, user, clickType, slot) -> {
-                SingleEntitySelector.open(this.user, (status, entity) -> {
-                    if (Boolean.TRUE.equals(status)) {
-                        // Replace the old with the new
-                        statisticsList.removeIf(sr -> sr.equals(req));
-                        statisticsList.add(new StatisticRec(req.statistic(), entity, req.material(), req.amount(),
-                                req.reduceStatistic()));
-                    }
-
-                    this.build();
-                });
-
-                return true;
-            };
-            glow = false;
-
-            description.add("");
-            description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
-        }
-        default -> {
-            icon = new ItemStack(Material.PAPER);
-            clickHandler = null;
-            glow = false;
-        }
-        }
-        return new PanelItemBuilder().icon(icon).name(name).description(description).glow(glow)
-                .clickHandler(clickHandler).build();
+        return builder.description(description).build();
     }
 
 
+    /**
+     * Fills the STATISTIC button.
+     */
+    private void fillStatisticButton(PanelItemBuilder builder, List<String> description, String reference, StatisticRec req)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_STATISTIC,
+                Utils.prettifyObject(req.statistic(), this.user)));
+
+        builder.icon(new ItemStack(req.statistic() == null ? Material.BARRIER : Material.PAPER));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            StatisticSelector.open(this.user, (status, statistic) -> {
+                if (Boolean.TRUE.equals(status)) {
+                    this.replaceStatistic(req, new StatisticRec(statistic, null, null, 0, false));
+                }
+                this.build();
+            });
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the STATISTIC_AMOUNT button.
+     */
+    private void fillStatisticAmountButton(PanelItemBuilder builder, List<String> description, String reference, StatisticRec req)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, Constants.PARAMETER_NUMBER,
+                String.valueOf(req.amount())));
+        builder.icon(new ItemStack(Material.CHEST));
+        builder.clickHandler(this.numberInput(
+            number -> this.replaceStatistic(req,
+                new StatisticRec(req.statistic(), req.entity(), req.material(), number.intValue(), req.reduceStatistic())),
+            Constants.CONVERSATIONS + "input-number", 0, Integer.MAX_VALUE));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the REMOVE_STATISTIC button.
+     */
+    private void fillRemoveStatisticButton(PanelItemBuilder builder, List<String> description, String reference, StatisticRec req)
+    {
+        description.add(this.user.getTranslation(reference + (Boolean.TRUE.equals(req.reduceStatistic()) ? "enabled" : "disabled")));
+
+        builder.icon(new ItemStack(Material.LEVER));
+        builder.clickHandler(this.changeAndRebuild(
+            () -> this.replaceStatistic(req,
+                new StatisticRec(req.statistic(), req.entity(), req.material(), req.amount(), !Boolean.TRUE.equals(req.reduceStatistic())))));
+        builder.glow(Boolean.TRUE.equals(req.reduceStatistic()));
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "click-to-toggle"));
+    }
+
+
+    /**
+     * Fills the STATISTIC_BLOCKS button.
+     */
+    private void fillStatisticBlocksButton(PanelItemBuilder builder, List<String> description, String reference, StatisticRec req)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, "[block]",
+                Utils.prettifyObject(req.material(), this.user)));
+
+        builder.icon(req.material() == null ? new ItemStack(Material.BARRIER) : new ItemStack(req.material()));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            SingleBlockSelector.open(this.user, SingleBlockSelector.Mode.BLOCKS, (status, block) -> {
+                if (Boolean.TRUE.equals(status)) {
+                    this.replaceStatistic(req, new StatisticRec(req.statistic(), req.entity(), block, req.amount(), req.reduceStatistic()));
+
+                }
+
+                this.build();
+            });
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the STATISTIC_ITEMS button.
+     */
+    private void fillStatisticItemsButton(PanelItemBuilder builder, List<String> description, String reference, StatisticRec req)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, "[item]",
+                Utils.prettifyObject(req.material(), this.user)));
+
+        builder.icon(req.material() == null ? new ItemStack(Material.BARRIER) : new ItemStack(req.material()));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            SingleBlockSelector.open(this.user, SingleBlockSelector.Mode.ITEMS, (status, block) -> {
+                if (Boolean.TRUE.equals(status)) {
+                    this.replaceStatistic(req, new StatisticRec(req.statistic(), req.entity(), block, req.amount(), req.reduceStatistic()));
+                }
+
+                this.build();
+            });
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the STATISTIC_ENTITIES button.
+     */
+    private void fillStatisticEntitiesButton(PanelItemBuilder builder, List<String> description, String reference, StatisticRec req)
+    {
+        description.add(this.user.getTranslation(reference + Constants.VALUE_KEY, "[entity]",
+                Utils.prettifyObject(req.entity(), this.user)));
+
+        builder.icon(req.entity() == null ? new ItemStack(Material.BARRIER)
+                : new ItemStack(PanelUtils.getEntityEgg(req.entity())));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            SingleEntitySelector.open(this.user, (status, entity) -> {
+                if (Boolean.TRUE.equals(status)) {
+                    this.replaceStatistic(req, new StatisticRec(req.statistic(), entity, req.material(), req.amount(), req.reduceStatistic()));
+                }
+
+                this.build();
+            });
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_CHANGE));
+    }
+
+
+
+    /**
+     * Replaces the old statistic requirement with the new one.
+     */
+    private void replaceStatistic(StatisticRec oldValue, StatisticRec newValue)
+    {
+        this.statisticsList.removeIf(sr -> sr.equals(oldValue));
+        this.statisticsList.add(newValue);
+    }
 }

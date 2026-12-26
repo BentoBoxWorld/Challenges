@@ -6,7 +6,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
@@ -27,21 +26,22 @@ public class MultiEntitySelector extends UnifiedMultiSelector<EntityType> {
      * Private constructor.
      *
      * @param user     the user opening the selector
-     * @param mode     determines whether to show only living entities (ALIVE) or all (ANY)
+     * @param mode     the selector mode; entities that are not alive are offered in every mode
      * @param excluded a set of EntityType values to exclude
      * @param consumer the callback to be invoked when the user confirms or cancels
      */
     private MultiEntitySelector(User user, Mode mode, Set<EntityType> excluded,
             java.util.function.BiConsumer<Boolean, Collection<EntityType>> consumer) {
-        super(user, mode, consumer);
+        // Must be set before the super constructor, as that calls getElements()
         this.excluded = excluded;
+        super(user, mode, consumer);
     }
 
     /**
      * Opens the MultiEntitySelector GUI with the specified parameters.
      *
      * @param user     the user who opens the GUI
-     * @param mode     the filtering mode (ALIVE or ANY)
+     * @param mode     the selector mode; entities that are not alive are offered in every mode
      * @param excluded a set of EntityType values to exclude from the list
      * @param consumer a callback to receive the result
      */
@@ -62,13 +62,13 @@ public class MultiEntitySelector extends UnifiedMultiSelector<EntityType> {
     }
 
     /**
-     * Returns the list of EntityType values to display, applying the specified exclusions and mode.
+     * Returns the list of EntityType values to display, applying the specified exclusions.
      */
     @Override
     protected List<EntityType> getElements() {
         return Arrays.stream(EntityType.values()).filter(entity -> excluded == null || !excluded.contains(entity))
                 .filter(entity -> !SingleEntitySelector.NON_ENTITIES.contains(entity))
-                .sorted(Comparator.comparing(EntityType::name)).collect(Collectors.toList());
+                .sorted(Comparator.comparing(EntityType::name)).toList();
     }
 
     /**

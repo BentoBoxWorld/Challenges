@@ -7,7 +7,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.advancement.Advancement;
@@ -106,7 +105,7 @@ public class ManageAdvancementsPanel extends CommonPagedPanel<Advancement>
                     PlainTextComponentSerializer.plainText().serialize(element.getDisplay().title()).toLowerCase(Locale.ENGLISH)
                                 .contains(this.searchString.toLowerCase(Locale.ENGLISH))).
 				distinct().
-				collect(Collectors.toList());
+				toList();
 		}
 	}
 

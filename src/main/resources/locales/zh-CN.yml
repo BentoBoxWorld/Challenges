@@ -981,7 +981,9 @@ challenges:
     file-name-exist: "<red>名称为 “[id]” 的文件已存在。无法覆盖。"
     write-search: "<yellow>请写一个搜索值。（输入 'cancel' 取消）"
     search-updated: "<green>搜索值已更新。"
-    enter-formula: "<green>输入仅使用PAPI占位符和符号=,<>,<+,>=, ==, !=, AND, OR的公式。\n<green>示例: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100"
+    enter-formula: |-
+      <green>输入仅使用PAPI占位符和符号=,<>,<=,>=, ==, !=, AND, OR的公式。
+      <green>示例: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
     confirm-instruction: "<gray>在聊天中输入'<green>confirm<gray>'以继续，或输入'<red>cancel<gray>'以取消。"
     input-repeat-count: "<yellow>请在聊天中输入重复次数。输入 0 表示无限次。"
   titles:
@@ -996,6 +998,7 @@ challenges:
     reset-all: "<dark_green>所有[player]挑战均已重置！"
     reset-everyone: "<dark_green>你为所有已完成挑战 [name] 的玩家重置了该挑战（[number]）！"
     reset-everyone-confirm: "<red>这将为所有玩家重置挑战 [name]，包括离线玩家。此操作无法撤销。"
+    import-count: "<dark_green>已导入 [challenges] 个挑战和 [levels] 个等级。"
     not-completed: "<dark_green>此挑战尚未完成！"
     migrate-start: "<dark_green>开始转换挑战扩展数据。"
     migrate-end: "<dark_green>挑战扩展数据已更新为新格式。"
@@ -1014,7 +1017,9 @@ challenges:
   errors:
     no-name: "<red>缺少挑战名称。"
     unknown-challenge: "<red>未知的挑战。"
-    not-valid-integer: "<red>给定整数“[value]”无效！|值应介于[min]和[max]之间。"
+    not-valid-integer: |-
+      <red>给定整数“[value]”无效！
+      <red>值应介于[min]和[max]之间。
     not-deployed: "<red>这个挑战还未发布！"
     not-on-island: "<red>您必须在您的岛上才能完成挑战！"
     challenge-level-not-available: "<red>您还未解锁这个挑战等级。"
@@ -1035,6 +1040,11 @@ challenges:
     no-challenges: "<red>这个游戏模式没有可进行的挑战！"
     no-challenges-admin: "<red>这个游戏模式还没有可进行的挑战！请使用 <white>/[command] <red>来添加挑战。"
     missing-arguments: "<red>命令缺少参数。"
+    no-permission: "<red>你没有权限完成这项挑战。"
+    unknown-player: "<red>[name] 是未知玩家！"
+    no-file: "<red>找不到文件 [file]。"
+    file-exist: "<red>文件 [file] 已存在，不会被覆盖。"
+    not-a-gamemode-world: "<red>世界 [world] 不是游戏模式世界。"
     no-multiple-permission: "<red>你没有权限多次完成这项挑战。"
     invalid-level: "<red>挑战等级 [level] <red>包含错误，它不会从数据库中加载！"
     invalid-challenge: "<red>挑战项 [challenge] <red>包含错误，它不会从数据库中加载！"

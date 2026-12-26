@@ -398,10 +398,10 @@ challenges:
         description: |-
           <gray>Konkretny tekst nagrody powtórnej
           <gray>na wyzwanie. Kolor
-          Należy do niego zastosować kody <gray>.
+          <gray>Należy do niego zastosować kody.
         value: "<gray>Aktualny tekst:"
       reward_items:
-        name: "<white><bold>przedmioty nagrody"
+        name: "<white><bold>Przedmioty nagrody"
         description: |-
           <gray>Pozwala zmienić nagrodę
           <gray>pozycji.
@@ -495,7 +495,7 @@ challenges:
         description: |-
           <gray>Pozwala wybrać i
           <gray>dodaje wyzwania do
-          Poziom <gray>.
+          <gray>Poziom.
       remove_challenges:
         name: "<white><bold>Usuń wyzwanie(-a)"
         description: |-
@@ -563,7 +563,7 @@ challenges:
         description: |-
           <gray>Włącza pojedynczy GUI, który
           <gray>jest dostępny przez /challenges
-          Polecenie <gray>.
+          <gray>Polecenie.
           <red>Wymaga ponownego uruchomienia serwera.
         enabled: "<dark_green>Włączone"
         disabled: "<red>Wyłączone"
@@ -624,7 +624,7 @@ challenges:
         name: "<white><bold>Wybierz listę użytkowników"
         description: |-
           <gray>Wybierz listę użytkowników
-          Należy pokazać <gray>.
+          <gray>Należy pokazać.
         enabled: "<dark_green>"
         disabled: "<red>"
         online: Gracze online
@@ -668,7 +668,7 @@ challenges:
       entity:
         name: "<white><bold>[entity]"
         description: "<gray>Identyfikator jednostki: [id]"
-        selected: "<dark_green>wybrane"
+        selected: "<dark_green>Wybrane"
       inventory_type:
         name: "<white><bold>Typ ekwipunku"
         description: |-
@@ -885,7 +885,7 @@ challenges:
       biome:
           name: "<white><bold>[biome]"
           description: "<gray>ID biomu: [id]"
-          selected: "<dark_green>wybrane"
+          selected: "<dark_green>Wybrane"
     tips:
       click-to-select: "<yellow>Kliknij <gray>, aby wybrać."
       click-to-choose: "<yellow>Kliknij <gray>, aby wybrać."
@@ -1115,7 +1115,9 @@ challenges:
     file-name-exist: "<red>Plik o nazwie „[id]” istnieje. Nie można nadpisać."
     write-search: "<yellow>Proszę wpisać wartość wyszukiwania. (napisz „anuluj”, aby wyjść)"
     search-updated: "<green>Zaktualizowano wartość wyszukiwania."
-    enter-formula: "<green>Wpisz formułę, która używa symboli zastępczych PAPI i symboli =,<>,<+,>=, ==, !=, AND, OR tylko.\n<green>Przykład: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100"
+    enter-formula: |-
+      <green>Wpisz formułę, która używa symboli zastępczych PAPI i symboli =,<>,<=,>=, ==, !=, AND, OR tylko.
+      <green>Przykład: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
     confirm-instruction: "<gray>Wpisz '<green>confirm<gray>' na czacie, aby kontynuować, lub '<red>cancel<gray>', aby anulować."
     input-repeat-count: "<yellow>Proszę podać liczbę powtórzeń na czacie. Wpisz 0 dla nieograniczonych powtórzeń."
   titles:
@@ -1130,6 +1132,7 @@ challenges:
     reset-all: "<dark_green>Wszystkie wyzwania [player] zostały zresetowane!"
     reset-everyone: "<dark_green>Zresetowałeś wyzwanie [name] wszystkim, którzy je ukończyli ([number])!"
     reset-everyone-confirm: "<red>Spowoduje to zresetowanie wyzwania [name] wszystkim graczom, także tym offline. Tej operacji nie można cofnąć."
+    import-count: "<dark_green>Zaimportowane wyzwania: [challenges], poziomy: [levels]."
     not-completed: "<dark_green>To wyzwanie nie zostało jeszcze ukończone!"
     migrate-start: "<dark_green>Rozpocznij migrację danych dodatkowych wyzwań."
     migrate-end: "<dark_green>Zaktualizowano dane dodatku Challenges do nowego formatu."
@@ -1171,6 +1174,11 @@ challenges:
     no-challenges: "<red>Zadania nie są jeszcze zaimplementowane na tym świecie!"
     no-challenges-admin: "<red>Zadania nie są jeszcze zaimplementowane na tym świecie! Użyj <dark_purple>/[command] i <red>, aby je dodać!"
     missing-arguments: "<red>Poleceniu brakuje argumentów."
+    no-permission: "<red>Nie masz uprawnień, aby ukończyć to wyzwanie."
+    unknown-player: "<red>[name] to nieznany gracz!"
+    no-file: "<red>Nie znaleziono pliku [file]."
+    file-exist: "<red>Plik [file] już istnieje i nie zostanie nadpisany."
+    not-a-gamemode-world: "<red>Świat [world] nie jest światem trybu gry."
     no-multiple-permission: "<red> Nie masz uprawnień do wielokrotnego wykonania tego zadania"
     invalid-level: "<red>Poziom [level] zawiera nieprawidłowe dane. Nie zostanie załadowany z bazy danych!"
     invalid-challenge: "<red>Wyzwanie [challenge] zawiera nieprawidłowe dane. Nie zostanie załadowany z bazy danych!"

@@ -12,7 +12,6 @@ import world.bentobox.bentobox.api.addons.Addon;
 import world.bentobox.bentobox.api.addons.GameModeAddon;
 import world.bentobox.bentobox.api.configuration.Config;
 import world.bentobox.bentobox.api.flags.Flag;
-import world.bentobox.bentobox.database.DatabaseSetup.DatabaseType;
 import world.bentobox.bentobox.hooks.VaultHook;
 import world.bentobox.bentobox.managers.RanksManager;
 import world.bentobox.challenges.commands.ChallengesGlobalPlayerCommand;
@@ -126,7 +125,7 @@ public class ChallengesAddon extends Addon {
         // Load the plugin's config
         this.loadSettings();
 
-        if (this.settings.isUseCommonGUI())
+        if (this.settings != null && this.settings.isUseCommonGUI())
         {
             new ChallengesGlobalPlayerCommand(this, this.hookedGameModes);
             new ChallengesGlobalAdminCommand(this, this.hookedGameModes);
@@ -150,14 +149,6 @@ public class ChallengesAddon extends Addon {
         if (this.getState().equals(State.DISABLED))
         {
             this.logError("Challenges Addon is not available or disabled!");
-            return;
-        }
-
-        if (this.isInCompatibleDatabase())
-        {
-            this.logError("BentoBox database is not compatible with Challenges Addon.");
-            this.logError("Please use JSON based database type.");
-            this.setState(State.INCOMPATIBLE);
             return;
         }
 
@@ -216,7 +207,7 @@ public class ChallengesAddon extends Addon {
             {
                 Bukkit.getScheduler().runTaskTimerAsynchronously(
                     this.getPlugin(),
-                    bukkitTask -> ChallengesAddon.this.challengesManager.save(),
+                    bukkitTask -> this.challengesManager.save(),
                     this.settings.getAutoSaveTimer() * 60 * 20,
                     this.settings.getAutoSaveTimer() * 60 * 20
                 );
@@ -334,16 +325,6 @@ public class ChallengesAddon extends Addon {
 
 
     /**
-     * This method checks if database is compatible with Challenges addon.
-     * @return {@code true} if database type is YAML, {@code false} - otherwise.
-     */
-    private boolean isInCompatibleDatabase()
-    {
-        return this.getPlugin().getSettings().getDatabaseType().equals(DatabaseType.YAML);
-    }
-
-
-    /**
      * This method registers placeholders into GameMode addon.
      * @param gameModeAddon GameMode addon where placeholders must be hooked in.
      */
@@ -354,24 +335,7 @@ public class ChallengesAddon extends Addon {
 
         this.topCompleted.addGameMode(gameModeAddon);
 
-        // Top completed challenge count placeholders, e.g. top_completed_name_1 and top_completed_count_1
-        for (int i = 1; i <= TopCompletedCache.SIZE; i++)
-        {
-            final int place = i;
-            final String gameModeName = gameModeAddon.getDescription().getName();
-            this.getPlugin().getPlaceholdersManager().registerPlaceholder(gameModeAddon,
-                addonName + "_top_completed_name_" + place,
-                user -> {
-                    TopCompletedCache.Entry entry = this.topCompleted.get(gameModeName, place);
-                    return entry == null ? "" : entry.name();
-                });
-            this.getPlugin().getPlaceholdersManager().registerPlaceholder(gameModeAddon,
-                addonName + "_top_completed_count_" + place,
-                user -> {
-                    TopCompletedCache.Entry entry = this.topCompleted.get(gameModeName, place);
-                    return entry == null ? "0" : String.valueOf(entry.count());
-                });
-        }
+        this.registerTopPlaceholders(gameModeAddon, addonName);
 
         // Number of completions for all challenges placeholder
         this.getPlugin().getPlaceholdersManager().registerPlaceholder(gameModeAddon,
@@ -425,6 +389,41 @@ public class ChallengesAddon extends Addon {
             user -> String.valueOf(this.challengesManager.getLevelCount(world) -
                 this.challengesManager.getUnlockedLevelCount(user, world)));
 
+        this.registerLatestLevelPlaceholders(gameModeAddon, addonName, world);
+    }
+
+
+    /**
+     * Registers the placeholders of the players with the most completed challenges.
+     */
+    private void registerTopPlaceholders(GameModeAddon gameModeAddon, String addonName)
+    {
+        // Top completed challenge count placeholders, e.g. top_completed_name_1 and top_completed_count_1
+        for (int i = 1; i <= TopCompletedCache.SIZE; i++)
+        {
+            final int place = i;
+            final String gameModeName = gameModeAddon.getDescription().getName();
+            this.getPlugin().getPlaceholdersManager().registerPlaceholder(gameModeAddon,
+                addonName + "_top_completed_name_" + place,
+                user -> {
+                    TopCompletedCache.Entry entry = this.topCompleted.get(gameModeName, place);
+                    return entry == null ? "" : entry.name();
+                });
+            this.getPlugin().getPlaceholdersManager().registerPlaceholder(gameModeAddon,
+                addonName + "_top_completed_count_" + place,
+                user -> {
+                    TopCompletedCache.Entry entry = this.topCompleted.get(gameModeName, place);
+                    return entry == null ? "0" : String.valueOf(entry.count());
+                });
+        }
+    }
+
+
+    /**
+     * Registers the placeholders of the latest unlocked level.
+     */
+    private void registerLatestLevelPlaceholders(GameModeAddon gameModeAddon, String addonName, World world)
+    {
         // Latest challenge level name placeholder
         this.getPlugin().getPlaceholdersManager().registerPlaceholder(gameModeAddon,
             addonName + "_latest_level_name",
@@ -461,9 +460,7 @@ public class ChallengesAddon extends Addon {
                     return "0";
                 }
 
-                int challengeCount = this.getChallengesSettings().isIncludeUndeployed() ?
-                    level.getChallenges().size() :
-                    this.challengesManager.getLevelChallenges(level, false).size();
+                int challengeCount = this.getVisibleChallengeCount(level);
 
                 return String.valueOf(challengeCount -
                     this.challengesManager.getLevelCompletedChallengeCount(user, world, level));
@@ -480,9 +477,7 @@ public class ChallengesAddon extends Addon {
                     return "0";
                 }
 
-                int challengeCount = this.getChallengesSettings().isIncludeUndeployed() ?
-                    level.getChallenges().size() :
-                    this.challengesManager.getLevelChallenges(level, false).size();
+                int challengeCount = this.getVisibleChallengeCount(level);
 
                 if (challengeCount == 0)
                 {
@@ -493,6 +488,17 @@ public class ChallengesAddon extends Addon {
                 // Clamp to 100: completions of since-undeployed challenges can exceed the visible total.
                 return String.valueOf(Math.min(100, (completedCount * 100) / challengeCount));
             });
+    }
+
+
+    /**
+     * @return number of challenges in the level, without undeployed ones if they are not included.
+     */
+    private int getVisibleChallengeCount(ChallengeLevel level)
+    {
+        return this.getChallengesSettings().isIncludeUndeployed() ?
+            level.getChallenges().size() :
+            this.challengesManager.getLevelChallenges(level, false).size();
     }
 
 

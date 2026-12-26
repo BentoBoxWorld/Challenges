@@ -125,6 +125,7 @@ public class LevelCompletedEvent extends BentoBoxEvent
 	 *
 	 * @return the handlers
 	 */
+	@SuppressWarnings("java:S9149") // Bukkit requires every event class to declare this method
 	public static HandlerList getHandlerList()
 	{
 		return LevelCompletedEvent.handlers;
