@@ -262,8 +262,8 @@ public class GameModePanel extends CommonPanel
 
         if (template.description() != null)
         {
-            builder.description(this.user.getTranslation(this.world, template.description()),
-                Constants.PARAMETER_NUMBER, String.valueOf(nextPageIndex));
+            builder.description(this.user.getTranslation(this.world, template.description(),
+                Constants.PARAMETER_NUMBER, String.valueOf(nextPageIndex)));
         }
 
         // Add ClickHandler
@@ -338,8 +338,8 @@ public class GameModePanel extends CommonPanel
 
         if (template.description() != null)
         {
-            builder.description(this.user.getTranslation(this.world, template.description()),
-                Constants.PARAMETER_NUMBER, String.valueOf(previousPageIndex));
+            builder.description(this.user.getTranslation(this.world, template.description(),
+                Constants.PARAMETER_NUMBER, String.valueOf(previousPageIndex)));
         }
 
         // Add ClickHandler

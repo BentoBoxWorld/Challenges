@@ -263,6 +263,18 @@ class TryToCompleteTest extends AbstractChallengesTest {
     }
 
     @Test
+    void testAllRequiredPermissionsAreNeeded() {
+        InventoryRequirements req = new InventoryRequirements();
+        req.setRequiredPermissions(Set.of("perm.one", "perm.two"));
+        challenge.setRequirements(req);
+        when(user.hasPermission("perm.two")).thenReturn(false);
+        assertFalse(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
+
+        when(user.hasPermission("perm.two")).thenReturn(true);
+        assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
+    }
+
+    @Test
     void testCompleteChallengesAddonUserChallengeWorldStringStringSuccess() {
         assertTrue(TryToComplete.complete(addon, user, challenge, world, topLabel, permissionPrefix));
         verify(user).getTranslation(any(World.class), eq("challenges.messages.you-completed-challenge"), eq("[value]"),

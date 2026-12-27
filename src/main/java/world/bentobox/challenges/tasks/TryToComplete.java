@@ -22,7 +22,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.Keyed;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.World;
@@ -75,27 +74,27 @@ public class TryToComplete
     /**
      * Challenges manager for addon.
      */
-    private ChallengesManager manager;
+    private final ChallengesManager manager;
 
     /**
      * World where all checks are necessary.
      */
-    private World world;
+    private final World world;
 
     /**
      * User who is completing challenge.
      */
-    private User user;
+    private final User user;
 
     /**
      * Permission prefix string.
      */
-    private String permissionPrefix;
+    private final String permissionPrefix;
 
     /**
      * Challenge that should be completed.
      */
-    private Challenge challenge;
+    private final Challenge challenge;
 
     /**
      * Variable that will be used to avoid multiple empty object generation.
@@ -106,35 +105,6 @@ public class TryToComplete
      * Random number generator for reward chance rolls.
      */
     private final Random random = new Random();
-
-    // ---------------------------------------------------------------------
-    // Section: Builder
-    // ---------------------------------------------------------------------
-
-
-    /**
-     * @param user User who completes the challenge.
-     * @return this object.
-     * @deprecated Use {@link #complete} or the full constructor.
-     */
-    @Deprecated(since = "0.5.0")
-    public TryToComplete user(User user)
-    {
-        this.user = user;
-        return this;
-    }
-
-
-    /**
-     * @param addon Challenges addon.
-     * @deprecated Use {@link #complete} or the full constructor.
-     */
-    @Deprecated(since = "0.5.0")
-    public TryToComplete(ChallengesAddon addon)
-    {
-        this.addon = addon;
-    }
-
 
     // ---------------------------------------------------------------------
     // Section: Constructor
@@ -952,7 +922,7 @@ public class TryToComplete
     {
         return this.challenge.getRequirements().getRequiredPermissions().isEmpty() ||
                 this.challenge.getRequirements().getRequiredPermissions().stream()
-                .allMatch(s -> this.user.hasPermission(s));
+                .allMatch(this.user::hasPermission);
     }
 
 

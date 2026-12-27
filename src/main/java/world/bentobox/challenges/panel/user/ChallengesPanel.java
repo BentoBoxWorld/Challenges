@@ -693,7 +693,7 @@ public class ChallengesPanel extends CommonPanel
             return true;
         });
 
-        this.addTooltips(builder, this.lastSelectedLevel == null ? template.actions() : List.of());
+        this.addTooltips(builder, this.lastSelectedLevel != null ? template.actions() : List.of());
 
         return builder.build();
     }
