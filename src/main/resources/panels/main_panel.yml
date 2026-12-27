@@ -30,7 +30,7 @@ main_panel:
           type: PREVIOUS
           target: CHALLENGE
           indexing: true
-        action:
+        actions:
           left:
             tooltip: challenges.gui.tips.click-to-previous
       2: challenge_button
@@ -48,7 +48,7 @@ main_panel:
           type: NEXT
           target: CHALLENGE
           indexing: true
-        action:
+        actions:
           left:
             tooltip: challenges.gui.tips.click-to-next
     5:
@@ -60,7 +60,7 @@ main_panel:
           type: PREVIOUS
           target: LEVEL
           indexing: true
-        action:
+        actions:
           left:
             tooltip: challenges.gui.tips.click-to-previous
       2: level_button
@@ -78,7 +78,7 @@ main_panel:
           type: NEXT
           target: LEVEL
           indexing: true
-        action:
+        actions:
           left:
             tooltip: challenges.gui.tips.click-to-next
     6:
@@ -88,7 +88,7 @@ main_panel:
         title: challenges.gui.buttons.toggle-undeployed.name
         data:
           type: TOGGLE_UNDEPLOYED
-        action:
+        actions:
           left:
             tooltip: challenges.gui.tips.click-to-toggle
       5:
@@ -97,7 +97,7 @@ main_panel:
         description: challenges.gui.buttons.free-challenges.description
         data:
           type: UNASSIGNED_CHALLENGES
-        action:
+        actions:
           left:
             tooltip: challenges.gui.tips.click-to-select
   reusable:

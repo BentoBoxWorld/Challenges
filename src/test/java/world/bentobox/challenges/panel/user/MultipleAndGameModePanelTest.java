@@ -125,10 +125,19 @@ class MultipleAndGameModePanelTest extends AbstractPanelTest {
     void testGameModePages() {
         openGameModes(9, false);
         assertEquals("mode7", item(slotOf("mode7")).getName());
+        String next = description(slotOf("next"));
+        assertTrue(next.contains("next.description 2"));
+        assertTrue(next.contains("click-to-next"));
+        // The placeholder and its value are not lines of their own
+        assertFalse(next.contains("[number]"));
 
         click(slotOf("next"));
         assertEquals("mode8", item(slotOf("mode8")).getName());
         assertEquals("mode9", item(slotOf("mode9")).getName());
+        String previous = description(slotOf("previous"));
+        assertTrue(previous.contains("previous.description 1"));
+        assertTrue(previous.contains("click-to-previous"));
+        assertFalse(previous.contains("[number]"));
 
         click(slotOf("previous"));
         assertEquals("mode1", item(slotOf("mode1")).getName());

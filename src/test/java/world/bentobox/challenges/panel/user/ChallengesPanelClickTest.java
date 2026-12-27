@@ -334,6 +334,7 @@ class ChallengesPanelClickTest extends AbstractPanelTest {
         open();
         assertEquals("Name of draft", item(FIRST_CHALLENGE).getName());
         assertTrue(description(slotOf(TOGGLE_UNDEPLOYED)).contains("toggle-undeployed.shown"));
+        assertTrue(description(slotOf(TOGGLE_UNDEPLOYED)).contains("click-to-toggle"));
         click(slotOf(TOGGLE_UNDEPLOYED));
         assertEquals("Name of free", item(FIRST_CHALLENGE).getName());
         assertTrue(description(slotOf(TOGGLE_UNDEPLOYED)).contains("toggle-undeployed.hidden"));
@@ -350,6 +351,7 @@ class ChallengesPanelClickTest extends AbstractPanelTest {
         assertFalse(hasButton(PREVIOUS_CHALLENGES));
         assertEquals("Name of c14", item(25).getName());
         assertEquals(2, item(NEXT_CHALLENGES).getItem().getAmount());
+        assertTrue(description(NEXT_CHALLENGES).contains("click-to-next"));
 
         click(NEXT_CHALLENGES);
         assertEquals("Name of c15", item(FIRST_CHALLENGE).getName());
@@ -359,6 +361,7 @@ class ChallengesPanelClickTest extends AbstractPanelTest {
         assertFalse(hasButton(12));
         assertFalse(hasButton(NEXT_CHALLENGES));
         assertTrue(description(PREVIOUS_CHALLENGES).contains("previous.description 2"));
+        assertTrue(description(PREVIOUS_CHALLENGES).contains("click-to-previous"));
 
         click(PREVIOUS_CHALLENGES);
         assertEquals("Name of c15", item(FIRST_CHALLENGE).getName());
@@ -406,6 +409,7 @@ class ChallengesPanelClickTest extends AbstractPanelTest {
         click(slotOf("Level three"));
         assertEquals("Name of in_one", item(FIRST_CHALLENGE).getName());
 
+        assertTrue(description(slotOf(FREE_CHALLENGES)).contains("tips.click-to-select"));
         click(slotOf(FREE_CHALLENGES));
         assertEquals("Name of free", item(FIRST_CHALLENGE).getName());
         assertFalse(description(slotOf(FREE_CHALLENGES)).contains("tips.click-to-select"));
