@@ -3,7 +3,7 @@
 <!-- BentoBox stats badges: https://download.bentobox.world/admin (Badges tab) -->
 [![Servers](https://download.bentobox.world/badge/Challenges/servers.svg)](https://download.bentobox.world/) [![Popularity](https://download.bentobox.world/badge/Challenges/rank.svg)](https://download.bentobox.world/) [![Downloads](https://download.bentobox.world/badge/Challenges/downloads.svg)](https://download.bentobox.world/) [![Minecraft](https://download.bentobox.world/badge/Challenges/mc.svg)](https://download.bentobox.world/)
 
-[![Discord](https://img.shields.io/discord/272499714048524288.svg?logo=discord)](https://discord.bentobox.world)
+[![Discord](https://discord.com/api/guilds/272499714048524288/widget.png?style=shield)](https://discord.bentobox.world)
 [![Build Status](https://ci.codemc.io/buildStatus/icon?job=BentoBoxWorld/Challenges)](https://ci.codemc.io/job/BentoBoxWorld/job/Challenges/)
 
 Add-on for BentoBox to provide challenges for any BentoBox GameMode. Challenges can be to collect items, to have items or blocks nearby, to amass an amount of money or island levels, or to have accomplished some player statistic. Each challenge can reward the player with money, experience points, blocks, items, or other things, like permissions, Pre-built challenges are available and there is also a Web Library of pre-built ones. Customize them to fit your needs!
