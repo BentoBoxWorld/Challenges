@@ -14,6 +14,7 @@ import world.bentobox.bentobox.api.panels.builders.PanelBuilder;
 import world.bentobox.bentobox.api.panels.builders.PanelItemBuilder;
 import world.bentobox.challenges.panel.CommonPanel;
 import world.bentobox.challenges.panel.util.MultiBlockSelector;
+import world.bentobox.challenges.panel.util.UnifiedMultiSelector;
 import world.bentobox.challenges.utils.Constants;
 import world.bentobox.challenges.utils.Utils;
 
@@ -131,7 +132,7 @@ public class ManageBlocksPanel extends AbstractManageEnumPanel<Material> {
             icon = new ItemStack(Material.BUCKET);
             clickHandler = (panel, user, clickType, slot) -> {
                 // Open a multi-selection tool to add new materials.
-                MultiBlockSelector.open(this.user, MultiBlockSelector.Mode.BLOCKS, new HashSet<>(this.itemList),
+                MultiBlockSelector.open(this.user, UnifiedMultiSelector.Mode.BLOCKS, new HashSet<>(this.itemList),
                         (status, materials) -> {
                             if (Boolean.TRUE.equals(status)) {
                                 // For each selected material, add it to the map with a default count.

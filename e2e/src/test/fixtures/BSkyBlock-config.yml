@@ -1,0 +1,6 @@
+# Only what differs from the defaults. The tests need no nether or end, and islands are made faster without.
+world:
+  nether:
+    generate: false
+  end:
+    generate: false

@@ -3,7 +3,7 @@ import me.drownek.plugwright.PlugwrightTestTask
 
 plugins {
     // Plugwright: boots a real Paper server, deploys plugins, drives Mineflayer bots.
-    id("io.github.drownek.plugwright") version "2.0.2"
+    id("io.github.drownek.plugwright") version "2.0.4"
     id("java-base")
 }
 
@@ -25,20 +25,20 @@ fun cachedJar(name: String, url: String): File {
 }
 
 val bentoboxJar = cachedJar(
-    "BentoBox-3.14.0.jar",
-    "https://github.com/BentoBoxWorld/BentoBox/releases/download/3.14.0/BentoBox-3.14.0.jar"
+    "BentoBox-3.26.0.jar",
+    "https://github.com/BentoBoxWorld/BentoBox/releases/download/3.26.0/BentoBox-3.26.0.jar"
 )
 val bskyblockJar = cachedJar(
-    "BSkyBlock-1.20.0.jar",
-    "https://github.com/BentoBoxWorld/BSkyBlock/releases/download/1.20.0/BSkyBlock-1.20.0.jar"
+    "BSkyBlock-1.21.1.jar",
+    "https://github.com/BentoBoxWorld/BSkyBlock/releases/download/1.21.1/BSkyBlock-1.21.1.jar"
 )
 
-// If Gradle is running on Java 17, try to find a Java 21+ toolchain to satisfy Maven/Paper.
-// If Gradle is already running on Java 21+ (e.g., 22, 23), don't force a strict toolchain lock.
+// If Gradle is running on an older Java, try to find a Java 25+ toolchain to satisfy Maven/Paper.
+// If Gradle is already running on Java 25+, don't force a strict toolchain lock.
 val currentJava = JavaVersion.current()
-val javaLauncherProvider = if (currentJava < JavaVersion.VERSION_21) {
+val javaLauncherProvider = if (currentJava < JavaVersion.VERSION_25) {
     extensions.getByType<JavaToolchainService>().launcherFor {
-        languageVersion.set(JavaLanguageVersion.of(21))
+        languageVersion.set(JavaLanguageVersion.of(25))
     }
 } else {
     null
@@ -91,7 +91,7 @@ tasks.named<PlugwrightTestTask>("plugwrightTest") {
 }
 
 plugwright {
-    minecraftVersion.set("1.21.11")
+    minecraftVersion.set("26.1.2")
     acceptEula.set(true)
     // We deploy prebuilt jars (this is a Maven project, not a Gradle plugin build).
     useExternalPluginsOnly.set(true)
@@ -102,5 +102,11 @@ plugwright {
         file("plugins/BentoBox.jar", bentoboxJar)
         file("plugins/BentoBox/addons/BSkyBlock.jar", bskyblockJar)
         file("plugins/BentoBox/addons/Challenges.jar", file("build/Challenges.jar"))
+
+        file("plugins/BentoBox/addons/BSkyBlock/config.yml", file("src/test/fixtures/BSkyBlock-config.yml"))
+        // Challenges for the tests, placed in BentoBox's (JSON) database so they exist at start-up.
+        file("src/test/fixtures").listFiles { f -> f.extension == "json" }!!.forEach {
+            file("plugins/BentoBox/database/Challenge/${it.name}", it)
+        }
     }
 }

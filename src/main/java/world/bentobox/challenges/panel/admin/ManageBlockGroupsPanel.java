@@ -9,7 +9,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.Registry;
@@ -25,6 +24,7 @@ import world.bentobox.challenges.panel.CommonPagedPanel;
 import world.bentobox.challenges.panel.CommonPanel;
 import world.bentobox.challenges.panel.ConversationUtils;
 import world.bentobox.challenges.panel.util.MultiMaterialTagsSelector;
+import world.bentobox.challenges.panel.util.UnifiedMultiSelector;
 import world.bentobox.challenges.utils.Constants;
 import world.bentobox.challenges.utils.Utils;
 
@@ -118,7 +118,7 @@ public class ManageBlockGroupsPanel extends CommonPagedPanel<Tag<Material>>
                     element.getKey().getKey().toLowerCase(Locale.ENGLISH)
                                 .contains(this.searchString.toLowerCase(Locale.ENGLISH))).
 				distinct().
-				collect(Collectors.toList());
+				toList();
 		}
 	}
 
@@ -170,7 +170,7 @@ public class ManageBlockGroupsPanel extends CommonPagedPanel<Tag<Material>>
 				icon = new ItemStack(Material.BUCKET);
 				clickHandler = (panel, user1, clickType, slot) ->
 				{
-                    MultiMaterialTagsSelector.open(this.user, MultiMaterialTagsSelector.Mode.BLOCKS,
+                    MultiMaterialTagsSelector.open(this.user, UnifiedMultiSelector.Mode.BLOCKS,
 						new HashSet<>(this.materialList),
 						(status, materials) ->
 						{

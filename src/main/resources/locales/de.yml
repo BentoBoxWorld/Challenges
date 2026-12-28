@@ -9,9 +9,7 @@ challenges:
         description: Hauptadministrationsbefehl. Öffnet GUI.
         parameters: ''
       reload:
-        description: |-
-          Herausforderungen aus der Datenbank neu laden
-          Parameter hard bedeutet, dass Addon die Verbindung zur Datenbank zurücksetzen wird.
+        description: "Herausforderungen aus der Datenbank neu laden"
         parameters: ''
       show:
         description: Schreibt alle Herausforderungen in den Chat, die es auf dieser Welt gibt.
@@ -79,7 +77,7 @@ challenges:
         description: "<gray>Zur Seite <yellow>[number] <gray>wechseln"
       reduce:
         name: "<white><bold>Verringern"
-        description: "<gray>verringern um <yellow>[number]"
+        description: "<gray>Verringern um <yellow>[number]"
       increase:
         name: "<white><bold>Erhöhen"
         description: "<gray>Erhöhen um <yellow>[number]"
@@ -157,7 +155,7 @@ challenges:
         name: "<white><bold>Bibliothek"
         description: |-
           <gray>Öffnet eine öffentliche
-          Bibliothek für <gray>-Herausforderungen.
+          <gray>Bibliothek für Herausforderungen.
         downloading: "<gray>Bibliotheks-Download\n<gray>angefordert..."
       import_database:
         name: "<white><bold>Datenbank importieren"
@@ -1010,7 +1008,7 @@ challenges:
           lore: |-
             [timeout]
             [wait-time]
-          timeout: "<gray><bold>Cool down: <reset><gray>[time]"
+          timeout: "<gray><bold>Abklingzeit: <reset><gray>[time]"
           wait-time: "<red><bold>Verfügbar nach: <reset><red>[time]"
           in-days: "[number] d "
           in-hours: "[number] H"
@@ -1124,7 +1122,7 @@ challenges:
           command: "  <gray>- <yellow>[command]"
       library:
         author: "<gray>by <yellow>[author]"
-        version: "<gray>Made with Challenges <yellow>[version]"
+        version: "<gray>Erstellt mit Challenges <yellow>[version]"
         lang: "<gray>Sprache: <yellow>[lang]"
         gamemode: "<gray>Primär für <yellow>[gamemode]"
   conversations:
@@ -1145,7 +1143,7 @@ challenges:
     all-data-removed: "<green>Alle Addon-Daten für [gamemode] werden aus der Datenbank gelöscht."
     confirm-all-data-deletion: "<yellow>Bitte bestätigen Sie, dass Sie Addon-Daten für [gamemode] löschen möchten."
     write-name: "<yellow>Bitte schreiben Sie einen Namen in den Chat."
-    new-object-created: "<yellow>in neues Objekt für [gamemode] wird erstellt."
+    new-object-created: "<green>Ein neues Objekt für [gamemode] wurde erstellt."
     object-already-exists: "<red>Objekt <gray>[id] <red>existiert bereits. Wählen Sie einen anderen Namen."
     invalid-challenge: "<red>Challenge [challenge] enthält ungültige Daten. Es kann nicht eingesetzt werden!"
     name-changed: "<green>Erfolg, der Name wurde aktualisiert."
@@ -1189,6 +1187,7 @@ challenges:
     reset-all: "<dark_green>Alle [player]-Herausforderungen wurden zurückgesetzt!"
     reset-everyone: "<dark_green>Sie haben die Herausforderung [name] für alle zurückgesetzt, die sie abgeschlossen hatten ([number])!"
     reset-everyone-confirm: "<red>Dadurch wird die Herausforderung [name] für alle Spieler zurückgesetzt, auch für Spieler, die offline sind. Dies kann nicht rückgängig gemacht werden."
+    import-count: "<dark_green>Importiert: [challenges] Herausforderungen und [levels] Level."
     not-completed: "<dark_green>Diese Herausforderung ist noch nicht abgeschlossen!"
     migrate-start: "<dark_green>Starten Sie die Migration von Challenges-Addon-Daten."
     migrate-end: "<dark_green>Challenges-Addon-Daten auf neues Format aktualisiert."
@@ -1230,6 +1229,11 @@ challenges:
     no-challenges: "<red>Die Herausforderungen sind in dieser Welt noch nicht implementiert!"
     no-challenges-admin: "<red>Die Herausforderungen sind in dieser Welt noch nicht implementiert! Verwende <dark_purple>/[command] <red>um sie hinzuzufügen!"
     missing-arguments: "<red>Dem Befehl fehlen Argumente."
+    no-permission: "<red>Du hast keine Berechtigung, diese Herausforderung abzuschließen."
+    unknown-player: "<red>[name] ist ein unbekannter Spieler!"
+    no-file: "<red>Die Datei [file] wurde nicht gefunden."
+    file-exist: "<red>Die Datei [file] existiert bereits und wird nicht überschrieben."
+    not-a-gamemode-world: "<red>Die Welt [world] ist keine GameMode-Welt."
     no-multiple-permission: "<red>Du hast keine Berechtigung, diese Herausforderung mehrmals hintereinander auszuführen."
     invalid-level: "<red>Level [level] enthält ungültige Daten. Es wird nicht aus der Datenbank geladen!"
     invalid-challenge: "<red>Challenge [challenge] enthält ungültige Daten. Sie wird nicht aus der Datenbank geladen!"

@@ -18,7 +18,7 @@ challenges:
         description: '打開管理員菜單'
       reload:
         description: '重載挑戰組件'
-        parameters: '[hard]'
+        parameters: ""
       show:
         description: '在聊天中列出當前世界的所有挑戰'
         parameters: ''
@@ -134,8 +134,8 @@ challenges:
       challenge_wipe:
         name: '<white><bold>清空挑戰'
         description: |-
-          '<gray>清空數據庫中的'
-          '<gray>所有挑戰及挑戰等級'
+          <gray>清空數據庫中的
+          <gray>所有挑戰及挑戰等級
       user_wipe:
         name: '<white><bold>清空玩家'
         description: '<gray>清空玩家的挑戰數據'
@@ -173,8 +173,8 @@ challenges:
       remove_on_complete:
         name: '<white><bold>完成後隱藏挑戰'
         description: |-
-          '<gray>切換是否於於玩家完成後'
-          '<gray>將該挑戰隱藏'
+          <gray>切換是否於於玩家完成後
+          <gray>將該挑戰隱藏
         enabled: "<dark_green>已啟用"
         disabled: "<red>已禁用"
       description:
@@ -1055,7 +1055,9 @@ challenges:
     file-name-exist: '<red>檔案''[id]''已存在。 無法覆蓋。'
     write-search: '<yellow>請輸入搜索字條 (輸入''cancel''退出)'
     search-updated: '<green>搜索完成'
-    enter-formula: "<green>輸入僅使用 PAPI 占位符和符號 =,<>,<+,>=, ==, !=, AND, OR 的公式。\n<green>示例：<gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100"
+    enter-formula: |-
+      <green>輸入僅使用 PAPI 占位符和符號 =,<>,<=,>=, ==, !=, AND, OR 的公式。
+      <green>示例：<gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
     confirm-instruction: "<gray>在聊天中輸入'<green>confirm<gray>'以繼續，或輸入'<red>cancel<gray>'以取消。"
     input-repeat-count: "<yellow>請在聊天中輸入重複次數。輸入 0 代表無限次。"
   titles:
@@ -1077,6 +1079,7 @@ challenges:
     reset-all: '<dark_green>玩家[player]的所有挑戰紀錄已被重設!'
     reset-everyone: '<dark_green>你已為所有完成了挑戰[name]的玩家重設該挑戰紀錄([number])!'
     reset-everyone-confirm: '<red>這將重設所有玩家的[name]挑戰紀錄, 包括離線玩家. 此操作無法復原.'
+    import-count: "<dark_green>已匯入 [challenges] 個挑戰和 [levels] 個等級。"
     not-completed: '<dark_green>這個挑戰還未完成啊!'
     migrate-start: '<dark_green>開始遷移挑戰附加插件的數據。'
     migrate-end: '<dark_green>挑戰附加插件的數據已遷移至新格式。'
@@ -1118,6 +1121,11 @@ challenges:
     no-challenges: '<red>這個世界尚未開放挑戰功能!'
     no-challenges-admin: '<red>這個世界尚未開放挑戰功能! 使用<dark_purple>/[command] <red>添加挑戰!'
     missing-arguments: '<red>指令不完整。'
+    no-permission: "<red>你沒有權限完成這項挑戰。"
+    unknown-player: "<red>[name] 是未知玩家！"
+    no-file: "<red>找不到檔案 [file]。"
+    file-exist: "<red>檔案 [file] 已存在，不會被覆蓋。"
+    not-a-gamemode-world: "<red>世界 [world] 不是遊戲模式世界。"
     no-multiple-permission: '<red>你沒有權限同時重覆完成這挑戰。'
     invalid-level: '<red>等級[level]中存在錯誤數據。 無法從數據庫中加載!'
     invalid-challenge: '<red>挑戰[challenge]中存在錯誤數據。 無法從數據庫中加載!'

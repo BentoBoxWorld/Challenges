@@ -48,9 +48,9 @@ challenges:
       type-selector: "<black><bold>Kihívás típusválasztó"
       item-selector: "<black><bold>Elemválasztó"
       block-selector: "<black><bold>Blokkválasztó"
-      entity-selector: "<black><bold>entitásválasztó"
+      entity-selector: "<black><bold>Entitásválasztó"
       challenge-selector: "<black><bold>Kihívásválasztó"
-      statistic-selector: "<black><bold>statisztikaválasztó"
+      statistic-selector: "<black><bold>Statisztikaválasztó"
       environment-selector: "<black><bold>Környezetválasztó"
       manage-block-groups: <black><bold>Blokkcsoportok kezelése
       manage-entity-groups: <black><bold>Entitáscsoportok kezelése
@@ -142,7 +142,7 @@ challenges:
           <gray>addon adatbázis, beleértve
           <gray>felhasználói adat.
       challenge_wipe:
-        name: "<white><bold>Challenge Wipe"
+        name: "<white><bold>Kihívások törlése"
         description: |-
           <gray>Teljesen elhárítja a kihívásokat
           <gray>és szintek az adatbázisból.
@@ -217,7 +217,7 @@ challenges:
           <gray>dimenzió a kihívás
           <gray>befejezhető.
         enabled: "<dark_green>"
-        disabled: és c
+        disabled: "<red>"
       order:
         name: "<white><bold>Rendelés"
         description: |-
@@ -228,7 +228,7 @@ challenges:
           <gray>egyedi azonosító név.
         value: "<gray>Jelenlegi sorrend: <yellow>[number]"
       icon:
-        name: "<white><bold>ikon"
+        name: "<white><bold>Ikon"
         description: |-
           <gray>Lehetővé teszi az ikon megváltoztatását
           <gray>erre a kihívásra.
@@ -243,7 +243,7 @@ challenges:
           <gray>Lehetővé teszi a szükséges módosítást
           <gray>engedély erre
           <gray>kihívás teljesíthető.
-        title: "<gray>engedély:"
+        title: "<gray>Engedély:"
         permission: " <dark_gray>- [permission]"
         none: "<gray>Az engedélyek nincsenek beállítva."
       remove_entities:
@@ -262,7 +262,7 @@ challenges:
           <gray>Lehetővé teszi a szükséges módosítást
           <gray>entitás ehhez
           <gray>kihívás teljesíthető.
-        title: "<gray>entitás:"
+        title: "<gray>Entitás:"
         list: " <dark_gray>- [number] x [entity]"
         none: "<gray>Entitások nincsenek hozzáadva."
       remove_blocks:
@@ -281,7 +281,7 @@ challenges:
           <gray>Lehetővé teszi a szükséges módosítást
           <gray>blokk erre
           <gray>kihívás teljesíthető.
-        title: "<gray>blokk:"
+        title: "<gray>Blokk:"
         list: " <dark_gray>- [number] x [block]"
         none: "<gray>Blokkok nincsenek hozzáadva."
       search_radius:
@@ -308,7 +308,7 @@ challenges:
           <gray>Lehetővé teszi a szükséges módosítást
           <gray>elem ehhez
           <gray>kihívás teljesíthető.
-        title: "<gray>elem:"
+        title: "<gray>Elem:"
         list: " <dark_gray>- [number] x [item]"
         none: "<gray>Elemek nincsenek hozzáadva."
       add_ignored_meta:
@@ -318,7 +318,7 @@ challenges:
           <gray>elemet figyelmen kívül kell hagyni
           <gray>minden olyan metaadat
           <gray>van hozzárendelve.
-        title: "<gray>elem:"
+        title: "<gray>Elem:"
         list: " <dark_gray>- [item]"
         none: "<gray>Elemek nincsenek hozzáadva."
       remove_ignored_meta:
@@ -393,7 +393,7 @@ challenges:
         enabled: "<dark_green>Engedélyezve"
         disabled: "<red>Letiltva"
       statistic_blocks:
-        name: "<white><bold>céltábla"
+        name: "<white><bold>Céltábla"
         description: |-
           <gray>Lehetővé teszi a
           <gray>statisztikai célblokk.
@@ -429,7 +429,7 @@ challenges:
         description: |-
           <gray>Lehetővé teszi a jutalom megváltoztatását
           <gray>elem.
-        title: "<gray>elem:"
+        title: "<gray>Elem:"
         list: " <dark_gray>- [number] x [item]"
         none: "<gray>Elemek nincsenek hozzáadva."
       repeat_reward_items:
@@ -438,7 +438,7 @@ challenges:
           <gray>Lehetővé teszi az ismétlés megváltoztatását
           <gray>jutalom elemet ezért
           <gray>kihívás.
-        title: "<gray>elem:"
+        title: "<gray>Elem:"
         list: " <dark_gray>- [number] x [item]"
         none: "<gray>Elemek nincsenek hozzáadva."
       reward_experience:
@@ -565,7 +565,7 @@ challenges:
           <gray>távolítsa el a kihívásokat
           <gray>szint.
       reset_on_new:
-        name: "<white><bold>Reset On New"
+        name: "<white><bold>Visszaállítás új szigetnél"
         description: |-
           <gray>Lehetővé teszi a váltást, ha
           <gray>kihívásnak kell lennie
@@ -597,7 +597,7 @@ challenges:
         enabled: "<dark_green>Engedélyezve"
         disabled: "<red>Letiltva"
       store_history:
-        name: "<white><bold>Store History"
+        name: "<white><bold>Előzmények tárolása"
         description: |-
           <gray>Belső előzményeket tárol
           <gray>, amikor minden kihívás
@@ -607,7 +607,7 @@ challenges:
         enabled: "<dark_green>Engedélyezve"
         disabled: "<red>Letiltva"
       data_per_island:
-        name: "<white><bold>Store Per Island"
+        name: "<white><bold>Tárolás szigetenként"
         description: |-
           <gray>A befejezettet tárolja
           <gray>kihívás szigetenként.
@@ -624,7 +624,7 @@ challenges:
         enabled: "<dark_green>Engedélyezve"
         disabled: "<red>Letiltva"
       gamemode_gui:
-        name: "<white><bold>GameMode Selection GUI"
+        name: "<white><bold>Játékmódválasztó menü"
         description: |-
           <gray>Engedélyezi az egyetlen GUI -t
           <gray>a /kihívásokon keresztül érhető el
@@ -670,7 +670,7 @@ challenges:
           <gray>kihívás
           <gray>hiddend.
         enabled: "<dark_green>"
-        disabled: és c
+        disabled: "<red>"
         visible: Látható kihívások megjelenítése
         hidden: Mutasd meg az összes kihívást
         toggleable: Váltás engedélyezése
@@ -683,19 +683,19 @@ challenges:
         disabled: "<red>Gyorsítótár nélkül törölje"
       player:
         name: "<white><bold>[name]"
-        description: "<gray>szigettulajdonos: [owner]"
-        members: "<gray>szigettag:"
+        description: "<gray>Szigettulajdonos: [owner]"
+        members: "<gray>Szigettag:"
         member: "<dark_gray>- [name]"
         no-island: |-
-          <red>Player nem rendelkezik
-          és c egy sziget.
+          <red>Ennek a játékosnak
+          <red>nincs szigete.
       player_list:
         name: "<white><bold>Válassza ki a Felhasználói listát"
         description: |-
           <gray>Válassza ki a felhasználói listát
           <gray>-et kell mutatni.
         enabled: "<dark_green>"
-        disabled: és c
+        disabled: "<red>"
         online: Online játékosok
         with_island: Játékosok szigetekkel
         in_world: Játékosok a világban
@@ -710,7 +710,7 @@ challenges:
           <gray>Lehetővé teszi az eltávolítást
           <gray>kiválasztott blokk
           <gray>a listákból.
-        title: "<gray>kiválasztott anyag:"
+        title: "<gray>Kiválasztott anyag:"
         material: "<dark_gray>- [material]"
       material:
         name: "<white><bold>[material]"
@@ -732,7 +732,7 @@ challenges:
           <gray>Lehetővé teszi az eltávolítást
           <gray>kiválasztott entitás
           <gray>a listákból.
-        title: "<gray>kiválasztott entitás:"
+        title: "<gray>Kiválasztott entitás:"
         entity: "<dark_gray>- [entity]"
       entity:
         name: "<white><bold>[entity]"
@@ -775,7 +775,7 @@ challenges:
         description: |-
           <gray>Visszaadja a kijelölt elemeket
           <gray>és megnyitja az előző GUI -t.
-        title: "<gray>kiválasztva:"
+        title: "<gray>Kiválasztva:"
         element: "<dark_gray>- [element]"
       statistic_element:
         name: "<white><bold>[statistic]"
@@ -1012,8 +1012,8 @@ challenges:
           [rewards]
         status:
           completed: "<dark_green><bold>Befejezve"
-          completed-times: "<dark_green>befejezve <gray><bold>[number] <reset><dark_green>idő (k)"
-          completed-times-of: "<dark_green>befejezve <gray><bold>[number] <reset><dark_green>/ <gray><bold>[max] <reset><dark_green>alkalommal"
+          completed-times: "<dark_green>Befejezve <gray><bold>[number] <reset><dark_green>idő (k)"
+          completed-times-of: "<dark_green>Befejezve <gray><bold>[number] <reset><dark_green>/ <gray><bold>[max] <reset><dark_green>alkalommal"
           completed-times-reached: "<dark_green><bold>Összes <gray>[max] és 2 alkalommal befejezve"
         cooldown:
           lore: |-
@@ -1091,12 +1091,12 @@ challenges:
             [experience]
             [money]
             [commands]
-          item-title: "<gray>elem:"
+          item-title: "<gray>Elem:"
           item-value: "  <gray>- <yellow>[item]"
           items-value: "  <gray>- <yellow>[number] x [item]"
           experience: "<gray>Tapasztalat: <reset><yellow>[number]"
           money: "<gray>Pénz: <reset><yellow>[number]"
-          commands-title: "<gray>parancs:"
+          commands-title: "<gray>Parancs:"
           command: "  <gray>- <yellow>[command]"
         team-requirement: '<gold>Csapat: <yellow>[online] <gold>online (<yellow>[number] <gold>szükséges)'
         team-required: <red>Csapat szükséges a befejezéshez
@@ -1111,7 +1111,7 @@ challenges:
           completed-challenges-of: |-
             <dark_green>Befejezve <gray><bold>[number] <reset><dark_green>ki
             <gray><bold>[max] <reset><dark_green>kihívások.
-          locked: "<red><bold>zárolva"
+          locked: "<red><bold>Zárolva"
           missing-challenges: |-
             <gray>[number] több kihívás kell
             <gray>befejeződött ennek a szintnek a feloldásához.
@@ -1126,12 +1126,12 @@ challenges:
             [experience]
             [money]
             [commands]
-          item-title: "<gray>elem:"
+          item-title: "<gray>Elem:"
           item-value: "  <gray>- <yellow>[item]"
           items-value: "  <gray>- <yellow>[number] x [item]"
           experience: "<gray>Tapasztalat: <reset><yellow>[number]"
           money: "<gray>Pénz: <reset><yellow>[number]"
-          commands-title: "<gray>parancs:"
+          commands-title: "<gray>Parancs:"
           command: "  <gray>- <yellow>[command]"
       library:
         author: "<gray>[author]"
@@ -1159,33 +1159,35 @@ challenges:
     new-object-created: "<green>Új objektum jön létre a [gamemode] számára."
     object-already-exists: "<red>Az objektum <gray>[id] <red>már létezik. Válasszon másik nevet."
     invalid-challenge: "<red>Challenge [challenge] érvénytelen adatokat tartalmaz. Nem telepíthető!"
-    name-changed: "<green>siker, a név frissült."
+    name-changed: "<green>Siker, a név frissült."
     write-description: "<yellow>Kérjük, írjon be egy új leírást a chat -be, és a befejezéshez 'kilép' egy sorban."
-    description-changed: "<green>siker, a leírás frissült."
+    description-changed: "<green>Siker, a leírás frissült."
     write-permissions: "<yellow>Kérjük, adja meg a szükséges jogosultságokat, egyet soronként a csevegésben, és 'kilép' egy soron a befejezéshez."
-    permissions-changed: "<green>siker, a kihívási jogosultságok frissültek."
+    permissions-changed: "<green>Siker, a kihívási jogosultságok frissültek."
     write-reward-text: "<yellow>Kérjük, írjon be egy új jutalomszöveget a csevegésbe, és a befejezéshez 'kilép' egy sorban."
-    reward-text-changed: "<green>siker, a jutalom szövege frissült."
+    reward-text-changed: "<green>Siker, a jutalom szövege frissült."
     write-repeat-reward-text: "<yellow>Kérjük, írjon be egy új ismétlődő jutalomszöveget a csevegésbe, és a befejezéshez 'kilép' egy sorban."
-    repeat-reward-text-changed: "<green>siker, az ismételt jutalom szövege frissült."
+    repeat-reward-text-changed: "<green>Siker, az ismételt jutalom szövege frissült."
     write-reward-commands: "<yellow>Kérjük, írjon be egy új jutalmazási parancsot a csevegés minden sorába, és a befejezéshez 'kilép' egy soron."
-    reward-commands-changed: "<green>siker, a jutalmazási parancsok frissültek."
+    reward-commands-changed: "<green>Siker, a jutalmazási parancsok frissültek."
     write-repeat-reward-commands: "<yellow>Kérjük, írjon be egy új ismétlési jutalmazási parancsot a csevegés minden sorába, és a befejezéshez 'kilép' egy soron."
-    repeat-reward-commands-changed: "<green>siker, az ismétlődő jutalmazási parancsok frissültek."
+    repeat-reward-commands-changed: "<green>Siker, az ismétlődő jutalmazási parancsok frissültek."
     challenge-removed: "<green>[challenge] a [gamemode] számára eltávolításra kerül az adatbázisból."
     confirm-challenge-deletion: "<yellow>Kérjük, erősítse meg, hogy el szeretné távolítani a [gamemode] [challenge] az adatbázisból."
     level-removed: "<green>[gamemode] szint [level] eltávolításra kerül az adatbázisból."
     confirm-level-deletion: "<yellow>Kérjük, erősítse meg, hogy el szeretné távolítani a [gamemode] [level] szintjét az adatbázisból."
     start-downloading: "<green>A kihívások könyvtárának letöltése és importálása."
-    written-text: "<aqua>eviteli szöveg:"
+    written-text: "<green>Beviteli szöveg:"
     confirm-data-replacement: "<yellow>Kérjük, erősítse meg, hogy a jelenlegi kihívásokat újakra kívánja cserélni."
-    new-challenges-imported: "<green>siker, új kihívásokat importált a [gamemode] számára."
+    new-challenges-imported: "<green>Siker, új kihívásokat importált a [gamemode] számára."
     exported-file-name: "<yellow>Kérjük, adja meg az exportált adatbázis fájl fájlnevét. (a kilépéshez írja be: „Mégse”)"
-    database-export-completed: "<green>siker, a [world] adatbázis -exportálása befejeződött. Fájl [file] létrehozva."
+    database-export-completed: "<green>Siker, a [world] adatbázis -exportálása befejeződött. Fájl [file] létrehozva."
     file-name-exist: "<red>Létezik „[id]” nevű fájl. Nem írható felül."
     write-search: "<yellow>Kérjük, írjon be egy keresési értéket. (a kilépéshez írja be: „Mégse”)"
-    search-updated: "<green>keresési érték frissítve."
-    enter-formula: "<green>Írj be egy képletet, amely csak PAPI helyőrzőket és szimbólumokat =,<>,<+,>=, ==, !=, AND, OR használ.\n<green>Példa: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100"
+    search-updated: "<green>Keresési érték frissítve."
+    enter-formula: |-
+      <green>Írj be egy képletet, amely csak PAPI helyőrzőket és szimbólumokat =,<>,<=,>=, ==, !=, AND, OR használ.
+      <green>Példa: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
     confirm-instruction: "<gray>Írd be a chatbe: '<green>confirm<gray>' a folytatáshoz, vagy '<red>cancel<gray>' a megszakításhoz."
     input-repeat-count: "<yellow>Kérjük, add meg az ismétlések számát a chatben. Írj 0-t a korlátlan ismétléshez."
   titles:
@@ -1200,6 +1202,7 @@ challenges:
     reset-all: "<dark_green>Minden [player] kihívás visszaállt!"
     reset-everyone: "<dark_green>Visszaállítottad a(z) [name] kihívást mindenkinek, aki teljesítette ([number])!"
     reset-everyone-confirm: "<red>Ez minden játékosnál visszaállítja a(z) [name] kihívást, az offline játékosoknál is. A művelet nem vonható vissza."
+    import-count: "<dark_green>Importálva: [challenges] kihívás és [levels] szint."
     not-completed: "<dark_green>Ez a kihívás még nem fejeződött be!"
     migrate-start: "<dark_green>Kezdje el a kihívások bővítési adatainak áttelepítését."
     migrate-end: "<dark_green>Challenges addon adatok új formátumba frissítve."
@@ -1241,6 +1244,11 @@ challenges:
     no-challenges: "<red>A kihívások még nem valósultak meg ezen a világon!"
     no-challenges-admin: "<red>A kihívások még nem valósultak meg ezen a világon! Használja a <dark_purple>/[command] <red>billentyűket a hozzáadásukhoz!"
     missing-arguments: "<red>A parancsból hiányoznak az argumentumok."
+    no-permission: "<red>Nincs engedélyed a kihívás teljesítéséhez."
+    unknown-player: "<red>[name] ismeretlen játékos!"
+    no-file: "<red>A(z) [file] fájl nem található."
+    file-exist: "<red>A(z) [file] fájl már létezik, és nem lesz felülírva."
+    not-a-gamemode-world: "<red>A(z) [world] világ nem játékmód világ."
     no-multiple-permission: "<red>Nincs engedélye arra, hogy ezt a kihívást egyszerre többször teljesítse."
     invalid-level: "<red>A [level] szint érvénytelen adatokat tartalmaz. Nem töltődik be az adatbázisból!"
     invalid-challenge: "<red>Challenge [challenge] érvénytelen adatokat tartalmaz. Nem töltődik be az adatbázisból!"

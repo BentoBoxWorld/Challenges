@@ -1,8 +1,9 @@
 package world.bentobox.challenges.managers;
 
 
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -270,26 +271,15 @@ public class ChallengesManager
         // null as input.
         if (challenge == null)
         {
-            if (!silent)
-            {
-                Utils.sendMessage(user,
-                    world,
-                    Constants.LOAD_ERROR,
-                    Constants.PARAMETER_VALUE, "NULL");
-            }
+            this.notifyUser(silent, user, world, Constants.LOAD_ERROR, Constants.PARAMETER_VALUE, "NULL");
 
             return false;
         }
 
         if (!challenge.isValid())
         {
-            if (!silent)
-            {
-                Utils.sendMessage(user,
-                    world,
-                    Constants.ERRORS + "invalid-challenge",
-                    Constants.PARAMETER_CHALLENGE, challenge.getUniqueId());
-            }
+            this.notifyUser(silent, user, world, Constants.ERRORS + "invalid-challenge",
+                Constants.PARAMETER_CHALLENGE, challenge.getUniqueId());
 
             this.addon.logWarning("Data for challenge `" + challenge.getUniqueId() + "` is not valid. It could be NULL element in item-stack!");
 
@@ -297,44 +287,38 @@ public class ChallengesManager
             challenge.setDeployed(false);
         }
 
-        if (this.challengeCacheData.containsKey(challenge.getUniqueId()))
-        {
-            if (!overwrite)
-            {
-                if (!silent)
-                {
-                    Utils.sendMessage(user,
-                        world,
-                        Constants.MESSAGES + "load-skipping",
-                        Constants.PARAMETER_VALUE, challenge.getFriendlyName());
-                }
+        boolean exists = this.challengeCacheData.containsKey(challenge.getUniqueId());
 
-                return false;
-            }
-            else
-            {
-                if (!silent)
-                {
-                    Utils.sendMessage(user,
-                        world,
-                        Constants.MESSAGES + "load-overwriting",
-                        Constants.PARAMETER_VALUE, challenge.getFriendlyName());
-                }
-            }
-        }
-        else
+        if (exists && !overwrite)
         {
-            if (!silent)
-            {
-                Utils.sendMessage(user,
-                    world,
-                    Constants.MESSAGES + "load-add",
-                    Constants.PARAMETER_VALUE, challenge.getFriendlyName());
-            }
+            this.notifyUser(silent, user, world, Constants.MESSAGES + "load-skipping",
+                Constants.PARAMETER_VALUE, challenge.getFriendlyName());
+            return false;
         }
+
+        this.notifyUser(silent, user, world, Constants.MESSAGES + (exists ? "load-overwriting" : "load-add"),
+            Constants.PARAMETER_VALUE, challenge.getFriendlyName());
 
         this.challengeCacheData.put(challenge.getUniqueId(), challenge);
         return true;
+    }
+
+
+    /**
+     * Sends the message to the user, unless it must be silent.
+     *
+     * @param silent - if true, no message is sent
+     * @param user - user who receives the message
+     * @param world - world where the message belongs to
+     * @param message - translation key
+     * @param parameters - translation parameters
+     */
+    private void notifyUser(boolean silent, User user, World world, String message, String... parameters)
+    {
+        if (!silent)
+        {
+            Utils.sendMessage(user, world, message, parameters);
+        }
     }
 
 
@@ -369,26 +353,14 @@ public class ChallengesManager
         // null as input.
         if (level == null)
         {
-            if (!silent)
-            {
-                Utils.sendMessage(user,
-                    world,
-                    Constants.LOAD_ERROR,
-                    Constants.PARAMETER_VALUE, "NULL");
-            }
+            this.notifyUser(silent, user, world, Constants.LOAD_ERROR, Constants.PARAMETER_VALUE, "NULL");
 
             return false;
         }
 
         if (!level.isValid())
         {
-            if (!silent)
-            {
-                Utils.sendMessage(user,
-                    world,
-                    Constants.ERRORS + "invalid-level",
-                    "[level]", level.getUniqueId());
-            }
+            this.notifyUser(silent, user, world, Constants.ERRORS + "invalid-level", "[level]", level.getUniqueId());
 
             this.addon.logWarning("Data for level `" + level.getUniqueId() + "` is not valid. It could be NULL element in item-stack!");
             return false;
@@ -411,41 +383,17 @@ public class ChallengesManager
             return false;
         }
 
-        if (this.levelCacheData.containsKey(level.getUniqueId()))
-        {
-            if (!overwrite)
-            {
-                if (!silent)
-                {
-                    Utils.sendMessage(user,
-                        world,
-                        Constants.MESSAGES + "load-skipping",
-                        Constants.PARAMETER_VALUE, level.getFriendlyName());
-                }
+        boolean exists = this.levelCacheData.containsKey(level.getUniqueId());
 
-                return false;
-            }
-            else
-            {
-                if (!silent)
-                {
-                    Utils.sendMessage(user,
-                        world,
-                        Constants.MESSAGES + "load-overwriting",
-                        Constants.PARAMETER_VALUE, level.getFriendlyName());
-                }
-            }
-        }
-        else
+        if (exists && !overwrite)
         {
-            if (!silent)
-            {
-                Utils.sendMessage(user,
-                    world,
-                    Constants.MESSAGES + "load-add",
-                    Constants.PARAMETER_VALUE, level.getFriendlyName());
-            }
+            this.notifyUser(silent, user, world, Constants.MESSAGES + "load-skipping",
+                Constants.PARAMETER_VALUE, level.getFriendlyName());
+            return false;
         }
+
+        this.notifyUser(silent, user, world, Constants.MESSAGES + (exists ? "load-overwriting" : "load-add"),
+            Constants.PARAMETER_VALUE, level.getFriendlyName());
 
         this.levelCacheData.put(level.getUniqueId(), level);
         return true;
@@ -463,7 +411,7 @@ public class ChallengesManager
 
         this.savePlayerData(playerID.toString());
 
-        // TODO: It would be necessary to remove also data, if they stores islands.
+        // Data that is stored per island is not removed.
         // Unfortunately, I do not know all worlds. Checking everything would be bad. Probably, I could
         // add extra map that links players with their cached island data?
     }
@@ -526,14 +474,12 @@ public class ChallengesManager
 
         for (String uniqueID : level.getChallenges())
         {
-            if (!this.challengeCacheData.containsKey(uniqueID))
+            if (!this.challengeCacheData.containsKey(uniqueID) &&
+                (!this.challengeDatabase.objectExists(uniqueID) ||
+                    !this.loadChallenge(this.challengeDatabase.loadObject(uniqueID), Bukkit.getWorld(level.getWorld()), false, null, true)))
             {
-                if (!this.challengeDatabase.objectExists(uniqueID) ||
-                    !this.loadChallenge(this.challengeDatabase.loadObject(uniqueID), Bukkit.getWorld(level.getWorld()), false, null, true))
-                {
-                    this.addon.logError("Cannot find " + uniqueID + " challenge for " + level.getUniqueId());
-                    return false;
-                }
+                this.addon.logError("Cannot find " + uniqueID + " challenge for " + level.getUniqueId());
+                return false;
             }
         }
 
@@ -954,9 +900,8 @@ public class ChallengesManager
 
             if (this.settings.getLifeSpan() > 0)
             {
-                Calendar calendar = Calendar.getInstance();
-                calendar.add(Calendar.DAY_OF_YEAR, -this.settings.getLifeSpan());
-                long survivalTime = calendar.getTimeInMillis();
+                long survivalTime = ZonedDateTime.now(ZoneId.systemDefault()).
+                    minusDays(this.settings.getLifeSpan()).toInstant().toEpochMilli();
 
                 Iterator<LogEntry> entryIterator = cachedData.getHistory().iterator();
 
@@ -1126,7 +1071,8 @@ public class ChallengesManager
 
 
     /**
-     * Reset the challenge with given ID to zero time / not done
+     * Reset the challenge with given ID to not done, and forget when it was last completed so that
+     * the player does not have to wait for its timeout.
      *
      * @param storageDataID - playerData ID
      * @param challengeID - challenge ID
@@ -1134,7 +1080,9 @@ public class ChallengesManager
     private void resetChallenge(@NonNull String storageDataID, @NonNull String challengeID)
     {
         this.addPlayerData(storageDataID);
-        this.playerCacheData.get(storageDataID).setChallengeTimes(challengeID, 0);
+        ChallengesPlayerData data = this.playerCacheData.get(storageDataID);
+        data.getChallengeStatus().remove(challengeID);
+        data.getChallengesTimestamp().remove(challengeID);
         // Save
         this.savePlayerData(storageDataID);
     }
@@ -1664,7 +1612,7 @@ public class ChallengesManager
     /**
      * Resets the given challenge for everyone who has completed it, including players who are offline. The
      * stored data is read off the main thread; the reset itself and the returned future complete on the main
-     * thread. Unlike a single reset this also forgets the last completion time, so nobody is left waiting for
+     * thread. Like a single reset this also forgets the last completion time, so nobody is left waiting for
      * the challenge's timeout.
      *
      * @param challenge - Challenge that must be reset.
@@ -2094,12 +2042,12 @@ public class ChallengesManager
      */
     public List<String> getAllChallengesNames(@NonNull World world)
     {
-        return this.islandWorldManager.getAddon(world).map(gameMode ->
+        return this.islandWorldManager.getAddon(world).<List<String>>map(gameMode ->
             this.challengeCacheData.values().stream().
                 filter(challenge -> challenge.matchGameMode(gameMode.getDescription().getName())).
                 sorted(this.challengeComparator).
                 map(Challenge::getUniqueId).
-                collect(Collectors.toList())).
+                collect(Collectors.toCollection(ArrayList::new))).
             orElse(Collections.emptyList());
     }
 
@@ -2112,11 +2060,11 @@ public class ChallengesManager
      */
     public List<Challenge> getAllChallenges(@NonNull World world)
     {
-        return this.islandWorldManager.getAddon(world).map(gameMode ->
+        return this.islandWorldManager.getAddon(world).<List<Challenge>>map(gameMode ->
             this.challengeCacheData.values().stream().
                 filter(challenge -> challenge.matchGameMode(gameMode.getDescription().getName())).
                 sorted(this.challengeComparator).
-                collect(Collectors.toList())).
+                collect(Collectors.toCollection(ArrayList::new))).
             orElse(Collections.emptyList());
     }
 
@@ -2129,12 +2077,12 @@ public class ChallengesManager
     public List<Challenge> getFreeChallenges(@NonNull World world)
     {
         // Free Challenges hides under FREE level.
-        return this.islandWorldManager.getAddon(world).map(gameMode ->
+        return this.islandWorldManager.getAddon(world).<List<Challenge>>map(gameMode ->
             this.challengeCacheData.values().stream().
                 filter(challenge -> challenge.getLevel().equals(FREE) &&
                     challenge.matchGameMode(gameMode.getDescription().getName())).
                 sorted(Comparator.comparing(Challenge::getOrder)).
-                collect(Collectors.toList())).
+                collect(Collectors.toCollection(ArrayList::new))).
                 orElse(Collections.emptyList());
     }
 
@@ -2164,7 +2112,7 @@ public class ChallengesManager
                 filter(Objects::nonNull).
                 filter(challenge -> includeUndeployed || challenge.isDeployed()).
                 sorted(Comparator.comparing(Challenge::getOrder)).
-                collect(Collectors.toList());
+                collect(Collectors.toCollection(ArrayList::new));
     }
 
 
@@ -2247,7 +2195,7 @@ public class ChallengesManager
 
     /**
      * This method removes challenge from cache and memory.
-     * TODO: This will not remove challenge from user data. Probably should do it.
+     * The challenge is not removed from user data.
      * @param challenge that must be removed.
      */
     public void deleteChallenge(Challenge challenge)
@@ -2355,11 +2303,11 @@ public class ChallengesManager
      */
     private List<ChallengeLevel> getLevels(String gameMode)
     {
-        // TODO: Probably need to check also database.
+        // Only levels that are loaded in the cache are returned.
         return this.levelCacheData.values().stream().
             sorted(ChallengeLevel::compareTo).
             filter(level -> level.matchGameMode(gameMode)).
-            collect(Collectors.toList());
+            collect(Collectors.toCollection(ArrayList::new));
     }
 
 
@@ -2370,12 +2318,12 @@ public class ChallengesManager
      */
     public List<String> getLevelNames(@NonNull World world)
     {
-        return this.islandWorldManager.getAddon(world).map(gameMode ->
+        return this.islandWorldManager.getAddon(world).<List<String>>map(gameMode ->
             this.levelCacheData.values().stream().
                 sorted(ChallengeLevel::compareTo).
                 filter(level -> level.matchGameMode(gameMode.getDescription().getName())).
                 map(ChallengeLevel::getUniqueId).
-                collect(Collectors.toList())).
+                collect(Collectors.toCollection(ArrayList::new))).
             orElse(Collections.emptyList());
     }
 
@@ -2549,7 +2497,7 @@ public class ChallengesManager
 
     /**
      * This method removes challenge level from cache and memory.
-     * TODO: This will not remove level from user data. Probably should do it.
+     * The level is not removed from user data.
      * @param challengeLevel Level that must be removed.
      */
     public void deleteChallengeLevel(ChallengeLevel challengeLevel)

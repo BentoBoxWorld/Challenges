@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -54,7 +53,8 @@ public abstract class UnifiedMultiSelector<T> extends PagedSelector<T> {
         this.mode = mode;
         this.consumer = consumer;
         this.selectedElements = new HashSet<>();
-        this.elements = (elements != null) ? elements : getElements(); // Use provided elements or get them from subclass
+        // Use provided elements or get them from subclass. Copied, as the source list may be immutable.
+        this.elements = new ArrayList<>(elements != null ? elements : getElements());
         this.elements.sort(Comparator.comparing(this::elementToString));
         this.filterElements = this.elements;
     }
@@ -125,7 +125,7 @@ public abstract class UnifiedMultiSelector<T> extends PagedSelector<T> {
             this.filterElements = this.elements.stream()
                     .filter(element -> elementToString(element).toLowerCase(Locale.ENGLISH)
                             .contains(this.searchString.toLowerCase(Locale.ENGLISH)))
-                    .distinct().collect(Collectors.toList());
+                    .distinct().toList();
         }
     }
 

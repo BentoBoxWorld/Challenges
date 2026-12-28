@@ -42,7 +42,7 @@ challenges:
       choose-challenge: "<black><bold>Виберіть завдання"
       choose-level: "<black><bold>Виберіть рівень"
       choose-player: "<black><bold>Виберіть програвач"
-      library: Бібліотека <black><bold>
+      library: "<black><bold>Бібліотека"
       manage-blocks: "<black><bold>Керувати блоками"
       manage-entities: "<black><bold>Керувати сутностями"
       type-selector: "<black><bold>Вибір типу завдання"
@@ -155,13 +155,13 @@ challenges:
         name: "<white><bold>Бібліотека"
         description: |-
           <gray>Відкриває паблік
-          Бібліотека <gray>викликів.
+          <gray>Бібліотека викликів.
         downloading: "<gray>Завантаження бібліотеки\n<gray>запроваджено..."
       import_database:
         name: "<white><bold>Імпорт бази даних"
         description: |-
           <gray>Дозволяє імпортувати експортовані
-          База даних викликів <gray>.
+          <gray>База даних викликів.
       import_template:
         name: "<white><bold>Імпортувати шаблон"
         description: |-
@@ -208,7 +208,7 @@ challenges:
         description: |-
           <gray>Конкретний опис
           <gray>за виклик. Колір
-          До нього необхідно застосувати коди <gray>.
+          <gray>До нього необхідно застосувати коди.
         value: "<gray>Поточний опис:"
       environment:
         name: "<white><bold>Розмір"
@@ -217,7 +217,7 @@ challenges:
           <gray>оцініть завдання
           <gray>можна завершити.
         enabled: "<dark_green>"
-        disabled: і c
+        disabled: "<red>"
       order:
         name: "<white><bold>Порядок"
         description: |-
@@ -236,7 +236,7 @@ challenges:
         name: "<white><bold>Заблокований значок"
         description: |-
           <gray>Дозволяє змінювати заблоковані
-          значок рівня <gray>.
+          <gray>значок рівня.
       required_permissions:
         name: "<white><bold>Необхідні дозволи"
         description: |-
@@ -317,7 +317,7 @@ challenges:
           <gray>Дозволяє додати which
           <gray>елементів слід ігнорувати
           <gray>будь-які метадані, які
-          Їм призначається <gray>.
+          <gray>Їм призначається.
         title: "<gray>елементів:"
         list: " <dark_gray>- [item]"
         none: "<gray>Елементи не додано."
@@ -327,7 +327,7 @@ challenges:
           <gray>Дозволяє видалити які
           <gray>елементів слід ігнорувати
           <gray>будь-які метадані, які
-          Їм призначається <gray>.
+          <gray>Їм призначається.
       remove_experience:
         name: "<white><bold>Видалити досвід"
         description: |-
@@ -422,7 +422,7 @@ challenges:
         description: |-
           <gray>Конкретний повторний текст винагороди
           <gray>за виклик. Колір
-          До нього необхідно застосувати коди <gray>.
+          <gray>До нього необхідно застосувати коди.
         value: "<gray>Поточний текст:"
       reward_items:
         name: "<white><bold>Нагородні предмети"
@@ -692,7 +692,7 @@ challenges:
         disabled: "<red>Без очищення кешу"
       player:
         name: "<white><bold>[name]"
-        description: 'Власник острова <gray>: [owner]'
+        description: "<gray>Власник острова: [owner]"
         members: "<gray>членів острова:"
         member: "<dark_gray>- [name]"
         no-island: |-
@@ -702,7 +702,7 @@ challenges:
         name: "<white><bold>Виберіть список користувачів"
         description: |-
           <gray>Виберіть список користувачів
-          Має бути показано <gray>.
+          <gray>Має бути показано.
         enabled: "<dark_green>"
         disabled: "<red>"
         online: Онлайн гравці
@@ -722,7 +722,7 @@ challenges:
         title: "<gray>Вибрані матеріали:"
         material: "<dark_gray>- [material]"
       material:
-        name: "<dark_gray>- [material]"
+        name: "<white><bold>[material]"
         description: "<gray>Ідентифікатор матеріалу: [id]"
         selected: "<dark_green>Вибрано"
       add_entity:
@@ -1139,7 +1139,7 @@ challenges:
           command: "  <gray>- <yellow>[command]"
       library:
         author: "<gray>від <yellow>[author]"
-        version: "<gray>Made with Challenges <yellow>[version]"
+        version: "<gray>Створено в Challenges <yellow>[version]"
         lang: "<gray>Мова: <yellow>[lang]"
         gamemode: "<gray>Основний для <yellow>[gamemode]"
   conversations:
@@ -1189,7 +1189,9 @@ challenges:
     file-name-exist: "<red>Файл із назвою '[id]' існує. Неможливо перезаписати."
     write-search: "<yellow>Введіть пошукове значення. (напишіть 'cancel', щоб вийти)"
     search-updated: "<green>Значення пошуку оновлено."
-    enter-formula: "<green>Введіть формулу, яка використовує тільки заповнювачі PAPI та символи =,<>,<+,>=, ==, !=, AND, OR.\n<green>Приклад: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100"
+    enter-formula: |-
+      <green>Введіть формулу, яка використовує тільки заповнювачі PAPI та символи =,<>,<=,>=, ==, !=, AND, OR.
+      <green>Приклад: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
     confirm-instruction: "<gray>Введіть '<green>confirm<gray>' у чат, щоб продовжити, або '<red>cancel<gray>', щоб скасувати."
     input-repeat-count: "<yellow>Будь ласка, введіть кількість повторень у чат. Введіть 0 для необмежених повторень."
   titles:
@@ -1204,6 +1206,7 @@ challenges:
     reset-all: "<dark_green>Усі завдання [player] скинуто!"
     reset-everyone: "<dark_green>Ви скинули виклик [name] для всіх, хто його виконав ([number])!"
     reset-everyone-confirm: "<red>Виклик [name] буде скинуто для всіх гравців, зокрема й тих, хто не в мережі. Цю дію не можна скасувати."
+    import-count: "<dark_green>Імпортовано завдань: [challenges], рівнів: [levels]."
     not-completed: "<dark_green>Це завдання ще не завершено!"
     migrate-start: "<dark_green>Розпочати міграцію даних аддонів викликів."
     migrate-end: "<dark_green>Дані надбудови Challenges оновлено до нового формату."
@@ -1244,7 +1247,12 @@ challenges:
     cannot-remove-items: "<red>Деякі предмети не можна видалити з вашого інвентарю!"
     no-challenges: "<red>Виклики ще не реалізовані в цьому світі!"
     no-challenges-admin: "<red>Виклики ще не реалізовані в цьому світі! Використовуйте <dark_purple>/[command] <red>, щоб додати їх!"
-    missing-arguments: У команді <red>відсутні аргументи.
+    missing-arguments: "<red>У команді відсутні аргументи."
+    no-permission: "<red>У вас немає дозволу на виконання цього завдання."
+    unknown-player: "<red>[name] - невідомий гравець!"
+    no-file: "<red>Файл [file] не знайдено."
+    file-exist: "<red>Файл [file] вже існує і не буде перезаписаний."
+    not-a-gamemode-world: "<red>Світ [world] не є світом ігрового режиму."
     no-multiple-permission: "<red>Ви не маєте дозволу виконувати це завдання кілька разів одночасно."
     invalid-level: "<red>Рівень [level] містить недійсні дані. Він не буде завантажений з бази даних!"
     invalid-challenge: "<red>Завдання [challenge] містить недійсні дані. Він не буде завантажений з бази даних!"

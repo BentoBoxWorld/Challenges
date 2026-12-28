@@ -9,10 +9,7 @@ challenges:
         description: Comando de administrador principal. Abrir GUI.
         parameters: ''
       reload:
-        description: >-
-          Recargar desafíos desde la base de datos
-
-          El parámetro hard significa que el addon restablecerá la conexión a la base de datos.
+        description: "Recargar desafíos desde la base de datos"
         parameters: ''
       show:
         description: Imprime todos los desafíos en el chat que existen en este mundo.
@@ -63,7 +60,7 @@ challenges:
       biome-selector: "<black><bold>Selector de bioma"
     buttons:
       free-challenges:
-        name: "<white><bold>desafíos gratuitos"
+        name: "<white><bold>Desafíos gratuitos"
         description: |-
           <gray>Muestra una lista de
           <gray>desafíos gratuitos
@@ -85,7 +82,7 @@ challenges:
         name: "<white><bold>Aumento"
         description: "<gray>Aumentar en <yellow>[number]"
       accept:
-        name: "<white><bold>completo"
+        name: "<white><bold>Completar"
         description: |-
           <gray>Completa el desafío <yellow>[number]
           <gray>veces)
@@ -134,7 +131,7 @@ challenges:
           <gray>Permite elegir y eliminar
           <gray>un nivel.
       edit_settings:
-        name: Configuración <white><bold>
+        name: "<white><bold>Configuración"
         description: |-
           <gray>Permite ver y editar
           <gray>configuración de un complemento.
@@ -150,12 +147,12 @@ challenges:
           <gray>Elimina completamente los desafíos
           <gray>y niveles de la base de datos.
       user_wipe:
-        name: "<white><bold>borrado de usuario"
+        name: "<white><bold>Borrado de usuario"
         description: |-
           <gray>borra completamente al usuario
           <gray>datos de la base de datos.
       library:
-        name: Biblioteca <white><bold>
+        name: "<white><bold>Biblioteca"
         description: |-
           <gray>Abre un público
           <gray>biblioteca de desafíos.
@@ -166,7 +163,7 @@ challenges:
           <gray>Permite importar exportado
           <gray>base de datos de desafíos.
       import_template:
-        name: Plantilla de importación <white><bold>
+        name: "<white><bold>Plantilla de importación"
         description: |-
           <gray>Permite importar plantilla
           <gray>archivo con desafíos.
@@ -176,22 +173,22 @@ challenges:
           <gray>Permite exportar base de datos
           <gray>a un archivo local.
       properties:
-        name: Propiedades <white><bold>
+        name: "<white><bold>Propiedades"
         description: "<gray>Ver todas las propiedades principales."
       requirements:
-        name: Requisitos <white><bold>
+        name: "<white><bold>Requisitos"
         description: "<gray>Ver propiedades de requisitos."
       rewards:
-        name: Recompensas <white><bold>
+        name: "<white><bold>Recompensas"
         description: "<gray>Ver propiedades de recompensas."
       deployed:
-        name: Implementación <white><bold>
+        name: "<white><bold>Implementación"
         description: |-
           <gray>Alternar si el desafío es
           <gray>implementado y los usuarios pueden
           <gray>complétalo.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       name:
         name: "<white><bold>Nombre"
         description: |-
@@ -204,17 +201,17 @@ challenges:
           <gray>Alternar si el desafío debe
           <gray>oculto al jugador después
           <gray>está completo.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       description:
-        name: "<white><bold>descripción"
+        name: "<white><bold>Descripción"
         description: |-
           <gray>La descripción específica
           <gray>para el desafío. El color
-          Se le deben aplicar códigos <gray>.
+          <gray>Se le deben aplicar códigos.
         value: "<gray>Descripción actual:"
       environment:
-        name: Dimensión <white><bold>
+        name: "<white><bold>Dimensión"
         description: |-
           <gray>Permite limitar en que
           <gray>dimensión del desafío
@@ -231,12 +228,12 @@ challenges:
           <gray>nombres de identificación únicos.
         value: "<gray>Orden actual: <yellow>[number]"
       icon:
-        name: Icono <white><bold>
+        name: "<white><bold>Icono"
         description: |-
           <gray>Permite cambiar icono
           <gray>para este desafío.
       locked_icon:
-        name: "<white><bold>icono bloqueado"
+        name: "<white><bold>Icono bloqueado"
         description: |-
           <gray>Permite cambiar bloqueado
           <gray>icono de nivel.
@@ -246,7 +243,7 @@ challenges:
           <gray>Permite el cambio requerido
           <gray>permisos para esto
           <gray>desafío para ser completable.
-        title: "<gray>permisos:"
+        title: "<gray>Permisos:"
         permission: " <dark_gray>- [permission]"
         none: "<gray>Los permisos no están establecidos."
       remove_entities:
@@ -257,15 +254,15 @@ challenges:
           <gray>ser eliminado del mundo
           <gray>después de completar el
           <gray>desafío.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       required_entities:
-        name: "<white><bold>entidades requeridas"
+        name: "<white><bold>Entidades requeridas"
         description: |-
           <gray>Permite el cambio requerido
           <gray>entidades para esto
           <gray>desafío para ser completable.
-        title: "<gray>entidades:"
+        title: "<gray>Entidades:"
         list: " <dark_gray>- [number] x [entity]"
         none: "<gray>Entidades no se agregan."
       remove_blocks:
@@ -276,17 +273,17 @@ challenges:
           <gray>ser eliminado del mundo
           <gray>después de completar el
           <gray>desafío.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       required_blocks:
         name: "<white><bold>Bloques requeridos"
         description: |-
           <gray>Permite el cambio requerido
           <gray>bloques para esto
           <gray>desafío para ser completable.
-        title: "<gray>bloques:"
+        title: "<gray>Bloques:"
         list: " <dark_gray>- [number] x [block]"
-        none: "<gray>bloques no se agregan."
+        none: "<gray>No se han añadido bloques."
       search_radius:
         name: "<white><bold>Radio de búsqueda"
         description: |-
@@ -303,15 +300,15 @@ challenges:
           <gray>será eliminado del inventario
           <gray>después de completar el
           <gray>desafío.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       required_items:
         name: "<white><bold>Artículos requeridos"
         description: |-
           <gray>Permite el cambio requerido
           <gray>artículos para esto
           <gray>desafío para ser completable.
-        title: "<gray>artículos:"
+        title: "<gray>Artículos:"
         list: " <dark_gray>- [number] x [item]"
         none: "<gray>Los artículos no se agregan."
       add_ignored_meta:
@@ -320,8 +317,8 @@ challenges:
           <gray>Permite agregar cual
           <gray>elementos deben ignorarse
           <gray>cualquier metadato que
-          Se les asigna <gray>.
-        title: "<gray>artículos:"
+          <gray>Se les asigna.
+        title: "<gray>Artículos:"
         list: " <dark_gray>- [item]"
         none: "<gray>Los artículos no se agregan."
       remove_ignored_meta:
@@ -330,7 +327,7 @@ challenges:
           <gray>Permite eliminar qué
           <gray>elementos deben ignorarse
           <gray>cualquier metadato que
-          Se les asigna <gray>.
+          <gray>Se les asigna.
       remove_experience:
         name: "<white><bold>Eliminar experiencia"
         description: |-
@@ -339,8 +336,8 @@ challenges:
           <gray>será eliminado del jugador
           <gray>después de completar el
           <gray>desafío.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       required_experience:
         name: "<white><bold>Experiencia requerida"
         description: |-
@@ -363,8 +360,8 @@ challenges:
           <gray>será eliminado del jugador
           <gray>cuenta después de completar
           <gray>el desafío.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       required_money:
         name: "<white><bold>Dinero requerido"
         description: |-
@@ -373,7 +370,7 @@ challenges:
           <gray>explica el desafío.
         value: "<gray>Valor actual: <yellow>[number]"
       statistic:
-        name: "<white><bold>estadística"
+        name: "<white><bold>Estadística"
         description: |-
           <gray>Permite cambiar el
           <gray>tipo de estadística que es
@@ -393,10 +390,10 @@ challenges:
           <gray>valor estadístico
           <gray>se reducirá después de completar
           <gray>el desafío.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       statistic_blocks:
-        name: Bloque de destino <white><bold>
+        name: "<white><bold>Bloque de destino"
         description: |-
           <gray>Permite cambiar el
           <gray>bloque objetivo estadístico.
@@ -408,7 +405,7 @@ challenges:
           <gray>elemento objetivo estadístico.
         value: "<gray>Artículo actual: <yellow>[item]"
       statistic_entities:
-        name: "<white><bold>entidad objetivo"
+        name: "<white><bold>Entidad objetivo"
         description: |-
           <gray>Permite cambiar el
           <gray>entidad objetivo estadística.
@@ -425,14 +422,14 @@ challenges:
         description: |-
           <gray>El texto específico de recompensa repetida
           <gray>para el desafío. El color
-          Se le deben aplicar códigos <gray>.
+          <gray>Se le deben aplicar códigos.
         value: "<gray>Texto actual:"
       reward_items:
-        name: "<white><bold>artículos de recompensa"
+        name: "<white><bold>Artículos de recompensa"
         description: |-
           <gray>Permite cambiar recompensa
           <gray>artículos.
-        title: "<gray>artículos:"
+        title: "<gray>Artículos:"
         list: " <dark_gray>- [number] x [item]"
         none: "<gray>Los artículos no se agregan."
       repeat_reward_items:
@@ -441,11 +438,11 @@ challenges:
           <gray>Permite cambiar repetición
           <gray>artículos de recompensa por esto
           <gray>desafío.
-        title: "<gray>artículos:"
+        title: "<gray>Artículos:"
         list: " <dark_gray>- [number] x [item]"
         none: "<gray>Los artículos no se agregan."
       reward_experience:
-        name: Experiencia de recompensa <white><bold>
+        name: "<white><bold>Experiencia de recompensa"
         description: |-
           <gray>Permite cambiar el
           <gray>experiencia de recompensa para
@@ -465,7 +462,7 @@ challenges:
           <gray>dinero de recompensa.
         value: "<gray>Valor actual: <yellow>[number]"
       repeat_reward_money:
-        name: "<white><bold>repetir dinero de recompensa"
+        name: "<white><bold>Repetir dinero de recompensa"
         description: |-
           <gray>Permite cambiar el
           <gray>repetir dinero de recompensa
@@ -517,13 +514,13 @@ challenges:
           <dark_gray>que completó el desafío.
         value: "<gray>Comandos actuales:"
       repeatable:
-        name: "<white><bold>repetible"
+        name: "<white><bold>Repetible"
         description: |-
           <gray>Permite alternar si
           <gray>el desafío es
           <gray>repetible.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       repeat_count:
         name: "<white><bold>Recuento de repeticiones"
         description: |-
@@ -534,7 +531,7 @@ challenges:
         value: "<gray>Valor actual: <yellow>[number]"
         value-infinite: "<gray>Valor actual: <yellow>[number] <gray>(ilimitado)"
       cool_down:
-        name: "<white><bold>enfriamiento"
+        name: "<white><bold>Enfriamiento"
         description: |-
           <gray>Permite cambiar el
           <gray>segundos de enfriamiento que
@@ -543,7 +540,7 @@ challenges:
           <gray>finalizaciones.
         value: "<gray>Valor actual: <yellow>[time]"
       challenges:
-        name: Desafíos <white><bold>
+        name: "<white><bold>Desafíos"
         description: |-
           <gray>Ver desafíos asignados
           <gray>al nivel.
@@ -575,57 +572,57 @@ challenges:
           <gray>se reinicia cuando el usuario se va
           <gray>isla o crea una nueva
           <gray>isla.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       broadcast:
         name: "<white><bold>Transmisión"
         description: |-
           <gray>Desafío de transmisiones y
           <gray>nivel completado por primera vez
           <gray>para todos.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       remove_completed:
         name: "<white><bold>Ocultar completado"
         description: |-
           <gray>Oculta desafíos completados
           <gray>del menú.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       glow_completed:
         name: "<white><bold>Resplandor completado"
         description: |-
           <gray>Añade brillo de encantamiento
           <gray>a los desafíos completados.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       store_history:
-        name: Historial de la tienda <white><bold>
+        name: "<white><bold>Guardar historial"
         description: |-
           <gray>Almacena historial interno
           <gray>cuando cada desafío es
           <gray>completado.
           <gray>Actualmente solo visible
           <gray>en la base de datos.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       data_per_island:
-        name: "<white><bold>tienda por isla"
+        name: "<white><bold>Guardar por isla"
         description: |-
           <gray>Almacena el completado
           <gray>desafíos por isla.
           <gray>Se compartirá el progreso
           <gray>con todos los jugadores del equipo.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       show_title:
         name: "<white><bold>Mostrar título"
         description: |-
           <gray>Muestra el título cuando
           <gray>desafío o nivel
           <gray>está completado.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       gamemode_gui:
         name: "<white><bold>GUI de selección de modo de juego"
         description: |-
@@ -633,8 +630,8 @@ challenges:
           <gray>está disponible a través de /challenges
           <gray>comando.
           <red>Requiere reiniciar el servidor.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       locked_level_icon:
         name: "<white><bold>Icono de nivel bloqueado predeterminado"
         description: |-
@@ -664,8 +661,8 @@ challenges:
           <gray>si la GUI muestra la selección de GameMode
           <gray>o desafíos para el mundo actual.
           <red>Requiere reiniciar el servidor.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       visibility_mode:
         name: "<white><bold>Modo de visibilidad"
         description: |-
@@ -678,14 +675,14 @@ challenges:
         hidden: Mostrar todos los desafíos
         toggleable: Permitir alternar
       include_undeployed:
-        name: "<white><bold>incluye desafíos no implementados"
+        name: "<white><bold>Incluye desafíos no implementados"
         description: |-
           <gray>Indica si no está implementado
           <gray>desafíos deben ser
           <gray>contado para el nivel
           <gray>finalización.
-        enabled: "<dark_green>habilitado"
-        disabled: etc. deshabilitado
+        enabled: "<dark_green>Habilitado"
+        disabled: "<red>Deshabilitado"
       download:
         name: "<white><bold>Descargar bibliotecas"
         description: |-
@@ -696,7 +693,7 @@ challenges:
       player:
         name: "<white><bold>[name]"
         description: "<gray>Propietario de la isla: [owner]"
-        members: "<gray>miembros de la isla:"
+        members: "<gray>Miembros de la isla:"
         member: "<dark_gray>- [name]"
         no-island: |-
           <red>El jugador no tiene
@@ -710,7 +707,7 @@ challenges:
         disabled: "<red>"
         online: Jugadores en línea
         with_island: Jugadores con islas
-        in_world: jugadores en el mundo
+        in_world: "Jugadores en el mundo"
       add_block:
         name: "<white><bold>Agregar bloque"
         description: |-
@@ -727,14 +724,14 @@ challenges:
       material:
         name: "<white><bold>[material]"
         description: "<gray>ID de material: [id]"
-        selected: "<dark_green>seleccionado"
+        selected: "<dark_green>Seleccionado"
       add_entity:
         name: "<white><bold>Agregar entidad"
         description: |-
           <gray>Permite agregar un nuevo
           <gray>entidad a la lista.
       switch_entity:
-        name: "<white><bold>cambiar huevos"
+        name: "<white><bold>Cambiar huevos"
         description: |-
           <gray>Permite cambiar de
           <gray>huevos a cabezas de criaturas.
@@ -744,12 +741,12 @@ challenges:
           <gray>Permite eliminar
           <gray>entidades seleccionadas
           <gray>de listas.
-        title: "<gray>entidades seleccionadas:"
+        title: "<gray>Entidades seleccionadas:"
         entity: "<dark_gray>- [entity]"
       entity:
         name: "<white><bold>[entity]"
         description: "<gray>ID de entidad: [id]"
-        selected: "<dark_green>seleccionado"
+        selected: "<dark_green>Seleccionado"
       inventory_type:
         name: "<white><bold>Tipo de inventario"
         description: |-
@@ -787,7 +784,7 @@ challenges:
         description: |-
           <gray>Devuelve elementos seleccionados
           <gray>y abre la GUI anterior.
-        title: "<gray>seleccionado:"
+        title: "<gray>Seleccionado:"
         element: "<dark_gray>- [element]"
       statistic_element:
         name: "<white><bold>[statistic]"
@@ -962,7 +959,7 @@ challenges:
       biome:
           name: "<white><bold>[biome]"
           description: "<gray>ID del bioma: [id]"
-          selected: "<dark_green>seleccionado"
+          selected: "<dark_green>Seleccionado"
     tips:
       click-to-select: "<yellow>Haga clic en <gray>para seleccionar."
       click-to-choose: "<yellow>Haga clic en <gray>para elegir."
@@ -1018,9 +1015,9 @@ challenges:
           [requirements]
           [rewards]
         status:
-          completed: "<dark_green><bold>completado"
-          completed-times: "<dark_green>completado <gray><bold>[number] <reset><dark_green>vez(-s)"
-          completed-times-of: "<dark_green>completado <gray><bold>[number] <reset><dark_green>de <gray><bold>[max] <reset><dark_green>veces"
+          completed: "<dark_green><bold>Completado"
+          completed-times: "<dark_green>Completado <gray><bold>[number] <reset><dark_green>vez(-s)"
+          completed-times-of: "<dark_green>Completado <gray><bold>[number] <reset><dark_green>de <gray><bold>[max] <reset><dark_green>veces"
           completed-times-reached: "<dark_green><bold>Completado todo <gray>[max] <dark_green>veces"
         cooldown:
           lore: |-
@@ -1078,9 +1075,9 @@ challenges:
               [money-warning]
               [level]
             experience: "<gray><bold>Experiencia requerida: <reset><yellow>[number]"
-            experience-warning: "<yellow>experiencia será <red>eliminada"
+            experience-warning: "<yellow>Experiencia será <red>eliminada"
             money: "<gray><bold>Dinero requerido: <reset><yellow>[number]"
-            money-warning: "<yellow>dinero será <red>eliminado"
+            money-warning: "<yellow>Dinero será <red>eliminado"
             level: "<gray><bold>Nivel de isla requerido: <reset><yellow>[number]"
           statistic:
             lore: |-
@@ -1098,12 +1095,12 @@ challenges:
             [experience]
             [money]
             [commands]
-          item-title: "<gray>artículos:"
+          item-title: "<gray>Artículos:"
           item-value: "  <gray>- <yellow>[item]"
           items-value: "  <gray>- <yellow>[number] x [item]"
           experience: "<gray>Experiencia: <reset><yellow>[number]"
           money: "<gray>Dinero: <reset><yellow>[number]"
-          commands-title: "<gray>comandos:"
+          commands-title: "<gray>Comandos:"
           command: "  <gray>- <yellow>[command]"
         team-requirement: '<gold>Equipo: <yellow>[online] <gold>en línea (<yellow>[number] <gold>requeridos)'
         team-required: <red>Equipo requerido para completar
@@ -1114,11 +1111,11 @@ challenges:
           [waiver]
           [rewards]
         status:
-          completed: "<dark_green><bold>completado"
+          completed: "<dark_green><bold>Completado"
           completed-challenges-of: |-
             <dark_green>completado <gray><bold>[number] <reset><dark_green>de
             <gray><bold>[max] <reset><dark_green>desafíos.
-          locked: "<red><bold>bloqueado"
+          locked: "<red><bold>Bloqueado"
           missing-challenges: |-
             <gray>[number] más desafíos deben ser
             <gray>completado para desbloquear este nivel.
@@ -1133,12 +1130,12 @@ challenges:
             [experience]
             [money]
             [commands]
-          item-title: "<gray>artículos:"
+          item-title: "<gray>Artículos:"
           item-value: "  <gray>- <yellow>[item]"
           items-value: "  <gray>- <yellow>[number] x [item]"
           experience: "<gray>Experiencia: <reset><yellow>[number]"
           money: "<gray>Dinero: <reset><yellow>[number]"
-          commands-title: "<gray>comandos:"
+          commands-title: "<gray>Comandos:"
           command: "  <gray>- <yellow>[command]"
       library:
         author: "<gray>por <yellow>[author]"
@@ -1192,7 +1189,9 @@ challenges:
     file-name-exist: "<red>Existe un archivo con el nombre '[id]'. No se puede sobrescribir."
     write-search: "<yellow>Por favor escriba un valor de búsqueda. (escriba 'cancelar' para salir)"
     search-updated: "<green>Valor de búsqueda actualizado."
-    enter-formula: "<green>Introduce una fórmula que utilice marcadores de posición PAPI y símbolos =,<>,<+,>=, ==, !=, AND, OR solamente.\n<green>Ejemplo: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100"
+    enter-formula: |-
+      <green>Introduce una fórmula que utilice marcadores de posición PAPI y símbolos =,<>,<=,>=, ==, !=, AND, OR solamente.
+      <green>Ejemplo: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
     confirm-instruction: "<gray>Escribe '<green>confirm<gray>' en el chat para continuar, o '<red>cancel<gray>' para cancelar."
     input-repeat-count: "<yellow>Por favor ingresa el número de repeticiones en el chat. Ingresa 0 para repeticiones ilimitadas."
   titles:
@@ -1207,9 +1206,10 @@ challenges:
     reset-all: "<dark_green>¡Todos los desafíos [player] fueron reiniciados!"
     reset-everyone: "<dark_green>¡Reiniciaste el desafío [name] para todos los que lo habían completado ([number])!"
     reset-everyone-confirm: "<red>Esto reinicia el desafío [name] para todos los jugadores, incluidos los que están desconectados. No se puede deshacer."
+    import-count: "<dark_green>Se han importado [challenges] desafíos y [levels] niveles."
     not-completed: "<dark_green>¡Este desafío aún no se ha completado!"
     migrate-start: "<dark_green>Comenzar a migrar datos del complemento de desafíos."
-    migrate-end: Datos del complemento <dark_green>Challenges actualizados al nuevo formato.
+    migrate-end: "<dark_green>Datos del complemento Challenges actualizados al nuevo formato."
     migrate-not: "<dark_green>Todos los datos son válidos."
     start-downloading: "<dark_purple>Comenzando a descargar e importar la biblioteca de desafíos."
     you-completed-challenge: "<dark_green>¡Has completado el desafío [value]!"
@@ -1248,6 +1248,11 @@ challenges:
     no-challenges: "<red>¡Los desafíos aún no se han implementado en este mundo!"
     no-challenges-admin: "<red>¡Los desafíos aún no se han implementado en este mundo! ¡Usa <dark_purple>/[command] <red>para agregarlos!"
     missing-arguments: "<red>Faltan argumentos de comando."
+    no-permission: "<red>No tienes permiso para completar este desafío."
+    unknown-player: "<red>¡[name] es un jugador desconocido!"
+    no-file: "<red>No se encontró el archivo [file]."
+    file-exist: "<red>El archivo [file] ya existe y no se sobrescribirá."
+    not-a-gamemode-world: "<red>El mundo [world] no es un mundo de GameMode."
     no-multiple-permission: "<red>No tienes permiso para completar este desafío varias veces a la vez."
     invalid-level: "<red>El nivel [level] contiene datos no válidos. ¡No se cargará desde la base de datos!"
     invalid-challenge: "<red>Desafío [challenge] contiene datos no válidos. ¡No se cargará desde la base de datos!"

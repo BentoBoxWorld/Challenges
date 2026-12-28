@@ -3,6 +3,7 @@ package world.bentobox.challenges.panel;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -223,7 +224,7 @@ class CommonPanelTest {
      * fallback path is exercised) plus the deep stubs the description generator needs.
      */
     private ChallengeLevel mockLevelWithUnlockMessage() {
-        ChallengeLevel level = Mockito.mock(ChallengeLevel.class);
+        ChallengeLevel level = mock(ChallengeLevel.class);
         when(level.getUniqueId()).thenReturn("bskyblock_level");
         when(level.getUnlockMessage()).thenReturn("Congratulations!");
         when(level.getWaiverAmount()).thenReturn(0);
@@ -238,7 +239,7 @@ class CommonPanelTest {
 
         // generateLevelDescription reads addon.getPlugin().getIWM().getPermissionPrefix(world)
         world.bentobox.bentobox.BentoBox plugin =
-                Mockito.mock(world.bentobox.bentobox.BentoBox.class, Mockito.RETURNS_DEEP_STUBS);
+                mock(world.bentobox.bentobox.BentoBox.class, Mockito.RETURNS_DEEP_STUBS);
         when(plugin.getIWM().getPermissionPrefix(world)).thenReturn("bskyblock.");
         when(addon.getPlugin()).thenReturn(plugin);
         return level;

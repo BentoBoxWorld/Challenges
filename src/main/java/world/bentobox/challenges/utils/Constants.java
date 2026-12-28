@@ -12,6 +12,12 @@ package world.bentobox.challenges.utils;
  */
 public class Constants
 {
+    private Constants()
+    {
+        // Constants only
+    }
+
+
     /**
      * Reference string to ADDON_NAME in translations.
      */

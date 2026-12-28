@@ -1243,6 +1243,7 @@ challenges:
     reset-all: <dark_green>已重設 [player] 的所有挑戰！
     reset-everyone: "<dark_green>你已為所有完成挑戰 [name] 的玩家重設該挑戰（[number]）！"
     reset-everyone-confirm: "<red>這會為所有玩家重設挑戰 [name]，包括離線玩家。此操作無法復原。"
+    import-count: "<dark_green>已匯入 [challenges] 個挑戰和 [levels] 個等級。"
     not-completed: <dark_green>此挑戰尚未完成！
     migrate-start: <dark_green>開始遷移 Challenges 附加元件資料。
     migrate-end: <dark_green>Challenges 附加元件資料已更新為新格式。
@@ -1286,6 +1287,11 @@ challenges:
     no-challenges: <red>此世界尚未設定挑戰！
     no-challenges-admin: <red>此世界尚未設定挑戰！請使用 <dark_purple>/[command] <red>新增挑戰！
     missing-arguments: <red>指令缺少必要參數。
+    no-permission: "<red>你沒有權限完成這項挑戰。"
+    unknown-player: "<red>[name] 是未知玩家！"
+    no-file: "<red>找不到檔案 [file]。"
+    file-exist: "<red>檔案 [file] 已存在，不會被覆寫。"
+    not-a-gamemode-world: "<red>世界 [world] 不是遊戲模式世界。"
     no-multiple-permission: <red>你沒有一次完成多次挑戰的權限。
     invalid-level: <red>等級 [level] 包含無效資料，因此不會從資料庫載入！
     invalid-challenge: <red>挑戰 [challenge] 包含無效資料，因此不會從資料庫載入！

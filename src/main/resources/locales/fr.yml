@@ -1180,7 +1180,7 @@ challenges:
     write-search: "<yellow>Écris ce que tu cherches. (Écris « annuler » pour quitter.)"
     search-updated: "<green>Valeur de recherche mise à jour."
     enter-formula: |-
-      <green>Écris une formule qui utilise uniquement des placeholders PAPI et les symboles =,<>,<+,>=, ==, !=, AND, OR.
+      <green>Écris une formule qui utilise uniquement des placeholders PAPI et les symboles =,<>,<=,>=, ==, !=, AND, OR.
       <green>Exemple : <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
     confirm-instruction: "<gray>Écris « <green>confirmer<gray> » dans le chat pour continuer, ou « <red>annuler<gray> » pour abandonner."
     input-repeat-count: "<yellow>Écris le nombre de répétitions dans le chat. Mets 0 pour des répétitions illimitées."
@@ -1196,6 +1196,7 @@ challenges:
     reset-all: "<dark_green>Tous les défis de [player] ont été réinitialisés !"
     reset-everyone: "<dark_green>Tu as réinitialisé le défi [name] pour tous ceux qui l'avaient terminé ([number]) !"
     reset-everyone-confirm: "<red>Le défi [name] va être réinitialisé pour tous les joueurs, y compris ceux qui sont hors ligne. Cette action est irréversible."
+    import-count: "<dark_green>[challenges] défis et [levels] niveaux importés."
     not-completed: "<dark_green>Ce défi n'est pas encore terminé !"
     migrate-start: "<dark_green>Début de la migration des données de l'addon Challenges."
     migrate-end: "<dark_green>Les données de l'addon Challenges ont été mises au nouveau format."
@@ -1237,6 +1238,11 @@ challenges:
     no-challenges: "<red>Il n'y a pas encore de défis dans ce monde !"
     no-challenges-admin: "<red>Il n'y a pas encore de défis dans ce monde ! Utilise <dark_purple>/[command] <red>pour en ajouter !"
     missing-arguments: "<red>Il manque des arguments à la commande."
+    no-permission: "<red>Tu n'as pas la permission de compléter ce défi."
+    unknown-player: "<red>[name] est un joueur inconnu !"
+    no-file: "<red>Le fichier [file] est introuvable."
+    file-exist: "<red>Le fichier [file] existe déjà et ne sera pas écrasé."
+    not-a-gamemode-world: "<red>Le monde [world] n'est pas un monde de mode de jeu."
     no-multiple-permission: "<red>Tu n'as pas la permission de terminer ce défi plusieurs fois d'un coup."
     invalid-level: "<red>Le niveau [level] contient des données invalides et ne sera pas chargé depuis la base de données !"
     invalid-challenge: "<red>Le défi [challenge] contient des données invalides et ne sera pas chargé depuis la base de données !"

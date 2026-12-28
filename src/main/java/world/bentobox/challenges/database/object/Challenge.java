@@ -37,6 +37,7 @@ public class Challenge implements DataObject
      */
     public Challenge()
     {
+        // Required by the database loader.
     }
 
 
@@ -851,7 +852,7 @@ public class Challenge implements DataObject
      */
     public void setRewardChance(int rewardChance)
     {
-        this.rewardChance = Math.min(100, Math.max(1, rewardChance));
+        this.rewardChance = Math.clamp(rewardChance, 1, 100);
     }
 
 

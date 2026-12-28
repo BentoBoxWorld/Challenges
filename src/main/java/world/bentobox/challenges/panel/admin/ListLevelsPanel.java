@@ -3,7 +3,6 @@ package world.bentobox.challenges.panel.admin;
 
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -131,7 +130,7 @@ public class ListLevelsPanel extends CommonPagedPanel<ChallengeLevel>
             filter(challenge -> this.searchString.isBlank() ||
                 challenge.getFriendlyName().toLowerCase().contains(this.searchString.toLowerCase()) ||
                 challenge.getUniqueId().toLowerCase().contains(this.searchString.toLowerCase())).
-            collect(Collectors.toList());
+            toList();
 
         this.populateElements(panelBuilder, levelList);
 

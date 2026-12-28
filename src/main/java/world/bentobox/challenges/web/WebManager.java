@@ -81,7 +81,7 @@ public class WebManager
 				{
 					catalogContent = gitHubWebAPI.getRepository("BentoBoxWorld", "weblink").
 						getContent("challenges/catalog.json").
-						getContent().replaceAll("\\n", "");
+						getContent().replace("\n", "");
 				}
 				catch (Exception e)
 				{
@@ -110,33 +110,39 @@ public class WebManager
 					}
 
 					JsonObject catalog = new JsonParser().parse(catalogContent).getAsJsonObject();
-					catalog.getAsJsonArray("challenges").forEach(gamemode ->
-					{
-						JsonObject entryJson = gamemode.getAsJsonObject();
-						try
-						{
-							LibraryEntry entry = LibraryEntry.fromJson(entryJson);
-							if (entry.repository() == null || entry.repository().isBlank())
-							{
-								this.addon.logWarning("Skipping catalog entry with missing 'repository' field: " + entryJson);
-							}
-							else
-							{
-								this.library.add(entry);
-							}
-						}
-						catch (Exception e)
-						{
-							this.addon.logWarning("Skipping malformed catalog entry: " + entryJson);
-							this.addon.logWarning("Reason: " + e.getMessage());
-						}
-					});
+					catalog.getAsJsonArray("challenges").forEach(entry -> this.addCatalogEntry(entry.getAsJsonObject()));
 				}
 			});
 		}
 		finally
 		{
 			this.catalogState = CatalogState.READY;
+		}
+	}
+
+
+	/**
+	 * This method adds the entry to the library, if it is valid.
+	 * @param entryJson Catalog entry.
+	 */
+	private void addCatalogEntry(JsonObject entryJson)
+	{
+		try
+		{
+			LibraryEntry entry = LibraryEntry.fromJson(entryJson);
+			if (entry.repository() == null || entry.repository().isBlank())
+			{
+				this.addon.logWarning("Skipping catalog entry with missing 'repository' field: " + entryJson);
+			}
+			else
+			{
+				this.library.add(entry);
+			}
+		}
+		catch (Exception e)
+		{
+			this.addon.logWarning("Skipping malformed catalog entry: " + entryJson);
+			this.addon.logWarning("Reason: " + e.getMessage());
 		}
 	}
 
@@ -164,7 +170,7 @@ public class WebManager
 				challengeLibrary = gitHubWebAPI.getRepository("BentoBoxWorld", "weblink").
 					getContent("challenges/library/" + entry.repository() + ".json").
 					getContent().
-					replaceAll("\\n", "");
+					replace("\n", "");
 			}
 			catch (Exception e)
 			{

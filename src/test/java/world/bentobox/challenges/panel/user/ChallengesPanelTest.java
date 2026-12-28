@@ -2,8 +2,6 @@ package world.bentobox.challenges.panel.user;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Field;
@@ -18,6 +16,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockito.Mock;
@@ -126,16 +126,21 @@ class ChallengesPanelTest {
             "Completed challenge should be visible when both global and per-challenge flags are OFF");
     }
 
-    @Test
-    @DisplayName("Global ON, per-challenge OFF: completed non-repeatable should be hidden")
-    void testGlobalOnPerChallengeOff() throws Exception {
+    @ParameterizedTest(name = "Global {0}, per-challenge {1}")
+    @CsvSource({
+        "true, false",
+        "false, true",
+        "true, true"
+    })
+    @DisplayName("Completed non-repeatable should be hidden when any flag is ON")
+    void testCompletedHiddenWhenAnyFlagOn(boolean globalFlag, boolean challengeFlag) throws Exception {
         // Setup
-        when(settings.isRemoveCompleteOneTimeChallenges()).thenReturn(true);
+        when(settings.isRemoveCompleteOneTimeChallenges()).thenReturn(globalFlag);
         when(settings.getVisibilityMode()).thenReturn(SettingsUtils.VisibilityMode.VISIBLE);
 
         Challenge completed = PanelTestHelper.createBasicChallenge("TestChallenge", true);
         when(completed.isRepeatable()).thenReturn(false);
-        when(completed.isRemoveWhenCompleted()).thenReturn(false);
+        when(completed.isRemoveWhenCompleted()).thenReturn(challengeFlag);
 
         List<Challenge> challenges = new ArrayList<>();
         challenges.add(completed);
@@ -148,57 +153,7 @@ class ChallengesPanelTest {
 
         // Verify: challenge should be hidden
         assertFalse(getFreeChallengeList(panel).contains(completed),
-            "Completed challenge should be hidden when global setting is ON");
-    }
-
-    @Test
-    @DisplayName("Global OFF, per-challenge ON: completed non-repeatable should be hidden")
-    void testGlobalOffPerChallengeOn() throws Exception {
-        // Setup
-        when(settings.isRemoveCompleteOneTimeChallenges()).thenReturn(false);
-        when(settings.getVisibilityMode()).thenReturn(SettingsUtils.VisibilityMode.VISIBLE);
-
-        Challenge completed = PanelTestHelper.createBasicChallenge("TestChallenge", true);
-        when(completed.isRepeatable()).thenReturn(false);
-        when(completed.isRemoveWhenCompleted()).thenReturn(true);  // Per-challenge flag is ON
-
-        List<Challenge> challenges = new ArrayList<>();
-        challenges.add(completed);
-        when(manager.getFreeChallenges(world)).thenReturn(challenges);
-        when(manager.isChallengeComplete(user, world, completed)).thenReturn(true);
-
-        // Execute
-        ChallengesPanel panel = createPanel();
-        callUpdateFreeChallengeList(panel);
-
-        // Verify: challenge should be hidden due to per-challenge flag
-        assertFalse(getFreeChallengeList(panel).contains(completed),
-            "Completed challenge should be hidden when per-challenge flag is ON");
-    }
-
-    @Test
-    @DisplayName("Global ON, per-challenge ON: completed non-repeatable should be hidden")
-    void testGlobalOnPerChallengeOn() throws Exception {
-        // Setup
-        when(settings.isRemoveCompleteOneTimeChallenges()).thenReturn(true);
-        when(settings.getVisibilityMode()).thenReturn(SettingsUtils.VisibilityMode.VISIBLE);
-
-        Challenge completed = PanelTestHelper.createBasicChallenge("TestChallenge", true);
-        when(completed.isRepeatable()).thenReturn(false);
-        when(completed.isRemoveWhenCompleted()).thenReturn(true);  // Per-challenge flag is ON
-
-        List<Challenge> challenges = new ArrayList<>();
-        challenges.add(completed);
-        when(manager.getFreeChallenges(world)).thenReturn(challenges);
-        when(manager.isChallengeComplete(user, world, completed)).thenReturn(true);
-
-        // Execute
-        ChallengesPanel panel = createPanel();
-        callUpdateFreeChallengeList(panel);
-
-        // Verify: challenge should be hidden
-        assertFalse(getFreeChallengeList(panel).contains(completed),
-            "Completed challenge should be hidden when both flags are ON");
+            "Completed challenge should be hidden when any flag is ON");
     }
 
     @Test

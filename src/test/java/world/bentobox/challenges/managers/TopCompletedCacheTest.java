@@ -17,12 +17,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;
-import org.bukkit.World;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.bentobox.managers.PlayersManager;
 import world.bentobox.challenges.AbstractChallengesTest;
 import world.bentobox.challenges.database.object.Challenge;

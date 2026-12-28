@@ -244,7 +244,7 @@ public class ChallengesImportManager
                 {
                     // Define as list.
                     challenge.setDescription(Arrays.asList(
-                        description.replaceAll("\\|", "\n").
+                        description.replace("|", "\n").
                             split("\n").clone()));
                 }
             }
@@ -291,7 +291,7 @@ public class ChallengesImportManager
             this.addon.getChallengesManager().saveChallenge(challenge);
             this.addon.getChallengesManager().loadChallenge(challenge, world, true, null, true);
         }
-        catch (Exception e)
+        catch (Exception _)
         {
             return 0;
         }
@@ -362,7 +362,7 @@ public class ChallengesImportManager
                 list.add(new StatisticRec(matchStatistic(section.getString("statistic")),
                         matchEntity(section.getString("entity")), matchMaterial(section.getString("material")),
                         section.getInt("amount", 0), section.getBoolean("reduce", false)));
-                // TODO: Add support for multiple stat challenge
+                // The template format supports a single statistic only.
                 requirements.setStatisticList(list);
             }
         }
@@ -385,7 +385,7 @@ public class ChallengesImportManager
                 {
                     // Define as list.
                     permissions.addAll(Arrays.asList(
-                        description.replaceAll("\\|", "\n").
+                        description.replace("|", "\n").
                             split("\n").clone()));
                 }
             }
@@ -490,7 +490,7 @@ public class ChallengesImportManager
             {
                 // Define as list.
                 challenge.setRewardCommands(Arrays.asList(
-                    description.replaceAll("\\|", "\n").
+                    description.replace("|", "\n").
                         split("\n").clone()));
             }
         }
@@ -542,7 +542,7 @@ public class ChallengesImportManager
             {
                 // Define as list.
                 challenge.setRepeatRewardCommands(Arrays.asList(
-                    description.replaceAll("\\|", "\n").
+                    description.replace("|", "\n").
                         split("\n").clone()));
             }
         }
@@ -594,7 +594,7 @@ public class ChallengesImportManager
             {
                 // Define as list.
                 level.setRewardCommands(Arrays.asList(
-                    description.replaceAll("\\|", "\n").
+                    description.replace("|", "\n").
                         split("\n").clone()));
             }
         }
@@ -656,7 +656,7 @@ public class ChallengesImportManager
             this.addon.getChallengesManager().saveLevel(level);
             this.addon.getChallengesManager().loadLevel(level, world,true, null, true);
         }
-        catch (Exception ignored)
+        catch (Exception _)
         {
             return 0;
         }
@@ -698,9 +698,10 @@ public class ChallengesImportManager
 
         try
         {
+            String gameMode = Objects.requireNonNull(Utils.getGameMode(world), "World does not belong to a game mode");
             // This prefix will be used to all generators. That is a unique way how to separate generators for
             // each game mode.
-            String uniqueIDPrefix = Utils.getGameMode(world).toLowerCase() + "_";
+            String uniqueIDPrefix = gameMode.toLowerCase() + "_";
             DefaultDataHolder downloadedChallenges = new DefaultJSONHandler(this.addon).loadObject(fileName);
 
             if (downloadedChallenges == null)
@@ -901,7 +902,7 @@ public class ChallengesImportManager
 
                         return clone;
                     }).
-                    collect(Collectors.toList());
+                    toList();
 
                 List<ChallengeLevel> levelList = manager.getLevels(world).
                     stream().
@@ -919,7 +920,7 @@ public class ChallengesImportManager
 
                         return clone;
                     }).
-                    collect(Collectors.toList());
+                    toList();
 
                 DefaultDataHolder defaultChallenges = new DefaultDataHolder();
                 defaultChallenges.setChallengeList(challengeList);
@@ -1058,7 +1059,7 @@ public class ChallengesImportManager
             {
                 return EntityType.valueOf(text.toUpperCase());
             }
-            catch (Exception e)
+            catch (Exception _)
             {
                 return null;
             }
@@ -1100,7 +1101,7 @@ public class ChallengesImportManager
             {
                 return Statistic.valueOf(text.toUpperCase());
             }
-            catch (Exception e)
+            catch (Exception _)
             {
                 return null;
             }
@@ -1127,7 +1128,7 @@ public class ChallengesImportManager
             {
                 return Challenge.ChallengeType.valueOf(text.toUpperCase());
             }
-            catch (Exception e)
+            catch (Exception _)
             {
                 return defaultType;
             }
@@ -1154,7 +1155,7 @@ public class ChallengesImportManager
             {
                 return World.Environment.valueOf(text.toUpperCase());
             }
-            catch (Exception e)
+            catch (Exception _)
             {
                 return defaultType;
             }
@@ -1231,7 +1232,7 @@ public class ChallengesImportManager
 
                 return object;
             }
-            catch (FileNotFoundException e)
+            catch (FileNotFoundException _)
             {
                 this.addon.logError("Could not load file '" + defaultFile.getName() + "': File not found.");
             }

@@ -8,7 +8,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -56,7 +55,7 @@ public class SingleBlockSelector extends PagedSelector<Material>
 			}).
 			// Sort by name
 			sorted(Comparator.comparing(Material::name)).
-			collect(Collectors.toList());
+			toList();
 		// Init without filters applied.
 		this.filterElements = this.elements;
 	}
@@ -139,7 +138,7 @@ public class SingleBlockSelector extends PagedSelector<Material>
 					// If element name is set and name contains search field, then do not filter out.
                     element.name().toLowerCase().contains(this.searchString.toLowerCase())).
 				distinct().
-				collect(Collectors.toList());
+				toList();
 		}
 	}
 

@@ -1,0 +1,46 @@
+{
+  "uniqueId": "bskyblock_e2e_wool",
+  "friendlyName": "E2E wool",
+  "deployed": true,
+  "description": [
+    "Used by the end-to-end tests"
+  ],
+  "icon": "is:\n  ==: org.bukkit.inventory.ItemStack\n  v: 4189\n  type: PAPER\n",
+  "order": 1,
+  "challengeType": "ISLAND_TYPE",
+  "environment": [],
+  "removeWhenCompleted": false,
+  "level": "",
+  "requirements": {
+    "class": "IslandRequirements",
+    "parameters": {
+      "requiredBlocks": {
+        "LIME_WOOL": 4
+      },
+      "requiredMaterialTags": {},
+      "requiredFluidTags": {},
+      "requiredEntityTypeTags": {},
+      "removeBlocks": false,
+      "requiredEntities": {},
+      "removeEntities": false,
+      "searchRadius": 5,
+      "requiredBiomes": [],
+      "requiredPermissions": []
+    }
+  },
+  "rewardText": "",
+  "rewardItems": [],
+  "rewardExperience": 0,
+  "rewardMoney": 0.0,
+  "rewardCommands": [],
+  "rewardChance": 100,
+  "ignoreRewardMetaData": [],
+  "repeatable": true,
+  "timeout": 0,
+  "repeatRewardText": "",
+  "maxTimes": 0,
+  "repeatExperienceReward": 0,
+  "repeatItemReward": [],
+  "repeatMoneyReward": 0.0,
+  "repeatRewardCommands": []
+}

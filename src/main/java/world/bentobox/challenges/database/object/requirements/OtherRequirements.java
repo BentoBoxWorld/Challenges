@@ -180,7 +180,6 @@ public class OtherRequirements extends Requirements
     public void setAdvancements(List<Advancement> advancements) {
 
         this.advancements = advancements;
-        //advancements.stream().map(adv -> adv.getDisplay().getTitle()).collect(Collectors.toList());
     }
 
 // ---------------------------------------------------------------------

@@ -2,6 +2,7 @@ package world.bentobox.challenges.database.object;
 
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -34,6 +35,7 @@ public class ChallengeLevel implements DataObject, Comparable<ChallengeLevel>
      */
     public ChallengeLevel()
     {
+        // Required by the database loader.
     }
 
 
@@ -522,7 +524,8 @@ public class ChallengeLevel implements DataObject, Comparable<ChallengeLevel>
             {
                 if (this.order == o.getOrder())
                 {
-                    return this.getUniqueId().compareTo(o.getUniqueId());
+                    return Comparator.nullsFirst(Comparator.<String>naturalOrder()).
+                        compare(this.getUniqueId(), o.getUniqueId());
                 }
                 else
                 {

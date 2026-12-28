@@ -196,416 +196,502 @@ public class AdminPanel extends CommonPanel
         List<String> description = new ArrayList<>(3);
         description.add(this.user.getTranslation(Constants.BUTTON + button.name().toLowerCase() + ".description"));
 
-        ItemStack icon;
-        boolean glow;
-        PanelItem.ClickHandler clickHandler;
+        PanelItemBuilder builder = new PanelItemBuilder().name(name);
 
 
         switch (button)
         {
-            case COMPLETE_USER_CHALLENGES -> {
-                icon = new ItemStack(Material.WRITTEN_BOOK);
-                clickHandler = (panel, user, clickType, slot) -> {
-                    ListUsersPanel.open(this, ListUsersPanel.Mode.COMPLETE);
-                    return true;
-                };
-                glow = false;
+            case COMPLETE_USER_CHALLENGES -> this.fillCompleteUserChallengesButton(builder, description);
+            case RESET_USER_CHALLENGES -> this.fillResetUserChallengesButton(builder, description);
+            case ADD_CHALLENGE -> this.fillAddChallengeButton(builder, description);
+            case ADD_LEVEL -> this.fillAddLevelButton(builder, description);
+            case EDIT_CHALLENGE -> this.fillEditChallengeButton(builder, description);
+            case EDIT_LEVEL -> this.fillEditLevelButton(builder, description);
+            case DELETE_CHALLENGE -> this.fillDeleteChallengeButton(builder, description);
+            case DELETE_LEVEL -> this.fillDeleteLevelButton(builder, description);
+            case EDIT_SETTINGS -> this.fillEditSettingsButton(builder, description);
+            case IMPORT_DATABASE -> this.fillImportDatabaseButton(builder, description);
+            case IMPORT_TEMPLATE -> this.fillImportTemplateButton(builder, description);
+            case EXPORT_CHALLENGES -> this.fillExportChallengesButton(builder, description);
+            case LIBRARY -> this.fillLibraryButton(builder, description);
+            case COMPLETE_WIPE -> this.fillCompleteWipeButton(builder, description);
+            case CHALLENGE_WIPE -> this.fillChallengeWipeButton(builder, description);
+            case USER_WIPE -> this.fillUserWipeButton(builder, description);
+            default -> builder.icon(new ItemStack(Material.PAPER));
+        }
 
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
+        return builder.description(description).build();
+    }
+
+
+    /**
+     * Fills the COMPLETE_USER_CHALLENGES button.
+     */
+    private void fillCompleteUserChallengesButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.WRITTEN_BOOK));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            ListUsersPanel.open(this, ListUsersPanel.Mode.COMPLETE);
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
+    }
+
+
+    /**
+     * Fills the RESET_USER_CHALLENGES button.
+     */
+    private void fillResetUserChallengesButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.WRITABLE_BOOK));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            if (clickType.isRightClick())
+            {
+                this.resetAllMode = !this.resetAllMode;
+                this.build();
             }
-            case RESET_USER_CHALLENGES -> {
-                icon = new ItemStack(Material.WRITABLE_BOOK);
-                clickHandler = (panel, user, clickType, slot) -> {
-                    if (clickType.isRightClick())
-                    {
-                        this.resetAllMode = !this.resetAllMode;
-                        this.build();
-                    }
-                    else
-                    {
-                        ListUsersPanel.open(this,
-                            this.resetAllMode ? ListUsersPanel.Mode.RESET_ALL : ListUsersPanel.Mode.RESET);
-                    }
-
-                    return true;
-                };
-                glow = this.resetAllMode;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.TIPS + "left-click-to-open"));
-                description.add(this.user.getTranslationOrNothing(Constants.TIPS + "right-click-to-reset-all"));
+            else
+            {
+                ListUsersPanel.open(this,
+                    this.resetAllMode ? ListUsersPanel.Mode.RESET_ALL : ListUsersPanel.Mode.RESET);
             }
-            case ADD_CHALLENGE -> {
-                icon = new ItemStack(Material.BOOK);
-                clickHandler = (panel, user, clickType, slot) -> {
 
-                    String gameModePrefix = Utils.getGameMode(this.world).toLowerCase() + "_";
+            return true;
+        });
+        builder.glow(this.resetAllMode);
 
-                    // This consumer process new bundle creating with a name and id from given
-                    // consumer value..
-                    Consumer<String> challengeIdConsumer = value -> {
-                        if (value != null)
-                        {
-                            ChallengeTypeSelector.open(this.user,
-                                (type, requirements) -> EditChallengePanel.open(this,
-                                    this.addon.getChallengesManager().createChallenge(
-                                        gameModePrefix + Utils.sanitizeInput(value),
-                                        value,
-                                        type,
-                                        requirements)));
-                        }
-                        else
-                        {
-                            // Operation is canceled. Open this panel again.
-                            this.build();
-                        }
-                    };
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.TIPS + "left-click-to-open"));
+        description.add(this.user.getTranslationOrNothing(Constants.TIPS + "right-click-to-reset-all"));
+    }
 
-                    // This function checks if generator with a given ID already exist.
-                    Predicate<String> validationFunction = uniqueId ->
-                        !this.addon.getChallengesManager().containsChallenge(gameModePrefix + Utils.sanitizeInput(uniqueId));
 
-                    // Call a conversation API to get input string.
-                    ConversationUtils.createIDStringInput(challengeIdConsumer,
-                        validationFunction,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "write-name"),
-                        this.user.getTranslation(Constants.CONVERSATIONS + "new-object-created",
-                            Constants.PARAMETER_WORLD, this.world.getName()),
-                        Constants.CONVERSATIONS + "object-already-exists");
+    /**
+     * Fills the ADD_CHALLENGE button.
+     */
+    private void fillAddChallengeButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.BOOK));
+        builder.clickHandler((panel, user, clickType, slot) -> {
 
-                    return true;
-                };
-                glow = false;
+            String gameModePrefix = Utils.getGameMode(this.world).toLowerCase() + "_";
 
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.TIPS + "click-to-create"));
-            }
-            case ADD_LEVEL -> {
-                icon = new ItemStack(Material.BOOK);
-                clickHandler = (panel, user, clickType, slot) -> {
-
-                    String gameModePrefix = Utils.getGameMode(this.world).toLowerCase() + "_";
-
-                    // This consumer process new bundle creating with a name and id from given
-                    // consumer value..
-                    Consumer<String> levelIdConsumer = value -> {
-                        if (value != null)
-                        {
-                            EditLevelPanel.open(this,
-                                this.addon.getChallengesManager().createLevel(
-                                    gameModePrefix + Utils.sanitizeInput(value),
-                                    value,
-                                    world));
-                        }
-                        else
-                        {
-                            // Operation is canceled. Open this panel again.
-                            this.build();
-                        }
-                    };
-
-                    // This function checks if generator with a given ID already exist.
-                    Predicate<String> validationFunction = uniqueId ->
-                        !this.addon.getChallengesManager().containsLevel(gameModePrefix + Utils.sanitizeInput(uniqueId));
-
-                    // Call a conversation API to get input string.
-                    ConversationUtils.createIDStringInput(levelIdConsumer,
-                        validationFunction,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "write-name"),
-                        this.user.getTranslation(Constants.CONVERSATIONS + "new-object-created",
-                            Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
-                        Constants.CONVERSATIONS + "object-already-exists");
-
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.TIPS + "click-to-create"));
-            }
-            case EDIT_CHALLENGE -> {
-                icon = new ItemStack(Material.ANVIL);
-                clickHandler = (panel, user, clickType, slot) -> {
-                    ListChallengesPanel.open(this, ListChallengesPanel.Mode.EDIT);
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
-            }
-            case EDIT_LEVEL -> {
-                icon = new ItemStack(Material.ANVIL);
-                clickHandler = (panel, user, clickType, slot) -> {
-                    ListLevelsPanel.open(this, ListLevelsPanel.Mode.EDIT);
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
-            }
-            case DELETE_CHALLENGE -> {
-                icon = new ItemStack(Material.LAVA_BUCKET);
-                clickHandler = (panel, user, clickType, slot) -> {
-                    ListChallengesPanel.open(this, ListChallengesPanel.Mode.DELETE);
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
-            }
-            case DELETE_LEVEL -> {
-                icon = new ItemStack(Material.LAVA_BUCKET);
-                clickHandler = (panel, user, clickType, slot) -> {
-                    ListLevelsPanel.open(this, ListLevelsPanel.Mode.DELETE);
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
-            }
-            case EDIT_SETTINGS -> {
-                icon = new ItemStack(Material.CRAFTING_TABLE);
-                clickHandler = (panel, user, clickType, slot) -> {
-                    EditSettingsPanel.open(this);
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
-            }
-            case IMPORT_DATABASE -> {
-                icon = new ItemStack(Material.BOOKSHELF);
-                clickHandler = (panel, user, clickType, slot) -> {
-                    LibraryPanel.open(this, LibraryPanel.Library.DATABASE);
-                    return true;
-                };
-                glow = true;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
-            }
-            case IMPORT_TEMPLATE -> {
-                icon = new ItemStack(Material.BOOKSHELF);
-                clickHandler = (panel, user, clickType, slot) -> {
-                    LibraryPanel.open(this, LibraryPanel.Library.TEMPLATE);
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
-            }
-            case EXPORT_CHALLENGES -> {
-                icon = new ItemStack(Material.HOPPER);
-                clickHandler = (panel, user, clickType, slot) -> {
-
-                    // This consumer process file exporting after user input is returned.
-                    Consumer<String> fileNameConsumer = value -> {
-                        if (value != null)
-                        {
-                            this.addon.getImportManager().generateDatabaseFile(this.user,
-                                this.world,
-                                Utils.sanitizeInput(value));
-                        }
-
-                        this.build();
-                    };
-
-                    // This function checks if file can be created.
-                    Predicate<String> validationFunction = fileName ->
-                    {
-                        String sanitizedName = Utils.sanitizeInput(fileName);
-                        return !new File(this.addon.getDataFolder(),
-                            sanitizedName.endsWith(".json") ? sanitizedName : sanitizedName + ".json").exists();
-                    };
-
-                    // Call a conversation API to get input string.
-                    ConversationUtils.createIDStringInput(fileNameConsumer,
-                        validationFunction,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "exported-file-name"),
-                        this.user.getTranslation(Constants.CONVERSATIONS + "database-export-completed",
-                            Constants.PARAMETER_WORLD, world.getName()),
-                        Constants.CONVERSATIONS + "file-name-exist");
-
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.TIPS + "click-to-export"));
-            }
-            case LIBRARY -> {
-                if (!WebManager.isEnabled())
+            // This consumer process new bundle creating with a name and id from given
+            // consumer value..
+            Consumer<String> challengeIdConsumer = value -> {
+                if (value != null)
                 {
-                    icon = new ItemStack(Material.STRUCTURE_VOID);
-                    clickHandler = (panel, user, clickType, slot) -> true;
-                    glow = false;
-
-                    description.add("");
-                    description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
-                }
-                else if (this.addon.getWebManager().getLibraryEntries().isEmpty())
-                {
-                    // Catalog not yet available. Kick off an immediate download if one
-                    // hasn't been started already, and render a pending barrier.
-                    if (this.addon.getWebManager().getCatalogState() == WebManager.CatalogState.IDLE)
-                    {
-                        this.addon.getPlugin().getServer().getScheduler().
-                            runTaskAsynchronously(this.addon.getPlugin(),
-                                () -> this.addon.getWebManager().requestCatalogGitHubData(false));
-                    }
-
-                    icon = new ItemStack(Material.BARRIER);
-                    clickHandler = (panel, user, clickType, slot) -> true;
-                    glow = false;
-
-                    description.clear();
-                    description.add(this.user.getTranslation(Constants.BUTTON + "library.downloading"));
+                    ChallengeTypeSelector.open(this.user,
+                        (type, requirements) -> EditChallengePanel.open(this,
+                            this.addon.getChallengesManager().createChallenge(
+                                gameModePrefix + Utils.sanitizeInput(value),
+                                value,
+                                type,
+                                requirements)));
                 }
                 else
                 {
-                    icon = new ItemStack(Material.COBWEB);
-                    clickHandler = (panel, user, clickType, slot) -> {
-                        LibraryPanel.open(this, LibraryPanel.Library.WEB);
-                        return true;
-                    };
-                    glow = false;
-
-                    description.add("");
-                    description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
+                    // Operation is canceled. Open this panel again.
+                    this.build();
                 }
-            }
-            case COMPLETE_WIPE -> {
-                icon = new ItemStack(Material.TNT);
-                clickHandler = (panel, user, clickType, slot) -> {
+            };
 
-                    if (clickType.isRightClick())
-                    {
-                        this.wipeAll = false;
-                        this.build();
-                    }
-                    else
-                    {
-                        Consumer<Boolean> consumer = value -> {
-                            if (Boolean.TRUE.equals(value))
-                            {
-                                this.addon.getChallengesManager().wipeDatabase(this.wipeAll,
-                                    Utils.getGameMode(this.world));
-                            }
+            // This function checks if generator with a given ID already exist.
+            Predicate<String> validationFunction = uniqueId ->
+                !this.addon.getChallengesManager().containsChallenge(gameModePrefix + Utils.sanitizeInput(uniqueId));
 
-                            this.build();
-                        };
+            // Call a conversation API to get input string.
+            ConversationUtils.createIDStringInput(challengeIdConsumer,
+                validationFunction,
+                this.user,
+                this.user.getTranslation(Constants.CONVERSATIONS + "write-name"),
+                this.user.getTranslation(Constants.CONVERSATIONS + "new-object-created",
+                    Constants.PARAMETER_WORLD, this.world.getName()),
+                Constants.CONVERSATIONS + "object-already-exists");
 
-                        // Create conversation that gets user acceptance to delete generator data.
-                        ConversationUtils.createConfirmation(
-                            consumer,
-                            this.user,
-                            this.user.getTranslation(Constants.CONVERSATIONS + "confirm-all-data-deletion",
-                                Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
-                            this.user.getTranslation(Constants.CONVERSATIONS + "all-data-removed",
-                                Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
-                    }
+            return true;
+        });
 
-                    return true;
-                };
-                glow = true;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.TIPS + "left-click-to-wipe"));
-                description.add(this.user.getTranslationOrNothing(Constants.TIPS + "right-click-to-switch"));
-            }
-            case CHALLENGE_WIPE -> {
-                icon = new ItemStack(Material.TNT);
-                clickHandler = (panel, user, clickType, slot) -> {
-
-                    if (clickType.isRightClick())
-                    {
-                        this.wipeAll = true;
-                        this.build();
-                    }
-                    else
-                    {
-                        Consumer<Boolean> consumer = value -> {
-                            if (Boolean.TRUE.equals(value))
-                            {
-                                this.addon.getChallengesManager().wipeDatabase(this.wipeAll,
-                                    Utils.getGameMode(this.world));
-                            }
-
-                            this.build();
-                        };
-
-                        // Create conversation that gets user acceptance to delete generator data.
-                        ConversationUtils.createConfirmation(
-                            consumer,
-                            this.user,
-                            this.user.getTranslation(Constants.CONVERSATIONS + "confirm-challenge-data-deletion",
-                                Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
-                            this.user.getTranslation(Constants.CONVERSATIONS + "challenge-data-removed",
-                                Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
-                    }
-
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.TIPS + "left-click-to-wipe"));
-                description.add(this.user.getTranslationOrNothing(Constants.TIPS + "right-click-to-switch"));
-            }
-            case USER_WIPE -> {
-                icon = new ItemStack(Material.TNT);
-                clickHandler = (panel, user, clickType, slot) -> {
-
-                    Consumer<Boolean> consumer = value -> {
-                        if (Boolean.TRUE.equals(value))
-                        {
-                            this.addon.getChallengesManager().wipePlayers(Utils.getGameMode(this.world));
-                        }
-
-                        this.build();
-                    };
-
-                    // Create conversation that gets user acceptance to delete generator data.
-                    ConversationUtils.createConfirmation(
-                        consumer,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "confirm-user-data-deletion",
-                            Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
-                        this.user.getTranslation(Constants.CONVERSATIONS + "user-data-removed",
-                            Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
-
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslationOrNothing(Constants.TIPS + "click-to-wipe"));
-            }
-            default -> {
-                icon = new ItemStack(Material.PAPER);
-                clickHandler = null;
-                glow = false;
-            }
-        }
-
-        return new PanelItemBuilder().
-            icon(icon).
-            name(name).
-            description(description).
-            glow(glow).
-            clickHandler(clickHandler).
-            build();
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.TIPS + "click-to-create"));
     }
+
+
+    /**
+     * Fills the ADD_LEVEL button.
+     */
+    private void fillAddLevelButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.BOOK));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+
+            String gameModePrefix = Utils.getGameMode(this.world).toLowerCase() + "_";
+
+            // This consumer process new bundle creating with a name and id from given
+            // consumer value..
+            Consumer<String> levelIdConsumer = value -> {
+                if (value != null)
+                {
+                    EditLevelPanel.open(this,
+                        this.addon.getChallengesManager().createLevel(
+                            gameModePrefix + Utils.sanitizeInput(value),
+                            value,
+                            world));
+                }
+                else
+                {
+                    // Operation is canceled. Open this panel again.
+                    this.build();
+                }
+            };
+
+            // This function checks if generator with a given ID already exist.
+            Predicate<String> validationFunction = uniqueId ->
+                !this.addon.getChallengesManager().containsLevel(gameModePrefix + Utils.sanitizeInput(uniqueId));
+
+            // Call a conversation API to get input string.
+            ConversationUtils.createIDStringInput(levelIdConsumer,
+                validationFunction,
+                this.user,
+                this.user.getTranslation(Constants.CONVERSATIONS + "write-name"),
+                this.user.getTranslation(Constants.CONVERSATIONS + "new-object-created",
+                    Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
+                Constants.CONVERSATIONS + "object-already-exists");
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.TIPS + "click-to-create"));
+    }
+
+
+    /**
+     * Fills the EDIT_CHALLENGE button.
+     */
+    private void fillEditChallengeButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.ANVIL));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            ListChallengesPanel.open(this, ListChallengesPanel.Mode.EDIT);
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
+    }
+
+
+    /**
+     * Fills the EDIT_LEVEL button.
+     */
+    private void fillEditLevelButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.ANVIL));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            ListLevelsPanel.open(this, ListLevelsPanel.Mode.EDIT);
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
+    }
+
+
+    /**
+     * Fills the DELETE_CHALLENGE button.
+     */
+    private void fillDeleteChallengeButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.LAVA_BUCKET));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            ListChallengesPanel.open(this, ListChallengesPanel.Mode.DELETE);
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
+    }
+
+
+    /**
+     * Fills the DELETE_LEVEL button.
+     */
+    private void fillDeleteLevelButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.LAVA_BUCKET));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            ListLevelsPanel.open(this, ListLevelsPanel.Mode.DELETE);
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
+    }
+
+
+    /**
+     * Fills the EDIT_SETTINGS button.
+     */
+    private void fillEditSettingsButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.CRAFTING_TABLE));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            EditSettingsPanel.open(this);
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
+    }
+
+
+    /**
+     * Fills the IMPORT_DATABASE button.
+     */
+    private void fillImportDatabaseButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.BOOKSHELF));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            LibraryPanel.open(this, LibraryPanel.Library.DATABASE);
+            return true;
+        });
+        builder.glow(true);
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
+    }
+
+
+    /**
+     * Fills the IMPORT_TEMPLATE button.
+     */
+    private void fillImportTemplateButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.BOOKSHELF));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+            LibraryPanel.open(this, LibraryPanel.Library.TEMPLATE);
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
+    }
+
+
+    /**
+     * Fills the EXPORT_CHALLENGES button.
+     */
+    private void fillExportChallengesButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.HOPPER));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+
+            // This consumer process file exporting after user input is returned.
+            Consumer<String> fileNameConsumer = value -> {
+                if (value != null)
+                {
+                    this.addon.getImportManager().generateDatabaseFile(this.user,
+                        this.world,
+                        Utils.sanitizeInput(value));
+                }
+
+                this.build();
+            };
+
+            // This function checks if file can be created.
+            Predicate<String> validationFunction = fileName ->
+            {
+                String sanitizedName = Utils.sanitizeInput(fileName);
+                return !new File(this.addon.getDataFolder(),
+                    sanitizedName.endsWith(".json") ? sanitizedName : sanitizedName + ".json").exists();
+            };
+
+            // Call a conversation API to get input string.
+            ConversationUtils.createIDStringInput(fileNameConsumer,
+                validationFunction,
+                this.user,
+                this.user.getTranslation(Constants.CONVERSATIONS + "exported-file-name"),
+                this.user.getTranslation(Constants.CONVERSATIONS + "database-export-completed",
+                    Constants.PARAMETER_WORLD, world.getName()),
+                Constants.CONVERSATIONS + "file-name-exist");
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.TIPS + "click-to-export"));
+    }
+
+
+    /**
+     * Fills the LIBRARY button.
+     */
+    private void fillLibraryButton(PanelItemBuilder builder, List<String> description)
+    {
+        if (!WebManager.isEnabled())
+        {
+            builder.icon(new ItemStack(Material.STRUCTURE_VOID));
+            builder.clickHandler((panel, user, clickType, slot) -> true);
+
+            description.add("");
+            description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
+        }
+        else if (this.addon.getWebManager().getLibraryEntries().isEmpty())
+        {
+            // Catalog not yet available. Kick off an immediate download if one
+            // hasn't been started already, and render a pending barrier.
+            if (this.addon.getWebManager().getCatalogState() == WebManager.CatalogState.IDLE)
+            {
+                this.addon.getPlugin().getServer().getScheduler().
+                    runTaskAsynchronously(this.addon.getPlugin(),
+                        () -> this.addon.getWebManager().requestCatalogGitHubData(false));
+            }
+
+            builder.icon(new ItemStack(Material.BARRIER));
+            builder.clickHandler((panel, user, clickType, slot) -> true);
+
+            description.clear();
+            description.add(this.user.getTranslation(Constants.BUTTON + "library.downloading"));
+        }
+        else
+        {
+            builder.icon(new ItemStack(Material.COBWEB));
+            builder.clickHandler((panel, user, clickType, slot) -> {
+                LibraryPanel.open(this, LibraryPanel.Library.WEB);
+                return true;
+            });
+
+            description.add("");
+            description.add(this.user.getTranslationOrNothing(Constants.CLICK_TO_OPEN));
+        }
+    }
+
+
+    /**
+     * Fills the COMPLETE_WIPE button.
+     */
+    private void fillCompleteWipeButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.TNT));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+
+            if (clickType.isRightClick())
+            {
+                this.wipeAll = false;
+                this.build();
+            }
+            else
+            {
+                Consumer<Boolean> consumer = value -> {
+                    if (Boolean.TRUE.equals(value))
+                    {
+                        this.addon.getChallengesManager().wipeDatabase(this.wipeAll,
+                            Utils.getGameMode(this.world));
+                    }
+
+                    this.build();
+                };
+
+                // Create conversation that gets user acceptance to delete generator data.
+                ConversationUtils.createConfirmation(
+                    consumer,
+                    this.user,
+                    this.user.getTranslation(Constants.CONVERSATIONS + "confirm-all-data-deletion",
+                        Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
+                    this.user.getTranslation(Constants.CONVERSATIONS + "all-data-removed",
+                        Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
+            }
+
+            return true;
+        });
+        builder.glow(true);
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.TIPS + "left-click-to-wipe"));
+        description.add(this.user.getTranslationOrNothing(Constants.TIPS + "right-click-to-switch"));
+    }
+
+
+    /**
+     * Fills the CHALLENGE_WIPE button.
+     */
+    private void fillChallengeWipeButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.TNT));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+
+            if (clickType.isRightClick())
+            {
+                this.wipeAll = true;
+                this.build();
+            }
+            else
+            {
+                Consumer<Boolean> consumer = value -> {
+                    if (Boolean.TRUE.equals(value))
+                    {
+                        this.addon.getChallengesManager().wipeDatabase(this.wipeAll,
+                            Utils.getGameMode(this.world));
+                    }
+
+                    this.build();
+                };
+
+                // Create conversation that gets user acceptance to delete generator data.
+                ConversationUtils.createConfirmation(
+                    consumer,
+                    this.user,
+                    this.user.getTranslation(Constants.CONVERSATIONS + "confirm-challenge-data-deletion",
+                        Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
+                    this.user.getTranslation(Constants.CONVERSATIONS + "challenge-data-removed",
+                        Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
+            }
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.TIPS + "left-click-to-wipe"));
+        description.add(this.user.getTranslationOrNothing(Constants.TIPS + "right-click-to-switch"));
+    }
+
+
+    /**
+     * Fills the USER_WIPE button.
+     */
+    private void fillUserWipeButton(PanelItemBuilder builder, List<String> description)
+    {
+        builder.icon(new ItemStack(Material.TNT));
+        builder.clickHandler((panel, user, clickType, slot) -> {
+
+            Consumer<Boolean> consumer = value -> {
+                if (Boolean.TRUE.equals(value))
+                {
+                    this.addon.getChallengesManager().wipePlayers(Utils.getGameMode(this.world));
+                }
+
+                this.build();
+            };
+
+            // Create conversation that gets user acceptance to delete generator data.
+            ConversationUtils.createConfirmation(
+                consumer,
+                this.user,
+                this.user.getTranslation(Constants.CONVERSATIONS + "confirm-user-data-deletion",
+                    Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
+                this.user.getTranslation(Constants.CONVERSATIONS + "user-data-removed",
+                    Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
+
+            return true;
+        });
+
+        description.add("");
+        description.add(this.user.getTranslationOrNothing(Constants.TIPS + "click-to-wipe"));
+    }
+
 
 
     // ---------------------------------------------------------------------

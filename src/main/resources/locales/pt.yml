@@ -210,7 +210,7 @@ challenges:
         description: |-
           <gray>A descrição específica
           <gray>para o desafio. A cor
-          Os códigos <gray>devem ser aplicados a ele.
+          <gray>Os códigos devem ser aplicados a ele.
         value: "<gray>Descrição atual:"
       environment:
         name: "<white><bold>Dimensão"
@@ -230,7 +230,7 @@ challenges:
           <gray>nomes de id exclusivos.
         value: "<gray>Ordem atual: <yellow>[number]"
       icon:
-        name: Ícone <white><bold>
+        name: "<white><bold>Ícone"
         description: |-
           <gray>Permite alterar o ícone
           <gray>para este desafio.
@@ -372,7 +372,7 @@ challenges:
           <gray>representam o desafio.
         value: "<gray>Valor atual: <yellow>[number]"
       statistic:
-        name: Estatística <white><bold>
+        name: "<white><bold>Estatística"
         description: |-
           <gray>Permite alterar o
           <gray>tipo de estatística que é
@@ -389,7 +389,7 @@ challenges:
         name: "<white><bold>Reduzir Estatística"
         description: |-
           <gray>Permite alternar se
-          O valor estatístico <gray>irá
+          <gray>O valor estatístico irá
           <gray>ser reduzido após completar
           <gray>o desafio.
         enabled: "<dark_green>Ativado"
@@ -424,7 +424,7 @@ challenges:
         description: |-
           <gray>O texto específico da recompensa de repetição
           <gray>para o desafio. A cor
-          Os códigos <gray>devem ser aplicados a ele.
+          <gray>Os códigos devem ser aplicados a ele.
         value: "<gray>Texto atual:"
       reward_items:
         name: "<white><bold>Itens de recompensa"
@@ -799,7 +799,7 @@ challenges:
         name: "<white><bold>Pesquisa"
         description: |-
           <gray>Permite pesquisar um
-          Elemento <gray>com entrada
+          <gray>Elemento com entrada
           <gray>valor do texto.
         search: "<aqua>Valor: [value]"
       hide_reward_items:
@@ -1187,7 +1187,9 @@ challenges:
     file-name-exist: "<red>Existe um arquivo com o nome '[id]'. Não é possível sobrescrever."
     write-search: "<yellow>Por favor, escreva um valor de pesquisa. (escreva 'cancel' para sair)"
     search-updated: "<green>Valor de pesquisa atualizado."
-    enter-formula: "<green>Digite uma fórmula que usa placeholders PAPI e símbolos =,<>,<+,>=, ==, !=, AND, OR apenas.\n<green>Exemplo: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100"
+    enter-formula: |-
+      <green>Digite uma fórmula que usa placeholders PAPI e símbolos =,<>,<=,>=, ==, !=, AND, OR apenas.
+      <green>Exemplo: <gray>%my_lifetime_count% >= 1000 AND %island_level% >= 100
     confirm-instruction: "<gray>Digite '<green>confirm<gray>' no chat para continuar, ou '<red>cancel<gray>' para cancelar."
     input-repeat-count: "<yellow>Digite o número de repetições no chat. Digite 0 para repetições ilimitadas."
   titles:
@@ -1202,6 +1204,7 @@ challenges:
     reset-all: "<dark_green>Todos os desafios do [player] foram reiniciados!"
     reset-everyone: "<dark_green>Você redefiniu o desafio [name] para todos que o haviam concluído ([number])!"
     reset-everyone-confirm: "<red>Isto redefine o desafio [name] para todos os jogadores, incluindo os que estão offline. Não é possível desfazer."
+    import-count: "<dark_green>[challenges] desafios e [levels] níveis importados."
     not-completed: "<dark_green>Este desafio ainda não foi concluído!"
     migrate-start: "<dark_green>Iniciar a migração de dados de complemento de desafios."
     migrate-end: "<dark_green>Desafios dados do addon atualizados para o novo formato."
@@ -1245,6 +1248,11 @@ challenges:
     no-challenges: "<red>Os desafios ainda não foram implementados neste mundo!"
     no-challenges-admin: "<red>Os desafios ainda não foram implementados neste mundo! Use <dark_purple>/[command] <red>para adicioná-los!"
     missing-arguments: "<red>O comando não tem argumentos."
+    no-permission: "<red>Você não tem permissão para completar este desafio."
+    unknown-player: "<red>[name] é um jogador desconhecido!"
+    no-file: "<red>O arquivo [file] não foi encontrado."
+    file-exist: "<red>O arquivo [file] já existe e não será substituído."
+    not-a-gamemode-world: "<red>O mundo [world] não é um mundo de modo de jogo."
     no-multiple-permission: "<red>Você não tem permissão para concluir este desafio várias vezes ao mesmo tempo."
     invalid-level: "<red>O nível [level] contém dados inválidos. Ele não será carregado do banco de dados!"
     invalid-challenge: "<red>Desafio [challenge] contém dados inválidos. Ele não será carregado do banco de dados!"

@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
@@ -64,7 +63,7 @@ public class SingleEntitySelector extends PagedSelector<EntityType>
                     }
                 }).
                 // Sort by names
-                sorted(Comparator.comparing(EntityType::name)).collect(Collectors.toList());
+                sorted(Comparator.comparing(EntityType::name)).toList();
         // Init without filters applied.
         this.filterElements = this.elements;
     }
@@ -139,7 +138,7 @@ public class SingleEntitySelector extends PagedSelector<EntityType>
         } else {
             this.filterElements = this.elements.stream().filter(element ->
                 // If element name is set and name contains search field, then do not filter out.
-                    element.name().toLowerCase().contains(this.searchString.toLowerCase())).distinct().collect(Collectors.toList());
+                    element.name().toLowerCase().contains(this.searchString.toLowerCase())).distinct().toList();
         }
     }
 
@@ -185,7 +184,7 @@ public class SingleEntitySelector extends PagedSelector<EntityType>
             Material spawnEgg = Material.valueOf(spawnEggName);
             // If found, return an ItemStack of the spawn egg.
             return new ItemStack(spawnEgg);
-        } catch (IllegalArgumentException ex) {
+        } catch (IllegalArgumentException _) {
             // No spawn egg material exists for this entity type.
         }
         // Fallback

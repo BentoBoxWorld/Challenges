@@ -172,24 +172,28 @@ public record ItemSelector(User user, List<ItemStack> itemStacks, BiConsumer<Boo
 		@Override
 		public void setGlow(boolean glow)
 		{
+			// Not needed here.
 		}
 
 
 		@Override
 		public void setDescription(List<String> description)
 		{
+			// Not needed here.
 		}
 
 
 		@Override
 		public void setName(String name)
 		{
+			// Not needed here.
 		}
 
 
 		@Override
 		public void setHead(ItemStack itemStack)
 		{
+			// Not needed here.
 		}
 	}
 
@@ -202,12 +206,14 @@ public record ItemSelector(User user, List<ItemStack> itemStacks, BiConsumer<Boo
 		@Override
 		public void setup()
 		{
+			// Not needed here.
 		}
 
 
 		@Override
 		public void onInventoryClose(InventoryCloseEvent inventoryCloseEvent)
 		{
+			// Not needed here.
 		}
 
 

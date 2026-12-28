@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -185,7 +186,7 @@ class EditPanelsTest {
         var ctor = type.getDeclaredConstructor(ChallengesAddon.class, User.class, World.class, String.class,
             String.class, edited.getClass());
         ctor.setAccessible(true);
-        CommonPanel panel = Mockito.spy(ctor.newInstance(addon, user, world, "island", "bskyblock.", edited));
+        CommonPanel panel = spy(ctor.newInstance(addon, user, world, "island", "bskyblock.", edited));
         var build = CommonPanel.class.getDeclaredMethod("build");
         build.setAccessible(true);
         build.invoke(Mockito.doNothing().when(panel));
@@ -274,5 +275,32 @@ class EditPanelsTest {
             .findFirst().orElseThrow(), ClickType.LEFT);
 
         assertEquals(List.of(), asked.getArgument(4));
+    }
+
+    /**
+     * The button glows for its own setting, whether or not the challenge is deployed.
+     */
+    @Test
+    void testHideRewardItemsGlow() throws Exception {
+        CommonPanel panel = panel(EditChallengePanel.class);
+        for (boolean deployed : new boolean[] {true, false}) {
+            for (boolean hide : new boolean[] {true, false}) {
+                challenge.setDeployed(deployed);
+                challenge.setHideRewardItems(hide);
+                assertEquals(hide, hideRewardItemsButton(panel).isGlow());
+            }
+        }
+    }
+
+    private PanelItem hideRewardItemsButton(CommonPanel panel) throws Exception {
+        for (var method : EditChallengePanel.class.getDeclaredMethods()) {
+            if (method.getName().equals("createButton") && method.getParameterCount() == 1) {
+                method.setAccessible(true);
+                Object constant = Stream.of(method.getParameterTypes()[0].getEnumConstants())
+                    .filter(e -> ((Enum<?>) e).name().equals("HIDE_REWARD_ITEMS")).findFirst().orElseThrow();
+                return (PanelItem) method.invoke(panel, constant);
+            }
+        }
+        throw new IllegalArgumentException("No method createButton");
     }
 }

@@ -3,11 +3,8 @@ package world.bentobox.challenges.panel.util;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.function.BiConsumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -32,12 +29,9 @@ public class SingleAdvancementSelector extends PagedSelector<Advancement>
      * Instantiates a new Single advancement selector.
      *
      * @param user the user
-     * @param mode the mode
-     * @param excluded the excluded
      * @param consumer the consumer
      */
-    private SingleAdvancementSelector(User user, Mode mode, Set<Advancement> excluded,
-            BiConsumer<Boolean, Advancement> consumer)
+    private SingleAdvancementSelector(User user, BiConsumer<Boolean, Advancement> consumer)
     {
         super(user);
         this.elements = new ArrayList<>();
@@ -56,33 +50,9 @@ public class SingleAdvancementSelector extends PagedSelector<Advancement>
      * @param user User who opens GUI.
      * @param consumer Consumer that allows to get clicked type.
      */
-    public static void open(User user, Mode mode, Set<Advancement> excluded, BiConsumer<Boolean, Advancement> consumer)
-    {
-        new SingleAdvancementSelector(user, mode, excluded, consumer).build();
-    }
-
-
-    /**
-     * This method opens GUI that allows to select challenge type.
-     *
-     * @param user User who opens GUI.
-     * @param consumer Consumer that allows to get clicked type.
-     */
     public static void open(User user, BiConsumer<Boolean, Advancement> consumer)
     {
-        new SingleAdvancementSelector(user, Mode.ANY, new HashSet<>(), consumer).build();
-    }
-
-
-    /**
-     * This method opens GUI that allows to select challenge type.
-     *
-     * @param user User who opens GUI.
-     * @param consumer Consumer that allows to get clicked type.
-     */
-    public static void open(User user, Mode mode, BiConsumer<Boolean, Advancement> consumer)
-    {
-        new SingleAdvancementSelector(user, mode, new HashSet<>(), consumer).build();
+        new SingleAdvancementSelector(user, consumer).build();
     }
 
 
@@ -119,7 +89,7 @@ public class SingleAdvancementSelector extends PagedSelector<Advancement>
         } else {
             this.filterElements = this.elements.stream().filter(element ->
                 // If element name is set and name contains search field, then do not filter out.
-                    PlainTextComponentSerializer.plainText().serialize(element.getDisplay().title()).toLowerCase().contains(this.searchString.toLowerCase())).distinct().collect(Collectors.toList());
+                    PlainTextComponentSerializer.plainText().serialize(element.getDisplay().title()).toLowerCase().contains(this.searchString.toLowerCase())).distinct().toList();
         }
     }
 

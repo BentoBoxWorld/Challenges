@@ -8,10 +8,14 @@ package world.bentobox.challenges.panel;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -110,6 +114,128 @@ public abstract class CommonPanel {
     }
 
     // ---------------------------------------------------------------------
+    // Section: Click handlers
+    // ---------------------------------------------------------------------
+
+    /**
+     * Creates a click handler that performs the change and rebuilds the panel.
+     *
+     * @param change Change that must be performed.
+     * @return click handler.
+     */
+    protected PanelItem.ClickHandler changeAndRebuild(Runnable change)
+    {
+        return (panel, clicker, clickType, slot) -> {
+            change.run();
+            this.build();
+            return true;
+        };
+    }
+
+
+    /**
+     * Creates a click handler that asks for a number. The panel is rebuilt afterwards.
+     *
+     * @param setter Consumer of the number. It is not called if the input is canceled.
+     * @param question Translation key of the question.
+     * @param min Minimal value.
+     * @param max Maximal value.
+     * @return click handler.
+     */
+    protected PanelItem.ClickHandler numberInput(Consumer<Number> setter, String question, Number min, Number max)
+    {
+        return (panel, clicker, clickType, slot) -> {
+            Consumer<Number> numberConsumer = number -> {
+                if (number != null)
+                {
+                    setter.accept(number);
+                }
+
+                // reopen panel
+                this.build();
+            };
+
+            ConversationUtils.createNumericInput(numberConsumer, this.user,
+                this.user.getTranslation(question), min, max);
+
+            return true;
+        };
+    }
+
+
+    /**
+     * Creates a click handler that asks for lines of text, or clears them on shift click. The panel
+     * is rebuilt afterwards.
+     *
+     * @param current Supplier of the current lines.
+     * @param setter Consumer of the new lines. It is not called if the input is canceled.
+     * @param question Translation key of the question.
+     * @param success Translation key of the success message.
+     * @return click handler.
+     */
+    protected PanelItem.ClickHandler listInput(Supplier<List<String>> current,
+        Consumer<List<String>> setter,
+        String question,
+        String success)
+    {
+        return (panel, clicker, clickType, slot) -> {
+            Consumer<List<String>> consumer = value -> {
+                if (value != null)
+                {
+                    setter.accept(value);
+                }
+
+                this.build();
+            };
+
+            if (!current.get().isEmpty() && clickType.isShiftClick())
+            {
+                // Reset to the empty value
+                consumer.accept(Collections.emptyList());
+            }
+            else
+            {
+                // start conversation
+                ConversationUtils.createStringListInput(consumer, clicker,
+                    clicker.getTranslation(question),
+                    clicker.getTranslation(success),
+                    current.get());
+            }
+
+            return true;
+        };
+    }
+
+
+    /**
+     * Fills a button that switches a boolean value.
+     *
+     * @param builder Builder of the button.
+     * @param description Description of the button.
+     * @param reference Translation reference of the button.
+     * @param icon Icon of the button.
+     * @param getter Getter of the value.
+     * @param setter Setter of the value.
+     */
+    protected void fillToggle(PanelItemBuilder builder,
+        List<String> description,
+        String reference,
+        Material icon,
+        BooleanSupplier getter,
+        Consumer<Boolean> setter)
+    {
+        description.add(this.user.getTranslation(reference +
+            (getter.getAsBoolean() ? Constants.ENABLED_KEY : Constants.DISABLED_KEY)));
+        description.add("");
+        description.add(this.user.getTranslation(Constants.CLICK_TO_TOGGLE));
+
+        builder.icon(new ItemStack(icon));
+        builder.glow(getter.getAsBoolean());
+        builder.clickHandler(this.changeAndRebuild(() -> setter.accept(!getter.getAsBoolean())));
+    }
+
+
+    // ---------------------------------------------------------------------
     // Section: Common methods
     // ---------------------------------------------------------------------
 
@@ -128,29 +254,13 @@ public abstract class CommonPanel {
                 && this.manager.isChallengeComplete(target.getUniqueId(), this.world, challenge);
 
         // Calculate how many times the challenge has been completed
-        long doneTimes = (target != null && challenge.isRepeatable())
-                ? this.manager.getChallengeTimes(target, this.world, challenge)
-                : (isCompletedOnce ? 0 : 1);
+        long doneTimes = this.getDoneTimes(challenge, target, isCompletedOnce);
 
         // Determine if the challenge has been fully completed (non-repeatable or reached max times)
         boolean isCompletedAll = isCompletedOnce
                 && (!challenge.isRepeatable() || (challenge.getMaxTimes() > 0 && doneTimes >= challenge.getMaxTimes()));
 
-        // Build a reference key for translation lookups
-        final String referenceKey = Constants.DESCRIPTIONS + "challenge.";
-
-        // Fetch a custom description translation; if empty, fallback to challenge's own description
-        String description = this.user
-                .getTranslationOrNothing(Constants.CHALLENGES_CHALLENGES + challenge.getUniqueId() + ".description");
-        if (description.isEmpty()) {
-            // Combine the challenge description list into a single string, apply the configured
-            // default colour to each line, and translate color codes.
-            description = Util.translateColorCodes(Utils.applyDefaultColor(
-                    String.join("\n", challenge.getDescription()),
-                    this.addon.getChallengesSettings().getDescriptionColor()));
-        }
-        // Replace any [label] placeholder with the actual top label
-        description = description.replace("[label]", this.topLabel);
+        final String description = this.getChallengeText(challenge);
 
         // Generate dynamic sections of the challenge lore
         String status = this.generateChallengeStatus(isCompletedOnce, isCompletedAll, doneTimes,
@@ -160,32 +270,8 @@ public abstract class CommonPanel {
         String coolDown = (isCompletedAll || challenge.getTimeout() <= 0) ? ""
                 : this.generateCoolDown(challenge, target);
 
-        String returnString;
-        List<String> result;
-        // Check if the description (after removing blank lines) is not empty
-        if (!description.replaceAll(Constants.BLANK_LINE_REGEX, "").isEmpty()) {
-            // Retrieve the lore translation without the description placeholder
-            returnString = this.user.getTranslationOrNothing(referenceKey + "lore", "[requirements]", requirements,
-                    Constants.PARAMETER_REWARDS, rewards, Constants.PARAMETER_STATUS, status, "[cooldown]", coolDown);
-
-            // Remove any empty lines from the translated text and split it into individual lines
-            final String finalDescription = description; // ensure it's effectively final
-
-            result = Arrays.stream(returnString.replaceAll(Constants.BLANK_LINE_REGEX, "").split("\n"))
-                    .map(line -> line.contains(Constants.PARAMETER_DESCRIPTION)
-                            ? line.replace(Constants.PARAMETER_DESCRIPTION, finalDescription)
-                            : line)
-                    .collect(Collectors.toList());
-        } else {
-            // If description is empty, pass it directly as a parameter to the translation
-            returnString = this.user.getTranslationOrNothing(referenceKey + "lore", Constants.PARAMETER_DESCRIPTION,
-                    description, "[requirements]", requirements, Constants.PARAMETER_REWARDS, rewards, Constants.PARAMETER_STATUS, status, "[cooldown]",
-                    coolDown);
-
-            // Remove empty lines and return the resulting lines as a list
-            result = Arrays.stream(returnString.replaceAll(Constants.BLANK_LINE_REGEX, "").split("\n"))
-                    .collect(Collectors.toList());
-        }
+        List<String> result = new ArrayList<>(
+                this.generateLore(description, requirements, rewards, status, coolDown));
 
         // Append the team requirement line for team challenges, unless it is fully completed
         // (non-repeatable and done, or repeatable and maxed out) - then the requirement is moot.
@@ -200,6 +286,92 @@ public abstract class CommonPanel {
         }
 
         return result;
+    }
+
+
+    /**
+     * Joins the sections of the challenge lore and splits them into lines.
+     *
+     * @param description description text
+     * @param requirements requirements text
+     * @param rewards rewards text
+     * @param status status text
+     * @param coolDown cool down text
+     * @return list of lines
+     */
+    private List<String> generateLore(String description, String requirements, String rewards, String status,
+            String coolDown)
+    {
+        // Build a reference key for translation lookups
+        final String referenceKey = Constants.DESCRIPTIONS + "challenge.";
+
+        String returnString;
+        // Check if the description (after removing blank lines) is not empty
+        if (!description.replaceAll(Constants.BLANK_LINE_REGEX, "").isEmpty()) {
+            // Retrieve the lore translation without the description placeholder
+            returnString = this.user.getTranslationOrNothing(referenceKey + "lore", "[requirements]", requirements,
+                    Constants.PARAMETER_REWARDS, rewards, Constants.PARAMETER_STATUS, status, "[cooldown]", coolDown);
+
+            // Remove any empty lines from the translated text and split it into individual lines
+            return Arrays.stream(returnString.replaceAll(Constants.BLANK_LINE_REGEX, "").split("\n"))
+                    .map(line -> line.contains(Constants.PARAMETER_DESCRIPTION)
+                            ? line.replace(Constants.PARAMETER_DESCRIPTION, description)
+                            : line)
+                    .toList();
+        } else {
+            // If description is empty, pass it directly as a parameter to the translation
+            returnString = this.user.getTranslationOrNothing(referenceKey + "lore", Constants.PARAMETER_DESCRIPTION,
+                    description, "[requirements]", requirements, Constants.PARAMETER_REWARDS, rewards, Constants.PARAMETER_STATUS, status, "[cooldown]",
+                    coolDown);
+
+            // Remove empty lines and return the resulting lines as a list
+            return Arrays.stream(returnString.replaceAll(Constants.BLANK_LINE_REGEX, "").split("\n"))
+                    .toList();
+        }
+    }
+
+
+    /**
+     * Returns how many times the challenge is shown as done.
+     *
+     * @param challenge the challenge
+     * @param target the viewing user (may be null for admin views)
+     * @param isCompletedOnce true if the challenge has been completed at least once
+     * @return completion count
+     */
+    private long getDoneTimes(Challenge challenge, @Nullable User target, boolean isCompletedOnce)
+    {
+        if (target != null && challenge.isRepeatable())
+        {
+            return this.manager.getChallengeTimes(target, this.world, challenge);
+        }
+
+        return isCompletedOnce ? 0 : 1;
+    }
+
+
+    /**
+     * Returns the description text of the challenge. A custom translation is more important than the
+     * description that is stored in the challenge.
+     *
+     * @param challenge the challenge
+     * @return description text
+     */
+    private String getChallengeText(Challenge challenge)
+    {
+        String description = this.user
+                .getTranslationOrNothing(Constants.CHALLENGES_CHALLENGES + challenge.getUniqueId() + ".description");
+
+        if (description.isEmpty()) {
+            // Combine the challenge description list into a single string, apply the configured
+            // default colour to each line, and translate color codes.
+            description = Util.translateColorCodes(Utils.applyDefaultColor(
+                    String.join("\n", challenge.getDescription()),
+                    this.addon.getChallengesSettings().getDescriptionColor()));
+        }
+
+        // Replace any [label] placeholder with the actual top label
+        return description.replace("[label]", this.topLabel);
     }
 
 
@@ -589,7 +761,7 @@ public abstract class CommonPanel {
         }
             };
 
-            String warning = s.reduceStatistic() ? this.user.getTranslationOrNothing(reference + "warning")
+            String warning = Boolean.TRUE.equals(s.reduceStatistic()) ? this.user.getTranslationOrNothing(reference + "warning")
                     : "";
             statistics.append(this.user.getTranslationOrNothing(reference + "lore", Constants.PARAMETER_STATISTIC, statistic, "[warning]",
                     warning));
@@ -650,6 +822,61 @@ public abstract class CommonPanel {
     }
 
     /**
+     * This method creates the lore text of reward items.
+     *
+     * @param reference Translation reference of the rewards.
+     * @param rewardItems Reward items.
+     * @param ignoreMetaData Materials whose meta data is ignored.
+     * @return Item text, or empty string if there are no items.
+     */
+    private String generateItemList(String reference, List<ItemStack> rewardItems, Set<Material> ignoreMetaData)
+    {
+        if (rewardItems.isEmpty()) {
+            return "";
+        }
+
+        StringBuilder builder = new StringBuilder();
+        builder.append(this.user.getTranslationOrNothing(reference + Constants.ITEM_TITLE));
+        Utils.groupEqualItems(rewardItems, ignoreMetaData).stream()
+                .sorted(Comparator.comparing(ItemStack::getType)).forEach(itemStack -> {
+                    builder.append("\n");
+
+                    if (itemStack.getAmount() > 1) {
+                        builder.append(this.user.getTranslationOrNothing(reference + Constants.ITEMS_VALUE, Constants.PARAMETER_NUMBER,
+                                String.valueOf(itemStack.getAmount()), Constants.PARAMETER_ITEM,
+                                Utils.prettifyObject(itemStack, this.user)));
+                    } else {
+                        builder.append(this.user.getTranslationOrNothing(reference + Constants.ITEM_VALUE, Constants.PARAMETER_ITEM,
+                                Utils.prettifyObject(itemStack, this.user)));
+                    }
+                });
+
+        return builder.toString();
+    }
+
+    /**
+     * This method creates the lore text of reward commands.
+     *
+     * @param reference Translation reference of the rewards.
+     * @param rewardCommands Reward commands.
+     * @return Command text, or empty string if there are no commands.
+     */
+    private String generateCommandList(String reference, List<String> rewardCommands)
+    {
+        if (rewardCommands.isEmpty()) {
+            return "";
+        }
+
+        StringBuilder builder = new StringBuilder();
+        builder.append(this.user.getTranslationOrNothing(reference + Constants.COMMANDS_TITLE));
+
+        rewardCommands.forEach(command -> builder.append("\n").append(this.user
+                .getTranslationOrNothing(reference + Constants.COMMAND_KEY, Constants.PARAMETER_COMMAND, command)));
+
+        return builder.toString();
+    }
+
+    /**
      * This method creates repeat reward lore text.
      * 
      * @param challenge Challenge which reward lore must be generated.
@@ -658,29 +885,7 @@ public abstract class CommonPanel {
     private String generateRepeatReward(Challenge challenge) {
         final String reference = Constants.DESCRIPTIONS + "challenge.rewards.";
 
-        String items;
-
-        if (!challenge.getRepeatItemReward().isEmpty()) {
-            StringBuilder builder = new StringBuilder();
-            builder.append(this.user.getTranslationOrNothing(reference + Constants.ITEM_TITLE));
-            Utils.groupEqualItems(challenge.getRepeatItemReward(), challenge.getIgnoreRewardMetaData()).stream()
-                    .sorted(Comparator.comparing(ItemStack::getType)).forEach(itemStack -> {
-                        builder.append("\n");
-
-                        if (itemStack.getAmount() > 1) {
-                            builder.append(this.user.getTranslationOrNothing(reference + Constants.ITEMS_VALUE, Constants.PARAMETER_NUMBER,
-                                    String.valueOf(itemStack.getAmount()), Constants.PARAMETER_ITEM,
-                                    Utils.prettifyObject(itemStack, this.user)));
-                        } else {
-                            builder.append(this.user.getTranslationOrNothing(reference + Constants.ITEM_VALUE, Constants.PARAMETER_ITEM,
-                                    Utils.prettifyObject(itemStack, this.user)));
-                        }
-                    });
-
-            items = builder.toString();
-        } else {
-            items = "";
-        }
+        String items = this.generateItemList(reference, challenge.getRepeatItemReward(), challenge.getIgnoreRewardMetaData());
 
         String experience = challenge.getRepeatExperienceReward() <= 0 ? ""
                 : this.user.getTranslationOrNothing(reference + Constants.EXPERIENCE_KEY, Constants.PARAMETER_NUMBER,
@@ -691,25 +896,7 @@ public abstract class CommonPanel {
                         addon.getPlugin().getVault().map(v -> v.format(challenge.getRepeatMoneyReward()))
                                 .orElse(String.valueOf(challenge.getRepeatMoneyReward())));
 
-        String commands;
-
-        if (!challenge.getRepeatRewardCommands().isEmpty()) {
-            StringBuilder permissionBuilder = new StringBuilder();
-
-            if (!challenge.getRepeatRewardCommands().isEmpty()) {
-                permissionBuilder.append(this.user.getTranslationOrNothing(reference + Constants.COMMANDS_TITLE));
-
-                challenge.getRepeatRewardCommands().forEach(command -> {
-                    permissionBuilder.append("\n");
-                    permissionBuilder
-                            .append(this.user.getTranslationOrNothing(reference + Constants.COMMAND_KEY, Constants.PARAMETER_COMMAND, command));
-                });
-            }
-
-            commands = permissionBuilder.toString();
-        } else {
-            commands = "";
-        }
+        String commands = this.generateCommandList(reference, challenge.getRepeatRewardCommands());
 
         if (challenge.getRepeatRewardText().isEmpty() && items.isEmpty() && experience.isEmpty() && money.isEmpty()
                 && commands.isEmpty()) {
@@ -739,29 +926,7 @@ public abstract class CommonPanel {
     private String generateReward(Challenge challenge) {
         final String reference = Constants.DESCRIPTIONS + "challenge.rewards.";
 
-        String items;
-
-        if (!challenge.getRewardItems().isEmpty() && !challenge.isHideRewardItems()) {
-            StringBuilder builder = new StringBuilder();
-            builder.append(this.user.getTranslationOrNothing(reference + Constants.ITEM_TITLE));
-            Utils.groupEqualItems(challenge.getRewardItems(), challenge.getIgnoreRewardMetaData()).stream()
-                    .sorted(Comparator.comparing(ItemStack::getType)).forEach(itemStack -> {
-                        builder.append("\n");
-
-                        if (itemStack.getAmount() > 1) {
-                            builder.append(this.user.getTranslationOrNothing(reference + Constants.ITEMS_VALUE, Constants.PARAMETER_NUMBER,
-                                    String.valueOf(itemStack.getAmount()), Constants.PARAMETER_ITEM,
-                                    Utils.prettifyObject(itemStack, this.user)));
-                        } else {
-                            builder.append(this.user.getTranslationOrNothing(reference + Constants.ITEM_VALUE, Constants.PARAMETER_ITEM,
-                                    Utils.prettifyObject(itemStack, this.user)));
-                        }
-                    });
-
-            items = builder.toString();
-        } else {
-            items = "";
-        }
+        String items = challenge.isHideRewardItems() ? "" : this.generateItemList(reference, challenge.getRewardItems(), challenge.getIgnoreRewardMetaData());
 
         String experience = challenge.getRewardExperience() <= 0 ? ""
                 : this.user.getTranslationOrNothing(reference + Constants.EXPERIENCE_KEY, Constants.PARAMETER_NUMBER,
@@ -772,25 +937,7 @@ public abstract class CommonPanel {
                         addon.getPlugin().getVault().map(v -> v.format(challenge.getRewardMoney()))
                                 .orElse(String.valueOf(challenge.getRewardMoney())));
 
-        String commands;
-
-        if (!challenge.getRewardCommands().isEmpty()) {
-            StringBuilder permissionBuilder = new StringBuilder();
-
-            if (!challenge.getRewardCommands().isEmpty()) {
-                permissionBuilder.append(this.user.getTranslationOrNothing(reference + Constants.COMMANDS_TITLE));
-
-                challenge.getRewardCommands().forEach(command -> {
-                    permissionBuilder.append("\n");
-                    permissionBuilder
-                            .append(this.user.getTranslationOrNothing(reference + Constants.COMMAND_KEY, Constants.PARAMETER_COMMAND, command));
-                });
-            }
-
-            commands = permissionBuilder.toString();
-        } else {
-            commands = "";
-        }
+        String commands = this.generateCommandList(reference, challenge.getRewardCommands());
 
         if (challenge.getRewardText().isEmpty() && items.isEmpty() && experience.isEmpty() && money.isEmpty()
                 && commands.isEmpty()) {
@@ -845,7 +992,7 @@ public abstract class CommonPanel {
         // Remove empty lines and returns as a list.
 
         return Arrays.stream(returnString.replaceAll(Constants.BLANK_LINE_REGEX, "").split("\n"))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     /**
@@ -877,7 +1024,7 @@ public abstract class CommonPanel {
                         : this.user.getTranslationOrNothing(reference + "waiver", Constants.PARAMETER_NUMBER,
                                 String.valueOf(waiverAdd));
         // Get rewards in single string
-        String rewards = !levelStatus.isUnlocked() ? "" : this.generateReward(level);
+        String rewards = levelStatus.isUnlocked() ? this.generateReward(level) : "";
 
         String description = this.user
                 .getTranslationOrNothing("challenges.levels." + level.getUniqueId() + ".description");
@@ -894,7 +1041,7 @@ public abstract class CommonPanel {
         // Remove empty lines and returns as a list.
 
         return Arrays.stream(returnString.replaceAll(Constants.BLANK_LINE_REGEX, "").split("\n"))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     /**
@@ -934,29 +1081,7 @@ public abstract class CommonPanel {
     private String generateReward(ChallengeLevel level) {
         final String reference = Constants.DESCRIPTIONS + "level.rewards.";
 
-        String items;
-
-        if (!level.getRewardItems().isEmpty()) {
-            StringBuilder builder = new StringBuilder();
-            builder.append(this.user.getTranslationOrNothing(reference + Constants.ITEM_TITLE));
-            Utils.groupEqualItems(level.getRewardItems(), level.getIgnoreRewardMetaData()).stream()
-                    .sorted(Comparator.comparing(ItemStack::getType)).forEach(itemStack -> {
-                        builder.append("\n");
-
-                        if (itemStack.getAmount() > 1) {
-                            builder.append(this.user.getTranslationOrNothing(reference + Constants.ITEMS_VALUE, Constants.PARAMETER_NUMBER,
-                                    String.valueOf(itemStack.getAmount()), Constants.PARAMETER_ITEM,
-                                    Utils.prettifyObject(itemStack, this.user)));
-                        } else {
-                            builder.append(this.user.getTranslationOrNothing(reference + Constants.ITEM_VALUE, Constants.PARAMETER_ITEM,
-                                    Utils.prettifyObject(itemStack, this.user)));
-                        }
-                    });
-
-            items = builder.toString();
-        } else {
-            items = "";
-        }
+        String items = this.generateItemList(reference, level.getRewardItems(), level.getIgnoreRewardMetaData());
 
         String experience = level.getRewardExperience() <= 0 ? ""
                 : this.user.getTranslationOrNothing(reference + Constants.EXPERIENCE_KEY, Constants.PARAMETER_NUMBER,
@@ -966,25 +1091,7 @@ public abstract class CommonPanel {
                 : this.user.getTranslationOrNothing(reference + Constants.MONEY_KEY, Constants.PARAMETER_NUMBER,
                         String.valueOf(level.getRewardMoney()));
 
-        String commands;
-
-        if (!level.getRewardCommands().isEmpty()) {
-            StringBuilder permissionBuilder = new StringBuilder();
-
-            if (!level.getRewardCommands().isEmpty()) {
-                permissionBuilder.append(this.user.getTranslationOrNothing(reference + Constants.COMMANDS_TITLE));
-
-                level.getRewardCommands().forEach(command -> {
-                    permissionBuilder.append("\n");
-                    permissionBuilder
-                            .append(this.user.getTranslationOrNothing(reference + Constants.COMMAND_KEY, Constants.PARAMETER_COMMAND, command));
-                });
-            }
-
-            commands = permissionBuilder.toString();
-        } else {
-            commands = "";
-        }
+        String commands = this.generateCommandList(reference, level.getRewardCommands());
 
         if (level.getRewardText().isEmpty() && items.isEmpty() && experience.isEmpty() && money.isEmpty()
                 && commands.isEmpty()) {
@@ -1034,41 +1141,54 @@ public abstract class CommonPanel {
                 continue;
             }
 
-            StringBuilder current = new StringBuilder();
-
-            for (String word : line.split("\\s+"))
-            {
-                if (word.isEmpty())
-                {
-                    continue;
-                }
-
-                int currentLen = stripFormatting(current.toString()).length();
-                int wordLen    = stripFormatting(word).length();
-
-                if (currentLen == 0)
-                {
-                    current.append(word);
-                }
-                else if (currentLen + 1 + wordLen <= width)
-                {
-                    current.append(' ').append(word);
-                }
-                else
-                {
-                    result.add(current.toString());
-                    current.setLength(0);
-                    current.append(word);
-                }
-            }
-
-            if (!current.isEmpty())
-            {
-                result.add(current.toString());
-            }
+            wrapLine(line, width, result);
         }
 
         return String.join("\n", result);
+    }
+
+
+    /**
+     * Word-wraps a single line.
+     *
+     * @param line the line to wrap
+     * @param width maximum visible characters per line
+     * @param result list where the wrapped lines are added
+     */
+    private static void wrapLine(String line, int width, List<String> result)
+    {
+        StringBuilder current = new StringBuilder();
+
+        for (String word : line.split("\\s+"))
+        {
+            if (word.isEmpty())
+            {
+                continue;
+            }
+
+            int currentLen = stripFormatting(current.toString()).length();
+            int wordLen    = stripFormatting(word).length();
+
+            if (currentLen == 0)
+            {
+                current.append(word);
+            }
+            else if (currentLen + 1 + wordLen <= width)
+            {
+                current.append(' ').append(word);
+            }
+            else
+            {
+                result.add(current.toString());
+                current.setLength(0);
+                current.append(word);
+            }
+        }
+
+        if (!current.isEmpty())
+        {
+            result.add(current.toString());
+        }
     }
 
 

@@ -6,8 +6,7 @@ type LiveGuiHandle = Awaited<ReturnType<PlayerWrapper['gui']>>;
 type GuiItemLocator = ReturnType<LiveGuiHandle['locator']>;
 
 /**
- * Baseline: bot joins the real Paper 1.21.11 server (BentoBox 3.14.0 + BSkyBlock + the staged
- * Challenges 1.8.0) and can run a command and receive its reply — proves the toolchain.
+ * Baseline: bot joins the real Paper server (BentoBox + BSkyBlock + the staged Challenges jar) and can run a command and receive its reply — proves the toolchain.
  */
 test('bot can interact with the server', async ({ player }) => {
   await player.makeOp();
@@ -16,23 +15,23 @@ test('bot can interact with the server', async ({ player }) => {
 });
 
 /**
- * Feature validation for 1.8.0 (#329): confirmation prompts now append an instruction line
- * telling the player to type confirm/cancel. Open the Challenges admin GUI, left-click the
- * "Challenge Wipe" button (which starts a confirmation conversation) and assert the bot receives
- * the new instruction text in chat.
+ * Dangerous actions must be confirmed first. Open the Challenges admin GUI, left-click the
+ * "Challenge Wipe" button and assert that the server shows the bot a confirmation dialog.
+ * (Until 1.9 this was a chat prompt, see #329.)
  */
-test('confirmation prompts tell the player how to answer (#329)', async ({ player }) => {
+test('wiping the challenges asks for confirmation in a dialog (#329)', async ({ player }) => {
   await player.makeOp();
+
+  // Mineflayer has no dialog support, so look at the packet.
+  let dialog = '';
+  player.bot._client.on('show_dialog', packet => { dialog = JSON.stringify(packet); });
 
   // Open the Challenges admin GUI (registered under the BSkyBlock admin command).
   player.chat('/bsbadmin challenges');
   const gui = await player.gui({ title: /Challenges Admin/i });
-
-  // Left-click "Challenge Wipe" -> starts the confirmation conversation.
   await gui.locator(item => item.getDisplayName().includes('Challenge Wipe')).click();
 
-  // The #329 change appends this instruction to every confirmation prompt.
-  await expect(player).toHaveReceivedMessage('to proceed, or');
+  await expect.poll(() => dialog).toContain('Please confirm that you want to clear');
 });
 
 /**

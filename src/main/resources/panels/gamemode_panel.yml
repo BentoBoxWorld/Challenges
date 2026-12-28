@@ -22,7 +22,7 @@ gamemode_panel:
           type: PREVIOUS
           target: GAMEMODE
           indexing: true
-        action:
+        actions:
           left:
             tooltip: challenges.gui.tips.click-to-previous
       2: gamemode
@@ -40,7 +40,7 @@ gamemode_panel:
           type: NEXT
           target: GAMEMODE
           indexing: true
-        action:
+        actions:
           left:
             tooltip: challenges.gui.tips.click-to-next
   reusable:

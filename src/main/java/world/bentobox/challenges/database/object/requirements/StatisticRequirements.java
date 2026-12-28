@@ -40,7 +40,7 @@ public class StatisticRequirements extends Requirements
 
     /**
      * Type of the statistic field.
-     * @deprecated Shifting to a list
+     * Only read from data saved before 1.5.0, see {@link #getRequiredStatistics()}.
      */
     @Expose
     @Nullable
@@ -48,7 +48,7 @@ public class StatisticRequirements extends Requirements
 
     /**
      * Type of entity for entity related statistics.
-     * @deprecated Shifting to a list
+     * Only read from data saved before 1.5.0, see {@link #getRequiredStatistics()}.
      */
     @Expose
     @Nullable
@@ -56,7 +56,7 @@ public class StatisticRequirements extends Requirements
 
     /**
      * Type of material for block and item related statistics.
-     * @deprecated Shifting to a list
+     * Only read from data saved before 1.5.0, see {@link #getRequiredStatistics()}.
      */
     @Expose
     @Nullable
@@ -64,14 +64,14 @@ public class StatisticRequirements extends Requirements
 
     /**
      * Amount of the stats.
-     * @deprecated Shifting to a list
+     * Only read from data saved before 1.5.0, see {@link #getRequiredStatistics()}.
      */
     @Expose
     private Integer amount;
 
     /**
      * Indicate that player statistic fields must be adjusted after completing challenges.
-     * @deprecated Shifting to a list
+     * Only read from data saved before 1.5.0, see {@link #getRequiredStatistics()}.
      */
     @Expose
     private Boolean reduceStatistic;
